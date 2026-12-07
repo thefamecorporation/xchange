@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XchanGe — Le réseau social de The Fame Corporation | R3R Production</title>
+<meta name="description" content="XchanGe : un réseau social basé sur X, avec les options de Facebook — fil, profils, pages, groupes, événements, stories et messagerie. R3R Production / The Fame Corporation.">
+<link rel="stylesheet" href="assets/css/fame.css">
+<script src="assets/js/handles-reserves.js" defer></script>
+<script src="assets/js/creator-account.js" defer></script>
+<script src="assets/js/badges.js" defer></script>
+<script src="assets/js/xchange-ads.js" defer></script>
+<script src="assets/js/fame.js" defer></script>
+<script src="assets/js/fame-pin.js" defer></script>
+<script src="assets/js/fame-trusted-device.js" defer></script>
+<script src="assets/js/xchange-access-gate.js" defer></script>
+<script src="assets/js/xchange-server.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
+
+</head>
+<body class="xchange">
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#accueil" class="brand"><img src="assets/img/xchange-logo.webp" alt="XchanGe" class="brand-logo">XchanGe</a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false">☰</button>
+    <nav class="main-nav" data-main-nav>
+      <a href="#accueil" aria-current="page" data-fr="Accueil" data-en="Home">Accueil</a>
+      <a href="#fil" data-fr="Fil" data-en="Feed">Fil</a>
+      <a href="#profils" data-fr="Profils" data-en="Profiles">Profils</a>
+      <a href="#tarifs-badges" data-fr="Tarifs" data-en="Pricing">Tarifs</a>
+      <a href="#publicites" data-fr="Publicités" data-en="Ads">Publicités</a>
+      <a href="#pages" data-fr="Pages" data-en="Pages">Pages</a>
+      <a href="#groupes" data-fr="Groupes" data-en="Groups">Groupes</a>
+      <a href="#evenements" data-fr="Événements" data-en="Events">Événements</a>
+      <a href="#stories" data-fr="Stories" data-en="Stories">Stories</a>
+      <a href="#messagerie" data-fr="Messagerie" data-en="Messages">Messagerie</a>
+    </nav>
+    <button class="lang-toggle" type="button" data-lang-toggle>EN</button>
+  </div>
+</header>
+
+<div class="exchange-strip" aria-hidden="true"><span>⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄</span><span>⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄</span></div>
+
+<main id="accueil">
+  <section class="hero exchange-hero">
+    <div class="hero-x" aria-hidden="true">⇄</div>
+    <p class="kicker" data-fr="R3R Production — The Fame Corporation" data-en="R3R Production — The Fame Corporation">R3R Production — The Fame Corporation</p>
+    <h1 data-fr="XchanGe — Échange, publie, connecte." data-en="XchanGe — Exchange, post, connect.">XchanGe — Échange, publie, connecte.</h1>
+    <p class="exchange-signature" data-fr="L'échange est la clé." data-en="Exchange is the key.">L'échange est la clé.</p>
+    <p class="lead" data-fr="Un réseau social basé sur X : publications courtes, reposts, réponses et tendances — avec les options de Facebook : profils, pages, groupes, événements, photos, vidéos, réactions et messagerie." data-en="A social network based on X: short posts, reposts, replies and trends — with Facebook's options: profiles, pages, groups, events, photos, videos, reactions and messaging.">Un réseau social basé sur X : publications courtes, reposts, réponses et tendances — avec les options de Facebook : profils, pages, groupes, événements, photos, vidéos, réactions et messagerie.</p>
+    <p><span class="badge" data-fr="Interface — démo locale" data-en="Interface — local demo">Interface — démo locale</span> <span class="badge badge-soon" data-fr="Backend à venir" data-en="Backend coming soon">Backend à venir</span></p>
+    <p class="note" data-fr="Ce site est une interface : aucune publication n'est envoyée à un serveur, rien n'est partagé avec d'autres personnes. Les publications que vous créez ici restent dans votre navigateur." data-en="This site is an interface: no post is sent to a server, nothing is shared with anyone else. Posts you create here stay in your browser.">Ce site est une interface : aucune publication n'est envoyée à un serveur, rien n'est partagé avec d'autres personnes. Les publications que vous créez ici restent dans votre navigateur.</p>
+  </section>
+
+  <div class="xchange-layout">
+    <div class="xchange-main">
+      <section id="fil">
+        <h2 data-fr="Fil d'actualité" data-en="News feed">Fil d'actualité</h2>
+        <div class="feed-tabs" role="tablist">
+          <button type="button" class="feed-tab active" data-feed-tab="pour-vous" data-fr="Pour vous" data-en="For you">Pour vous</button>
+          <button type="button" class="feed-tab" data-feed-tab="abonnements" data-fr="Abonnements" data-en="Following">Abonnements</button>
+          <button type="button" class="feed-tab" data-feed-tab="tendances" data-fr="Tendances" data-en="Trending">Tendances</button>
+        </div>
+
+        <section id="publicites" class="xchange-ads">
+          <p class="empty-state" data-fr="Publicités en cours de chargement…" data-en="Loading ads…">Publicités en cours de chargement…</p>
+        </section>
+
+        <form class="composer" id="composer">
+          <p class="composer-kicker" data-fr="BORNE D'ÉCHANGE — 01" data-en="EXCHANGE TERMINAL — 01">BORNE D'ÉCHANGE — 01</p>
+          <label for="composer-text" data-fr="Quoi de neuf ?" data-en="What's new?">Quoi de neuf ?</label>
+          <textarea id="composer-text" rows="3" maxlength="500" data-fr-placeholder="Quoi de neuf ?" data-en-placeholder="What's new?" placeholder="Quoi de neuf ?"></textarea>
+          <div class="composer-actions">
+            <span class="char-count"><span id="char-count">0</span> / 500</span>
+            <button type="button" class="btn btn-ghost" data-composer-media="photo" data-fr="📷 Photo" data-en="📷 Photo">📷 Photo</button>
+            <button type="button" class="btn btn-ghost" data-composer-media="video" data-fr="🎬 Vidéo" data-en="🎬 Video">🎬 Vidéo</button>
+            <button type="submit" class="btn" data-fr="Publier" data-en="Post">Publier</button>
+          </div>
+          <p class="note" data-fr="Publication locale seulement — visible uniquement dans ce navigateur." data-en="Local post only — visible only in this browser.">Publication locale seulement — visible uniquement dans ce navigateur.</p>
+        </form>
+
+        <div id="feed" class="feed" aria-live="polite">
+          <p class="empty-state" data-fr="Aucune publication pour l'instant. Écrivez la première ci-dessus." data-en="No posts yet. Write the first one above.">Aucune publication pour l'instant. Écrivez la première ci-dessus.</p>
+        </div>
+      </section>
+
+      <section id="stories">
+        <h2 data-fr="Stories" data-en="Stories">Stories</h2>
+        <div class="stories-row" id="stories-row">
+          <button type="button" class="story-add" data-fr="+ Votre story" data-en="+ Your story">+ Votre story</button>
+        </div>
+        <p class="empty-state" data-fr="Aucune story pour l'instant." data-en="No stories yet.">Aucune story pour l'instant.</p>
+      </section>
+
+      <section id="profils">
+        <h2 data-fr="Profils" data-en="Profiles">Profils</h2>
+        <p class="section-intro" data-fr="Créez votre profil : photo, biographie, liens et vos publications." data-en="Create your profile: photo, bio, links and your posts.">Créez votre profil : photo, biographie, liens et vos publications.</p>
+        <div class="profile-card card">
+          <h3 data-fr="Votre profil" data-en="Your profile">Votre profil</h3>
+          <dl class="profile-fields">
+            <dt data-fr="Nom" data-en="Name">Nom</dt><dd></dd>
+            <dt data-fr="Biographie" data-en="Bio">Biographie</dt><dd></dd>
+            <dt data-fr="Liens" data-en="Links">Liens</dt><dd></dd>
+            <dt data-fr="Abonnés" data-en="Followers">Abonnés</dt><dd></dd>
+            <dt data-fr="Abonnements" data-en="Following">Abonnements</dt><dd></dd>
+          </dl>
+          <p class="note" data-fr="Aucun profil créé pour l'instant." data-en="No profile created yet.">Aucun profil créé pour l'instant.</p>
+        </div>
+
+        <div class="profile-card card profile-card--steve" id="creator-profile">
+          <h3>@SteveFame <span class="badge badge-verified" data-fr="✓ Vérifié — Créateur" data-en="✓ Verified — Creator">✓ Vérifié — Créateur</span> <span class="badge badge-diamond" data-badge="diamond"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Créateur — Diamant" data-en="Creator — Diamond">Créateur — Diamant</span></span></h3>
+          <dl class="profile-fields">
+            <dt data-fr="Identifiant" data-en="Handle">Identifiant</dt><dd>@SteveFame</dd>
+            <dt data-fr="Nom" data-en="Name">Nom</dt><dd>Steve Fame</dd>
+            <dt data-fr="Statut" data-en="Status">Statut</dt><dd data-fr="Réservé à Steve — compte créateur" data-en="Reserved for Steve — creator account">Réservé à Steve — compte créateur</dd>
+            <dt data-fr="Rôle" data-en="Role">Rôle</dt><dd data-fr="Créateur — Diamant ◆" data-en="Creator — Diamond ◆">Créateur — Diamant ◆</dd>
+            <dt data-fr="Fondateur de" data-en="Founder of">Fondateur de</dt><dd>The Fame Corporation, Fame Software, R3R Production</dd>
+            <dt data-fr="Membre depuis" data-en="Member since">Membre depuis</dt><dd data-fr="7 décembre 2026" data-en="December 7, 2026">7 décembre 2026</dd>
+            <dt data-fr="Compte" data-en="Account">Compte</dt><dd data-fr="Compte créateur local (démo) — vérification serveur à venir" data-en="Local creator account (demo) — server verification coming soon">Compte créateur local (démo) — vérification serveur à venir</dd>
+          </dl>
+          <p class="creator-links"><a href="https://r3rproduction.github.io/stevefame/">Steve Fame</a> ⇄ <a href="https://thefamecorporation.github.io/r3rproduction/">R3R Production</a> ⇄ <a href="https://thefamecorporation.github.io/famesoftware/">Fame Software</a></p>
+          <p class="note" data-fr="Cet identifiant est déjà attribué à Steve. Aucun autre compte ne peut le prendre, le modifier, ni créer un identifiant qui s'en approche." data-en="This handle is already assigned to Steve. No other account can take it, change it, or create a handle close to it.">Cet identifiant est déjà attribué à Steve. Aucun autre compte ne peut le prendre, le modifier, ni créer un identifiant qui s'en approche.</p>
+        </div>
+
+        <div class="badge-legend card" id="badges">
+          <h3 data-fr="Badges XchanGe" data-en="XchanGe badges">Badges XchanGe</h3>
+          <ul>
+            <li><span class="badge badge-diamond" data-badge="diamond"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Créateur — Diamant" data-en="Creator — Diamond">Créateur — Diamant</span></span> <span data-fr="Steve, compte créateur @SteveFame." data-en="Steve, creator account @SteveFame.">Steve, compte créateur @SteveFame.</span></li>
+            <li><span class="badge badge-gold" data-badge="gold"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Vérifié — Or" data-en="Verified — Gold">Vérifié — Or</span></span> <span data-fr="Compagnies / entreprises et célébrités vérifiées." data-en="Verified companies / businesses and celebrities.">Compagnies / entreprises et célébrités vérifiées.</span></li>
+            <li><span class="badge badge-silver" data-badge="silver"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Vérifié — Argent" data-en="Verified — Silver">Vérifié — Argent</span></span> <span data-fr="Utilisateurs vérifiés." data-en="Verified users.">Utilisateurs vérifiés.</span></li>
+            <li><span class="badge badge-blue" data-badge="blue"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Gouvernement — Bleu" data-en="Government — Blue">Gouvernement — Bleu</span></span> <span data-fr="Gouvernements." data-en="Governments.">Gouvernements.</span></li>
+            <li><span class="badge badge-white" data-badge="white"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Standard" data-en="Standard">Standard</span></span> <span data-fr="Tous les autres comptes standards / ordinaires." data-en="All other standard / ordinary accounts.">Tous les autres comptes standards / ordinaires.</span></li>
+          </ul>
+        </div>
+
+        <div class="badge-pricing card" id="tarifs-badges">
+          <h3 data-fr="Tarifs des badges" data-en="Badge pricing">Tarifs des badges</h3>
+          <p class="note" data-fr="Grille proposée — à valider par Steve. Prix en dollars canadiens. Aucun paiement n'est branché : aucun achat possible pour l'instant." data-en="Proposed pricing — to be validated by Steve. Prices in Canadian dollars. No payment is connected: no purchase is possible yet.">Grille proposée — à valider par Steve. Prix en dollars canadiens. Aucun paiement n'est branché : aucun achat possible pour l'instant.</p>
+          <table class="badge-price-table">
+            <thead>
+              <tr>
+                <th data-fr="Badge" data-en="Badge">Badge</th>
+                <th data-fr="Pour qui" data-en="For whom">Pour qui</th>
+                <th data-fr="Par mois" data-en="Per month">Par mois</th>
+                <th data-fr="Par an" data-en="Per year">Par an</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-diamond" data-badge="diamond"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Créateur — Diamant" data-en="Creator — Diamond">Créateur — Diamant</span></span></td>
+                <td data-fr="Steve, compte créateur @SteveFame." data-en="Steve, creator account @SteveFame.">Steve, compte créateur @SteveFame.</td>
+                <td data-fr="Gratuit" data-en="Free">Gratuit</td>
+                <td data-fr="Gratuit" data-en="Free">Gratuit</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-gold" data-badge="gold"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Vérifié — Or" data-en="Verified — Gold">Vérifié — Or</span></span></td>
+                <td data-fr="Compagnies / entreprises et célébrités vérifiées." data-en="Verified companies / businesses and celebrities.">Compagnies / entreprises et célébrités vérifiées.</td>
+                <td>19,99 $ CA</td>
+                <td>199,90 $ CA</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-silver" data-badge="silver"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Vérifié — Argent" data-en="Verified — Silver">Vérifié — Argent</span></span></td>
+                <td data-fr="Utilisateurs vérifiés." data-en="Verified users.">Utilisateurs vérifiés.</td>
+                <td>9,99 $ CA</td>
+                <td>99,90 $ CA</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-blue" data-badge="blue"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Gouvernement — Bleu" data-en="Government — Blue">Gouvernement — Bleu</span></span></td>
+                <td data-fr="Gouvernements." data-en="Governments.">Gouvernements.</td>
+                <td>24,99 $ CA</td>
+                <td>249,90 $ CA</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-white" data-badge="white"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Standard" data-en="Standard">Standard</span></span></td>
+                <td data-fr="Tous les autres comptes standards / ordinaires." data-en="All other standard / ordinary accounts.">Tous les autres comptes standards / ordinaires.</td>
+                <td data-fr="Gratuit" data-en="Free">Gratuit</td>
+                <td data-fr="Gratuit" data-en="Free">Gratuit</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="note" data-fr="Annuel = 10 mois payés, 2 mois offerts. Le badge diamant est réservé à Steve et n'est pas à vendre. Le badge blanc est inclus avec tout compte standard. La vérification (or, argent, bleu) est faite par Steve / XchanGe, côté serveur, avant toute mise en ligne réelle." data-en="Annual = 10 months paid, 2 months free. The diamond badge is reserved for Steve and is not for sale. The white badge is included with any standard account. Verification (gold, silver, blue) is done by Steve / XchanGe, server-side, before any real launch.">Annuel = 10 mois payés, 2 mois offerts. Le badge diamant est réservé à Steve et n'est pas à vendre. Le badge blanc est inclus avec tout compte standard. La vérification (or, argent, bleu) est faite par Steve / XchanGe, côté serveur, avant toute mise en ligne réelle.</p>
+          <p class="note" id="steve-products-free" data-fr="Produits de Steve : les badges sont gratuits pour tous les produits de The Fame Corporation, Fame Software, R3R Production et XchanGe — diamant, or, argent, bleu et blanc, selon leur catégorie. Aucun paiement pour ces badges." data-en="Steve's products: badges are free for all products of The Fame Corporation, Fame Software, R3R Production and XchanGe — diamond, gold, silver, blue and white, according to their category. No payment for these badges.">Produits de Steve : les badges sont gratuits pour tous les produits de The Fame Corporation, Fame Software, R3R Production et XchanGe — diamant, or, argent, bleu et blanc, selon leur catégorie. Aucun paiement pour ces badges.</p>
+        </div>
+
+        <div class="company-list-wrap" id="compagnies">
+          <h3 data-fr="Compagnies vérifiées — Badge or" data-en="Verified companies — Gold badge">Compagnies vérifiées — Badge or</h3>
+          <div class="company-list"></div>
+          <p class="note" data-fr="Comptes de compagnies vérifiées de l'écosystème Fame / R3R. Leurs identifiants sont réservés." data-en="Verified company accounts of the Fame / R3R ecosystem. Their handles are reserved.">Comptes de compagnies vérifiées de l'écosystème Fame / R3R. Leurs identifiants sont réservés.</p>
+        </div>
+
+        <div class="verified-list-wrap" id="celebrites-verifiees">
+          <h3 data-fr="Célébrités vérifiées — Badge or" data-en="Verified celebrities — Gold badge">Célébrités vérifiées — Badge or</h3>
+          <ul class="verified-list"></ul>
+          <p class="empty-state" data-fr="Aucune célébrité vérifiée pour l'instant." data-en="No verified celebrities yet.">Aucune célébrité vérifiée pour l'instant.</p>
+          <p class="note" data-fr="Les identifiants de célébrités sont bloqués pour les autres : le badge or ne s'applique qu'aux célébrités vérifiées par XchanGe / Steve." data-en="Celebrity handles are blocked for everyone else: the gold badge applies only to celebrities verified by XchanGe / Steve.">Les identifiants de célébrités sont bloqués pour les autres : le badge or ne s'applique qu'aux célébrités vérifiées par XchanGe / Steve.</p>
+        </div>
+
+        <div class="verified-list-wrap" id="gouvernements">
+          <h3 data-fr="Gouvernements — Badge bleu" data-en="Governments — Blue badge">Gouvernements — Badge bleu</h3>
+          <ul class="verified-list"></ul>
+          <p class="empty-state" data-fr="Aucun compte de gouvernement pour l'instant." data-en="No government accounts yet.">Aucun compte de gouvernement pour l'instant.</p>
+          <p class="note" data-fr="Comptes officiels de gouvernements vérifiés par XchanGe / Steve uniquement." data-en="Official government accounts verified by XchanGe / Steve only.">Comptes officiels de gouvernements vérifiés par XchanGe / Steve uniquement.</p>
+        </div>
+
+        <div class="verified-list-wrap" id="utilisateurs-verifies">
+          <h3 data-fr="Utilisateurs vérifiés — Badge argent" data-en="Verified users — Silver badge">Utilisateurs vérifiés — Badge argent</h3>
+          <ul class="verified-list"></ul>
+          <p class="empty-state" data-fr="Aucun utilisateur vérifié pour l'instant." data-en="No verified users yet.">Aucun utilisateur vérifié pour l'instant.</p>
+        </div>
+
+        <div class="verified-list-wrap" id="comptes-standards">
+          <h3 data-fr="Comptes standards — Badge blanc" data-en="Standard accounts — White badge">Comptes standards — Badge blanc</h3>
+          <ul class="verified-list"></ul>
+          <p class="empty-state" data-fr="Aucun compte standard pour l'instant." data-en="No standard accounts yet.">Aucun compte standard pour l'instant.</p>
+          <p class="note" data-fr="Tout autre compte dont l'identifiant est disponible reçoit le badge blanc. Un identifiant bloqué ou réservé ne reçoit aucun badge blanc." data-en="Any other account whose handle is available gets the white badge. A blocked or reserved handle gets no white badge.">Tout autre compte dont l'identifiant est disponible reçoit le badge blanc. Un identifiant bloqué ou réservé ne reçoit aucun badge blanc.</p>
+        </div>
+
+        <form class="handle-form card" id="handle-form">
+          <h3 data-fr="Choisir votre identifiant" data-en="Choose your handle">Choisir votre identifiant</h3>
+          <label for="handle-input" data-fr="Votre identifiant" data-en="Your handle">Votre identifiant</label>
+          <input id="handle-input" name="handle" type="text" maxlength="30" autocomplete="off" data-fr-placeholder="@votre-identifiant" data-en-placeholder="@your-handle" placeholder="@votre-identifiant">
+          <button type="submit" class="btn" data-fr="Vérifier l'identifiant" data-en="Check handle">Vérifier l'identifiant</button>
+          <p class="handle-message" id="handle-message" aria-live="polite"></p>
+          <p class="note" data-fr="Les identifiants reliés à des noms de célébrités connues et de compagnies mondiales sont bloqués, ainsi que les identifiants trop proches. Aucun identifiant de célébrité ou de compagnie ne peut être attribué sans vérification préalable par XchanGe / Steve — vérification de l'identité réelle, puis remise de l'identifiant avec le badge or. @SteveFame est réservé à Steve." data-en="Handles linked to the names of well-known celebrities and worldwide companies are blocked, as are handles too close to them. No celebrity or company handle can be assigned without prior verification by XchanGe / Steve — verification of the real identity, then handover of the handle with the gold badge. @SteveFame is reserved for Steve.">Les identifiants reliés à des noms de célébrités connues et de compagnies mondiales sont bloqués, ainsi que les identifiants trop proches. Aucun identifiant de célébrité ou de compagnie ne peut être attribué sans vérification préalable par XchanGe / Steve — vérification de l'identité réelle, puis remise de l'identifiant avec le badge or. @SteveFame est réservé à Steve.</p>
+        </form>
+      </section>
+
+      <section id="pages">
+        <h2 data-fr="Pages" data-en="Pages">Pages</h2>
+        <p class="empty-state" data-fr="Aucune page pour l'instant." data-en="No pages yet.">Aucune page pour l'instant.</p>
+      </section>
+
+      <section id="groupes">
+        <h2 data-fr="Groupes" data-en="Groups">Groupes</h2>
+        <p class="empty-state" data-fr="Aucun groupe pour l'instant." data-en="No groups yet.">Aucun groupe pour l'instant.</p>
+      </section>
+
+      <section id="evenements">
+        <h2 data-fr="Événements" data-en="Events">Événements</h2>
+        <p class="empty-state" data-fr="Aucun événement pour l'instant." data-en="No events yet.">Aucun événement pour l'instant.</p>
+      </section>
+
+      <section id="messagerie">
+        <h2 data-fr="Messagerie" data-en="Messages">Messagerie</h2>
+        <p class="empty-state" data-fr="Aucune conversation pour l'instant." data-en="No conversations yet.">Aucune conversation pour l'instant.</p>
+      </section>
+    </div>
+
+    <aside class="xchange-side">
+      <section id="recherche" class="borne">
+        <h2 data-fr="Recherche" data-en="Search">Recherche</h2>
+        <input type="search" id="search" data-fr-placeholder="Rechercher sur XchanGe" data-en-placeholder="Search XchanGe" placeholder="Rechercher sur XchanGe" aria-label="Rechercher sur XchanGe">
+        <p class="note" data-fr="La recherche filtre vos publications locales." data-en="Search filters your local posts.">La recherche filtre vos publications locales.</p>
+      </section>
+
+      <section id="tendances-side" class="borne">
+        <h2 data-fr="Tendances" data-en="Trends">Tendances</h2>
+        <p class="empty-state" data-fr="Aucune tendance pour l'instant." data-en="No trends yet.">Aucune tendance pour l'instant.</p>
+      </section>
+
+      <section id="suggestions" class="borne">
+        <h2 data-fr="Suggestions" data-en="Suggestions">Suggestions</h2>
+        <p class="empty-state" data-fr="Aucune suggestion pour l'instant." data-en="No suggestions yet.">Aucune suggestion pour l'instant.</p>
+      </section>
+
+      <aside class="omega-ai card card--omega">
+        <h2>OMEGA AI</h2>
+        <p data-fr="OMEGA AI, le cœur de l'écosystème Fame Software." data-en="OMEGA AI, the heart of the Fame Software ecosystem.">OMEGA AI, le cœur de l'écosystème Fame Software.</p>
+      </aside>
+    </aside>
+  </div>
+
+  <section id="portails">
+    <h2 data-fr="Nos portails" data-en="Our Portals">Nos portails</h2>
+    <ul>
+      <li><a href="https://thefamecorporation.github.io/famesoftware/">Fame Software</a></li>
+      <li><a href="https://thefamecorporation.github.io/thefamecorporation/">The Fame Corporation</a></li>
+      <li><a href="https://thefamecorporation.github.io/r3rproduction/">R3R Production</a></li>
+      <li><a href="https://r3rproduction.github.io/stevefame/">Steve Fame</a></li>
+      <li><a href="https://r3rproduction.github.io/famestyle/">Fame Style</a></li>
+      <li><a href="https://r3rproduction.github.io/chikas/">Chikas</a></li>
+      <li><a href="https://r3rproduction.github.io/elpadredelacornus/">El-Padré de la Cornus</a></li>
+      <li><a href="https://r3rproduction.github.io/kingcognacbear/">King Cognac Bear</a></li>
+      <li><a href="https://r3rproduction.github.io/ftn/">F.T.N.</a></li>
+      <li><a href="https://thefamecorporation.github.io/xchange/">XchanGe</a></li>
+    </ul>
+  </section>
+<section class="fame-pin" id="fame-pin" aria-label="Double vérification par PIN">
+<h2 class="fame-pin-title">Double vérification par PIN</h2>
+<p class="fame-pin-lede">Connectez-vous avec votre courriel et votre mot de passe, puis vérifiez vos deux PIN de 4 chiffres (différents l’un de l’autre) — ou votre empreinte digitale enregistrée. Sans compte, créez-en un ci-dessous : aucun PIN ne peut exister sans compte.</p>
+<div class="fame-pin-server-note" id="fame-pin-server-note" hidden><span>La double vérification par PIN n’est pas encore activée sur le serveur. Vos comptes et votre connexion actuelle restent disponibles.</span> <button class="fame-pin-btn fame-pin-btn-small" type="button" id="fame-pin-server-retry">Réessayer</button></div>
+<div id="fame-pin-account">
+<!-- Ordre Steve 2026-12-07, identique sur les 7 applications : connexion d'abord, inscription dessous. -->
+<div class="fame-pin-panel" id="fame-pin-login">
+<h3 class="fame-pin-subtitle">Se connecter</h3>
+<label class="fame-pin-label" for="fame-pin-email">Courriel</label>
+<input class="fame-pin-input" id="fame-pin-email" type="email" autocomplete="email" placeholder="vous@exemple.ca">
+<label class="fame-pin-label" for="fame-pin-password">Mot de passe</label>
+<input class="fame-pin-input" id="fame-pin-password" type="password" autocomplete="current-password" placeholder="Votre mot de passe">
+<div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-login-btn">Se connecter</button></div>
+</div>
+<div class="fame-pin-panel" id="fame-pin-create-account">
+<h3 class="fame-pin-subtitle">Créer mon compte</h3>
+<label class="fame-pin-label" for="fame-pin-email-new">Courriel</label>
+<input class="fame-pin-input" id="fame-pin-email-new" type="email" autocomplete="email" placeholder="vous@exemple.ca">
+<label class="fame-pin-label" for="fame-pin-password-new">Mot de passe (8 caractères minimum)</label>
+<input class="fame-pin-input" id="fame-pin-password-new" type="password" autocomplete="new-password" placeholder="Au moins 8 caractères">
+<label class="fame-pin-label" for="fame-pin-password-confirm">Confirmer le mot de passe</label>
+<input class="fame-pin-input" id="fame-pin-password-confirm" type="password" autocomplete="new-password" placeholder="Retapez votre mot de passe">
+<div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-create-account-btn">Créer mon compte</button></div>
+<p class="fame-pin-note">Compte client : inscription libre. Les comptes « owner » (Steve) et « VIP » sont créés par l’administrateur.</p>
+</div>
+</div>
+<div id="fame-pin-forms" hidden>
+<p id="fame-pin-logged-in" hidden><span>Connecté : </span><span id="fame-pin-current-email"></span> <button class="fame-pin-btn fame-pin-btn-small" type="button" id="fame-pin-logout-btn">Se déconnecter</button></p>
+<div class="fame-pin-panel" id="fame-pin-create" data-fame-pin-panel="create" hidden>
+<h3 class="fame-pin-subtitle">Créer mes deux PIN</h3>
+<p class="fame-pin-note">Chaque PIN : exactement 4 chiffres. PIN 1 et PIN 2 doivent être différents. Saisissez chaque PIN deux fois (confirmation).</p>
+<div id="fame-pin-current-pins" hidden>
+<p class="fame-pin-group-label">Vos PIN actuels (pour modifier la paire)</p>
+<p class="fame-pin-group-label">PIN 1 actuel</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 1 actuel" data-fame-pin-group="cur1"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1 actuel, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1 actuel, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1 actuel, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1 actuel, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">PIN 2 actuel</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 2 actuel" data-fame-pin-group="cur2"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2 actuel, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2 actuel, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2 actuel, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2 actuel, chiffre 4 sur 4"></div>
+</div>
+<p class="fame-pin-group-label">PIN 1 (nouveau)</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 1" data-fame-pin-group="new1"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">Confirmer le PIN 1</p>
+<div class="fame-pin-group" role="group" aria-label="Confirmer le PIN 1" data-fame-pin-group="new1c"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 1, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 1, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 1, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 1, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">PIN 2 (nouveau, différent du PIN 1)</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 2" data-fame-pin-group="new2"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">Confirmer le PIN 2</p>
+<div class="fame-pin-group" role="group" aria-label="Confirmer le PIN 2" data-fame-pin-group="new2c"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 2, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 2, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 2, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 2, chiffre 4 sur 4"></div>
+<div class="fame-pin-keypad" id="fame-pin-keypad-create" aria-label="Clavier numérique"></div>
+<div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-set-btn">Définir mes deux PIN</button></div>
+</div>
+<div class="fame-pin-panel" id="fame-pin-verify" data-fame-pin-panel="verify" hidden>
+<h3 class="fame-pin-subtitle">Vérifier mes deux PIN</h3>
+<p class="fame-pin-note">Saisissez votre PIN 1 puis votre PIN 2 (4 chiffres chacun). Après 5 échecs, le compte est verrouillé 5 minutes.</p>
+<p class="fame-pin-group-label">PIN 1</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 1" data-fame-pin-group="v1"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">PIN 2</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 2" data-fame-pin-group="v2"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 4 sur 4"></div>
+<div class="fame-pin-keypad" id="fame-pin-keypad-verify" aria-label="Clavier numérique"></div>
+<div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-verify-btn">Vérifier mes PIN</button><button class="fame-pin-btn" type="button" id="fame-pin-verify-cancel" hidden>Annuler</button><button class="fame-pin-btn" type="button" id="fame-pin-forgot-btn">PIN oubliés ?</button></div>
+</div>
+<div class="fame-pin-panel" id="fame-pin-locked" hidden>
+<h3 class="fame-pin-subtitle">Compte verrouillé</h3>
+<p>Trop de tentatives échouées. Réessayez dans <span id="fame-pin-countdown">…</span>. Votre connexion (courriel + mot de passe) continue de fonctionner en lecture seule.</p>
+</div>
+<div class="fame-pin-panel" id="fame-pin-reset" hidden>
+<h3 class="fame-pin-subtitle">PIN oubliés — réinitialisation</h3>
+<p class="fame-pin-note" id="fame-pin-reset-hint">Seul l’administrateur (Steve) peut réinitialiser les PIN. Contactez-le par votre canal habituel : il réinitialisera vos PIN, puis vous pourrez en définir de nouveaux après connexion.</p>
+<div id="fame-pin-reset-admin" hidden>
+<label class="fame-pin-label" for="fame-pin-reset-email">Courriel du compte</label>
+<input class="fame-pin-input" id="fame-pin-reset-email" type="email" autocomplete="email" placeholder="vous@exemple.ca">
+<div class="fame-pin-actions"><button class="fame-pin-btn" type="button" id="fame-pin-reset-btn">Réinitialiser les PIN</button></div>
+</div>
+</div>
+<div class="fame-pin-panel" id="fame-pin-elevate" hidden>
+<h3 class="fame-pin-subtitle">Action sensible</h3>
+<p class="fame-pin-note">Les actions sensibles (confirmer un dépôt, révoquer une clé, révéler un jeton) exigent une re-vérification de vos deux PIN.</p>
+<div class="fame-pin-actions"><button class="fame-pin-btn" type="button" id="fame-pin-elevate-btn">Vérifier mes PIN pour une action sensible</button></div>
+</div>
+</div>
+<p class="fame-pin-status" id="fame-pin-status" role="status" aria-live="polite"></p>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© <span data-year>2026</span> R3R Production / The Fame Corporation — XchanGe</p>
+    <p id="xchange-server-status" data-fr="Serveur de la corporation : vérification…" data-en="Corporation server: checking…">Serveur de la corporation : vérification…</p>
+    <p data-fr="Connexion, comptes et double PIN vérifiés par le serveur de la corporation. Publications : locales seulement, backend à venir." data-en="Sign-in, accounts and two-PIN verification run on the corporation server. Posts: local only, backend coming soon.">Connexion, comptes et double PIN vérifiés par le serveur de la corporation. Publications : locales seulement, backend à venir.</p>
+  </div>
+</footer>
+</body>
+</html>
