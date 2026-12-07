@@ -1,0 +1,126 @@
+/* Fame Software — petit JS statique (groupe A)
+   Bascule FR/EN, menu mobile, annee courante.
+   Aucun appel reseau, aucune donnee simulee, aucune IA en direct. */
+(function () {
+  "use strict";
+
+  // Annee courante dans le pied de page
+  var yearEls = document.querySelectorAll("[data-year]");
+  var year = new Date().getFullYear();
+  yearEls.forEach(function (el) { el.textContent = String(year); });
+
+  // Menu mobile
+  var toggle = document.querySelector("[data-nav-toggle]");
+  var nav = document.querySelector("[data-main-nav]");
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  // Bascule FR / EN : change html lang + les textes avec data-fr / data-en
+  var buttons = document.querySelectorAll("[data-lang-toggle]");
+  function applyLang(lang) {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-fr]").forEach(function (el) {
+      var text = el.getAttribute(lang === "en" ? "data-en" : "data-fr");
+      if (text) el.textContent = text;
+    });
+    buttons.forEach(function (btn) {
+      btn.textContent = lang === "en" ? "FR" : "EN";
+      btn.setAttribute("aria-label", lang === "en" ? "Passer au francais" : "Switch to English");
+    });
+    try { localStorage.setItem("fame-lang", lang); } catch (e) { /* stockage indisponible : on ignore */ }
+  }
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyLang(document.documentElement.lang === "en" ? "fr" : "en");
+    });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem("fame-lang"); } catch (e) { saved = null; }
+  if (saved === "en" || saved === "fr") applyLang(saved);
+})();
+
+/* XchanGe — démo locale seulement : aucune donnée envoyée, tout reste dans ce navigateur. */
+(function () {
+  "use strict";
+  var feed = document.getElementById("feed");
+  var composer = document.getElementById("composer");
+  if (!feed || !composer) return;
+  var textarea = document.getElementById("composer-text");
+  var count = document.getElementById("char-count");
+  var KEY = "xchange-local-posts-v1";
+  var posts = [];
+  try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch (e) {} }
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function t(lang) { return document.documentElement.lang === "en" ? lang.en : lang.fr; }
+
+  function render(filter) {
+    feed.innerHTML = "";
+    var shown = posts.filter(function (p) { return !filter || p.text.toLowerCase().indexOf(filter.toLowerCase()) !== -1; });
+    if (!shown.length) {
+      var empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = t({ fr: "Aucune publication pour l'instant. Écrivez la première ci-dessus.", en: "No posts yet. Write the first one above." });
+      feed.appendChild(empty);
+      return;
+    }
+    shown.forEach(function (p) {
+      var art = document.createElement("article");
+      art.className = "post";
+      art.innerHTML = "<p>" + esc(p.text) + "</p><time>" + esc(p.date) + "</time>" +
+        "<div class='post-actions'>" +
+        "<button type='button' data-act='like' class='" + (p.liked ? "on" : "") + "'>♥ " + (p.liked ? 1 : 0) + "</button>" +
+        "<button type='button' data-act='repost' class='" + (p.reposted ? "on" : "") + "'>↻ " + (p.reposted ? 1 : 0) + "</button>" +
+        "<button type='button' data-act='reply'>💬 " + p.replies.length + "</button>" +
+        "<button type='button' data-act='share'>↗ " + t({ fr: "Partager", en: "Share" }) + "</button>" +
+        "<button type='button' data-act='delete'>✕</button></div>" +
+        "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") +
+        "<form class='reply-form'><input maxlength='280' placeholder='" + esc(t({ fr: "Répondre…", en: "Reply…" })) + "'><button type='submit' class='btn'>OK</button></form></div>";
+      art.querySelector("[data-act='like']").addEventListener("click", function () { p.liked = !p.liked; save(); render(currentFilter); });
+      art.querySelector("[data-act='repost']").addEventListener("click", function () { p.reposted = !p.reposted; save(); render(currentFilter); });
+      art.querySelector("[data-act='reply']").addEventListener("click", function () { var i = art.querySelector(".reply-form input"); if (i) i.focus(); });
+      art.querySelector("[data-act='share']").addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(p.text).catch(function () {});
+      });
+      art.querySelector("[data-act='delete']").addEventListener("click", function () { posts = posts.filter(function (x) { return x !== p; }); save(); render(currentFilter); });
+      art.querySelector(".reply-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = art.querySelector(".reply-form input");
+        if (input.value.trim()) { p.replies.push(input.value.trim()); save(); render(currentFilter); }
+      });
+      feed.appendChild(art);
+    });
+  }
+
+  var currentFilter = "";
+  textarea.addEventListener("input", function () { count.textContent = String(textarea.value.length); });
+  composer.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = textarea.value.trim();
+    if (!text) return;
+    posts.unshift({ text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), liked: false, reposted: false, replies: [] });
+    textarea.value = ""; count.textContent = "0";
+    save(); render(currentFilter);
+  });
+  document.querySelectorAll("[data-composer-media]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      textarea.focus();
+      textarea.value += textarea.value ? " " : "";
+    });
+  });
+  document.querySelectorAll("[data-feed-tab]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-feed-tab]").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      render(currentFilter);
+    });
+  });
+  var search = document.getElementById("search");
+  if (search) search.addEventListener("input", function () { currentFilter = search.value; render(currentFilter); });
+  render("");
+})();

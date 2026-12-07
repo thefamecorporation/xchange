@@ -1,0 +1,830 @@
+/* XchanGe — Système de badges.
+   - Steve, compte créateur @SteveFame = badge DIAMANT (◆).
+   - Les compagnies / entreprises vérifiées = badge OR (★).
+   - Les célébrités vérifiées = badge OR (★) — même couleur, même niveau
+     que les compagnies (switch du 7 déc. 2026, à la demande de Steve).
+   - Les gouvernements = badge BLEU (⬢).
+   - Les utilisateurs vérifiés = badge ARGENT (✦) — switch du 7 déc. 2026.
+   Le badge ROUGE n'est plus utilisé : il est retiré du système, sans
+   autre usage (le rouge reste la couleur de la marque XchanGe / Fame
+   dans l'interface, mais il n'est plus un badge).
+   - Tous les autres comptes standards / ordinaires = badge BLANC (○).
+   Le badge s'affiche sur le profil du compte et à côté de son nom
+   partout où il apparaît sur XchanGe : un CERCLE à la couleur du badge
+   avec « XG » dedans, suivi du libellé (bilingue FR/EN). Le cercle est
+   un <span class="badge-xg">, le libellé un <span class="badge-label"> :
+   la bascule FR/EN ne touche que le libellé, jamais le cercle.
+   Note : les identifiants de célébrités sont bloqués pour les autres,
+   donc le badge or ne s'applique qu'aux célébrités vérifiées
+   par XchanGe / Steve. Un identifiant bloqué ou réservé ne reçoit
+   aucun badge blanc : le badge blanc ne s'applique qu'aux comptes
+   standards dont l'identifiant est disponible.
+   Comptes LOCAUX (démo) : les profils sont affichés, mais il n'existe
+   pas encore de vrais comptes serveur. Aucun mot de passe, aucun
+   secret, aucune information sensible dans ce fichier.
+   PRODUITS DE STEVE — BADGES GRATUITS (7 déc. 2026, à la demande de
+   Steve) : tous les produits de The Fame Corporation / Fame Software /
+   R3R Production / XchanGe ont leurs badges GRATUITEMENT — diamant, or,
+   argent, bleu ou blanc selon leur catégorie, mais 0 $ dans tous les
+   cas. Voir STEVE_PRODUCTS, isSteveProduct() et priceForHandle() :
+   le prix public (BADGE_PRICES) s'applique aux autres comptes seulement.
+   Ce module NE déverrouille RIEN et NE contourne PAS la boîte de
+   connexion obligatoire. Fond noir seulement (styles dans fame.css). */
+(function () {
+  "use strict";
+
+  var BADGES = {
+    diamond: {
+      key: "diamond",
+      symbol: "◆",
+      labelFr: "Créateur — Diamant",
+      labelEn: "Creator — Diamond",
+      titleFr: "Créateur — Badge diamant",
+      titleEn: "Creator — Diamond badge",
+      cssClass: "badge-diamond"
+    },
+    gold: {
+      key: "gold",
+      symbol: "★",
+      labelFr: "Vérifié — Or",
+      labelEn: "Verified — Gold",
+      titleFr: "Compagnie ou célébrité vérifiée — Badge or",
+      titleEn: "Verified company or celebrity — Gold badge",
+      cssClass: "badge-gold"
+    },
+    silver: {
+      key: "silver",
+      symbol: "✦",
+      labelFr: "Vérifié — Argent",
+      labelEn: "Verified — Silver",
+      titleFr: "Utilisateur vérifié — Badge argent",
+      titleEn: "Verified user — Silver badge",
+      cssClass: "badge-silver"
+    },
+    blue: {
+      key: "blue",
+      symbol: "⬢",
+      labelFr: "Gouvernement — Bleu",
+      labelEn: "Government — Blue",
+      titleFr: "Gouvernement — Badge bleu",
+      titleEn: "Government — Blue badge",
+      cssClass: "badge-blue"
+    },
+    white: {
+      key: "white",
+      symbol: "○",
+      labelFr: "Standard",
+      labelEn: "Standard",
+      titleFr: "Compte standard — Badge blanc",
+      titleEn: "Standard account — White badge",
+      cssClass: "badge-white"
+    }
+  };
+
+  // --- Grille de prix des badges — PROPOSÉE, À VALIDER PAR STEVE (7 déc. 2026) ---
+  // Prix en dollars canadiens (CAD), par mois ou par année (annuel = 10 mois
+  // payés, 2 mois offerts). Aucun paiement n'est branché (PayPal non branché),
+  // aucun achat possible : ces prix sont affichés seulement, à valider par
+  // Steve avant toute vente. Ne pas présenter ces prix comme définitifs.
+  // Ancrages dans l'écosystème Fame, prix déjà affichés ailleurs :
+  // - Argent 9,99 $/mois = Relay Pro 9,99 $/mois.
+  // - Or 19,99 $/mois = WB1 Entreprise 19,99 $/mois.
+  // - Bleu 24,99 $/mois = WB1 Premium 24,99 $/mois.
+  // - Diamant gratuit, réservé à Steve (@SteveFame, compte créateur) : pas à vendre.
+  // - Blanc gratuit, inclus avec tout compte standard.
+  // - PRODUITS DE STEVE GRATUITS : les prix ci-dessus s'appliquent aux
+  //   autres comptes seulement. Pour un produit de Steve (voir
+  //   STEVE_PRODUCTS / priceForHandle), le badge est gratuit, quel que
+  //   soit son niveau (diamant, or, argent, bleu, blanc).
+  var BADGE_PRICES = {
+    diamond: { key: "diamond", monthlyCad: 0, annualCad: 0, forSale: false,
+      noteFr: "Gratuit — réservé à Steve, compte créateur @SteveFame. Pas à vendre.",
+      noteEn: "Free — reserved for Steve, creator account @SteveFame. Not for sale." },
+    gold: { key: "gold", monthlyCad: 19.99, annualCad: 199.90, forSale: true,
+      noteFr: "Compagnie ou célébrité vérifiée — vérification par Steve.",
+      noteEn: "Verified company or celebrity — verification by Steve." },
+    silver: { key: "silver", monthlyCad: 9.99, annualCad: 99.90, forSale: true,
+      noteFr: "Utilisateur vérifié.",
+      noteEn: "Verified user." },
+    blue: { key: "blue", monthlyCad: 24.99, annualCad: 249.90, forSale: true,
+      noteFr: "Gouvernement — compte officiel vérifié par XchanGe / Steve.",
+      noteEn: "Government — official account verified by XchanGe / Steve." },
+    white: { key: "white", monthlyCad: 0, annualCad: 0, forSale: false,
+      noteFr: "Gratuit — inclus avec tout compte standard.",
+      noteEn: "Free — included with any standard account." }
+  };
+
+  function formatCad(amount) {
+    return amount === 0 ? "0 $" : amount.toFixed(2).replace(".", ",") + " $";
+  }
+
+  function getBadgePrice(badgeKey) {
+    return BADGE_PRICES[badgeKey] || null;
+  }
+
+  // Libellé de prix bilingue, ex. « 9,99 $ CA / mois » / « $9.99 CAD / month ».
+  function priceLabel(badgeKey, period) {
+    var p = BADGE_PRICES[badgeKey];
+    if (!p) return "";
+    var isEn = lang() === "en";
+    if (p.monthlyCad === 0) return isEn ? "Free" : "Gratuit";
+    var amount = period === "annual" ? p.annualCad : p.monthlyCad;
+    var per = period === "annual"
+      ? (isEn ? " / year" : " / an")
+      : (isEn ? " / month" : " / mois");
+    return isEn
+      ? "$" + amount.toFixed(2) + " CAD" + per
+      : amount.toFixed(2).replace(".", ",") + " $ CA" + per;
+  }
+
+  // --- Produits de Steve — badges GRATUITS (7 déc. 2026) ---
+  // Tous les produits de The Fame Corporation / Fame Software /
+  // R3R Production / XchanGe : le groupe, la division logiciel, les
+  // 7 applications (Relay, OMEGA AI, MarketPulse, Business Ultimum,
+  // Bunkers OS Zeta, WB1, XchanGe), le label et ses 6 artistes
+  // (Steve Fame, Fame Style, Chikas, El-Padré de la Cornus,
+  // King Cognac Bear, F.T.N.). Leurs badges sont gratuits, quel que
+  // soit le niveau (diamant, or, argent, bleu, blanc).
+  var STEVE_PRODUCTS = [
+    { handle: "thefamecorporation", name: "The Fame Corporation", badge: "gold" },
+    { handle: "famesoftware", name: "Fame Software", badge: "gold" },
+    { handle: "relay", name: "Relay", badge: "gold" },
+    { handle: "omegaai", name: "OMEGA AI", badge: "gold" },
+    { handle: "marketpulse", name: "MarketPulse", badge: "gold" },
+    { handle: "businessultimum", name: "Business Ultimum", badge: "gold" },
+    { handle: "bunkersoszeta", name: "Bunkers OS Zeta", badge: "gold" },
+    { handle: "wb1", name: "WB1", badge: "gold" },
+    { handle: "xchange", name: "XchanGe", badge: "gold" },
+    { handle: "r3rproduction", name: "R3R Production", badge: "gold" },
+    { handle: "stevefame", name: "Steve Fame", badge: "diamond" },
+    { handle: "famestyle", name: "Fame Style", badge: "gold" },
+    { handle: "chikas", name: "Chikas", badge: "gold" },
+    { handle: "elpadredelacornus", name: "El-Padré de la Cornus", badge: "gold" },
+    { handle: "kingcognacbear", name: "King Cognac Bear", badge: "gold" },
+    { handle: "ftn", name: "F.T.N.", badge: "gold" }
+  ];
+
+  function getSteveProduct(handleOrName) {
+    var norm = normalize(handleOrName);
+    if (!norm) return null;
+    for (var i = 0; i < STEVE_PRODUCTS.length; i++) {
+      if (STEVE_PRODUCTS[i].handle === norm ||
+          normalize(STEVE_PRODUCTS[i].name) === norm) return STEVE_PRODUCTS[i];
+    }
+    return null;
+  }
+
+  function isSteveProduct(handleOrName) { return !!getSteveProduct(handleOrName); }
+
+  // Prix d'un badge pour un identifiant donné : 0 $ / Gratuit pour un
+  // produit de Steve, prix public (BADGE_PRICES) pour les autres comptes.
+  function priceForHandle(handle, badgeKey, period) {
+    if (isSteveProduct(handle)) {
+      return { key: badgeKey, monthlyCad: 0, annualCad: 0, forSale: false, freeForSteveProduct: true,
+        noteFr: "Gratuit — produit de Steve (The Fame Corporation / Fame Software / R3R Production / XchanGe).",
+        noteEn: "Free — Steve's product (The Fame Corporation / Fame Software / R3R Production / XchanGe)." };
+    }
+    return getBadgePrice(badgeKey);
+  }
+
+  function priceLabelForHandle(handle, badgeKey, period) {
+    if (isSteveProduct(handle)) return lang() === "en" ? "Free" : "Gratuit";
+    return priceLabel(badgeKey, period);
+  }
+
+  // Comptes de compagnies / entreprises vérifiées — badge or.
+  // Ce sont les compagnies de l'écosystème Fame / R3R. Leurs
+  // identifiants sont réservés : aucun autre compte ne peut les prendre.
+  var COMPANY_ACCOUNTS = [
+    {
+      name: "The Fame Corporation",
+      handle: "@TheFameCorporation",
+      normalizedHandle: "thefamecorporation",
+      type: "company",
+      typeFr: "Compagnie",
+      typeEn: "Company",
+      badge: "gold",
+      badgeFree: true, // produit de Steve : badge gratuit.
+      verified: true,
+      url: "https://thefamecorporation.github.io/thefamecorporation/",
+      bioFr: "Groupe fondé en août 2017 à Trois-Rivières.",
+      bioEn: "Group founded in August 2017 in Trois-Rivières."
+    },
+    {
+      name: "Fame Software",
+      handle: "@FameSoftware",
+      normalizedHandle: "famesoftware",
+      type: "company",
+      typeFr: "Compagnie",
+      typeEn: "Company",
+      badge: "gold",
+      badgeFree: true, // produit de Steve : badge gratuit.
+      verified: true,
+      url: "https://thefamecorporation.github.io/famesoftware/",
+      bioFr: "Division logiciel de The Fame Corporation.",
+      bioEn: "Software division of The Fame Corporation."
+    },
+    {
+      name: "R3R Production",
+      handle: "@R3RProduction",
+      normalizedHandle: "r3rproduction",
+      type: "company",
+      typeFr: "Compagnie",
+      typeEn: "Company",
+      badge: "gold",
+      badgeFree: true, // produit de Steve : badge gratuit.
+      verified: true,
+      url: "https://thefamecorporation.github.io/r3rproduction/",
+      bioFr: "Label de The Fame Corporation.",
+      bioEn: "Record label of The Fame Corporation."
+    },
+    {
+      name: "XchanGe",
+      handle: "@XchanGe",
+      normalizedHandle: "xchange",
+      type: "company",
+      typeFr: "Compagnie",
+      typeEn: "Company",
+      badge: "gold",
+      badgeFree: true, // produit de Steve : badge gratuit.
+      verified: true,
+      url: "https://thefamecorporation.github.io/xchange/",
+      bioFr: "Le réseau social de The Fame Corporation / R3R Production.",
+      bioEn: "The social network of The Fame Corporation / R3R Production."
+    }
+  ];
+
+  // Utilisateurs vérifiés — badge argent.
+  // Aucun utilisateur réel pour l'instant : la liste est vide, et c'est
+  // affiché tel quel sur le site (aucun faux utilisateur inventé).
+  // La vérification d'un utilisateur devra être faite côté serveur
+  // (par Steve / le créateur) avant toute mise en ligne réelle ; ici,
+  // la liste locale sert de démonstration du système de badges.
+  var VERIFIED_USERS_KEY = "xchange-verified-users-v1";
+  var VERIFIED_USERS = [];
+
+  function loadVerifiedUsers() {
+    try {
+      var raw = localStorage.getItem(VERIFIED_USERS_KEY);
+      if (raw) VERIFIED_USERS = JSON.parse(raw) || [];
+    } catch (e) { VERIFIED_USERS = []; }
+  }
+
+  function saveVerifiedUsers() {
+    try { localStorage.setItem(VERIFIED_USERS_KEY, JSON.stringify(VERIFIED_USERS)); } catch (e) {}
+  }
+
+  function isVerifiedUser(handle) {
+    var norm = normalize(handle);
+    if (!norm) return false;
+    for (var i = 0; i < VERIFIED_USERS.length; i++) {
+      if (normalize(VERIFIED_USERS[i].handle) === norm) return true;
+    }
+    return false;
+  }
+
+  // Démo locale seulement : ajoute un utilisateur vérifié (badge argent).
+  // Côté serveur, seule la vérification par le créateur devra pouvoir
+  // ajouter un utilisateur à cette liste.
+  function addVerifiedUser(handle, name) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 3) return null;
+    if (hasUpperBadge(handle)) return null;
+    if (isVerifiedUser(handle)) return null;
+    var user = { handle: "@" + norm, normalizedHandle: norm, name: name || "", badge: "silver", verified: true };
+    VERIFIED_USERS.push(user);
+    saveVerifiedUsers();
+    return user;
+  }
+
+  function getVerifiedUsers() { return VERIFIED_USERS.slice(); }
+
+  // Célébrités vérifiées — badge or.
+  // Aucune célébrité vérifiée pour l'instant : la liste est vide, et
+  // c'est affiché tel quel sur le site (aucune fausse célébrité inventée).
+  // Une célébrité ne peut être vérifiée que si son identifiant correspond
+  // à un nom de célébrité connue (liste de handles-reserves.js) — les
+  // identifiants de célébrités sont bloqués pour tous les autres comptes.
+  // La vérification devra être faite côté serveur (par Steve / XchanGe)
+  // avant toute mise en ligne réelle ; ici, la liste locale sert de
+  // démonstration du système de badges.
+  var VERIFIED_CELEBRITIES_KEY = "xchange-verified-celebrities-v1";
+  var VERIFIED_CELEBRITIES = [];
+
+  function loadVerifiedCelebrities() {
+    try {
+      var raw = localStorage.getItem(VERIFIED_CELEBRITIES_KEY);
+      if (raw) VERIFIED_CELEBRITIES = JSON.parse(raw) || [];
+    } catch (e) { VERIFIED_CELEBRITIES = []; }
+  }
+
+  function saveVerifiedCelebrities() {
+    try { localStorage.setItem(VERIFIED_CELEBRITIES_KEY, JSON.stringify(VERIFIED_CELEBRITIES)); } catch (e) {}
+  }
+
+  function isKnownCelebrity(handle) {
+    // Si le module des identifiants réservés est chargé, on exige que
+    // l'identifiant corresponde à un nom de célébrité connue.
+    if (typeof window !== "undefined" && window.XchanGeHandles &&
+        Array.isArray(window.XchanGeHandles.CELEBRITY_NAMES)) {
+      var norm = normalize(handle);
+      for (var i = 0; i < window.XchanGeHandles.CELEBRITY_NAMES.length; i++) {
+        if (normalize(window.XchanGeHandles.CELEBRITY_NAMES[i]) === norm) return true;
+      }
+      return false;
+    }
+    return true; // module absent : on ne peut pas vérifier, on accepte.
+  }
+
+  function isVerifiedCelebrity(handle) {
+    var norm = normalize(handle);
+    if (!norm) return false;
+    for (var i = 0; i < VERIFIED_CELEBRITIES.length; i++) {
+      if (normalize(VERIFIED_CELEBRITIES[i].handle) === norm) return true;
+    }
+    return false;
+  }
+
+  // Démo locale seulement : ajoute une célébrité vérifiée (badge or).
+  // Refusé si l'identifiant n'est pas celui d'une célébrité connue, ou
+  // s'il est déjà réservé au créateur / à une compagnie.
+  function addVerifiedCelebrity(handle, name) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 3) return null;
+    if (!isKnownCelebrity(handle)) return null;
+    if (hasUpperBadge(handle)) return null;
+    if (isVerifiedCelebrity(handle)) return null;
+    var celeb = { handle: "@" + norm, normalizedHandle: norm, name: name || "", badge: "gold", verified: true };
+    VERIFIED_CELEBRITIES.push(celeb);
+    saveVerifiedCelebrities();
+    return celeb;
+  }
+
+  function getVerifiedCelebrities() { return VERIFIED_CELEBRITIES.slice(); }
+
+  // Gouvernements — badge bleu.
+  // Aucun compte de gouvernement pour l'instant : la liste est vide, et
+  // c'est affiché tel quel sur le site (aucun faux compte de gouvernement
+  // inventé). Un compte de gouvernement ne peut être ajouté que pour une
+  // institution officielle vérifiée, par XchanGe / Steve, côté serveur,
+  // avant toute mise en ligne réelle ; ici, la liste locale sert de
+  // démonstration du système de badges.
+  var GOVERNMENT_ACCOUNTS_KEY = "xchange-government-accounts-v1";
+  var GOVERNMENT_ACCOUNTS = [];
+
+  function loadGovernmentAccounts() {
+    try {
+      var raw = localStorage.getItem(GOVERNMENT_ACCOUNTS_KEY);
+      if (raw) GOVERNMENT_ACCOUNTS = JSON.parse(raw) || [];
+    } catch (e) { GOVERNMENT_ACCOUNTS = []; }
+  }
+
+  function saveGovernmentAccounts() {
+    try { localStorage.setItem(GOVERNMENT_ACCOUNTS_KEY, JSON.stringify(GOVERNMENT_ACCOUNTS)); } catch (e) {}
+  }
+
+  function isGovernmentAccount(handle) {
+    var norm = normalize(handle);
+    if (!norm) return false;
+    for (var i = 0; i < GOVERNMENT_ACCOUNTS.length; i++) {
+      if (normalize(GOVERNMENT_ACCOUNTS[i].handle) === norm) return true;
+    }
+    return false;
+  }
+
+  function getGovernmentAccount(handle) {
+    var norm = normalize(handle);
+    for (var i = 0; i < GOVERNMENT_ACCOUNTS.length; i++) {
+      if (normalize(GOVERNMENT_ACCOUNTS[i].handle) === norm) return GOVERNMENT_ACCOUNTS[i];
+    }
+    return null;
+  }
+
+  // Démo locale seulement : ajoute un compte de gouvernement (badge bleu).
+  // Refusé si l'identifiant est déjà réservé au créateur, à une compagnie,
+  // à une célébrité vérifiée ou à un utilisateur vérifié.
+  function addGovernmentAccount(handle, name) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 3) return null;
+    if (hasUpperBadge(handle)) return null;
+    var gov = { handle: "@" + norm, normalizedHandle: norm, name: name || "", type: "government", typeFr: "Gouvernement", typeEn: "Government", badge: "blue", verified: true };
+    GOVERNMENT_ACCOUNTS.push(gov);
+    saveGovernmentAccounts();
+    return gov;
+  }
+
+  function getGovernmentAccounts() { return GOVERNMENT_ACCOUNTS.slice(); }
+
+  // Comptes standards / ordinaires — badge blanc.
+  // Tout compte dont l'identifiant est disponible (ni bloqué, ni réservé,
+  // ni déjà attribué à un badge supérieur) reçoit le badge blanc.
+  // Aucun compte standard réel pour l'instant : la liste est vide, et
+  // c'est affiché tel quel sur le site (aucun faux compte inventé).
+  // L'inscription réelle et l'attribution du badge blanc devront être
+  // faites côté serveur avant toute mise en ligne réelle ; ici, la liste
+  // locale sert de démonstration du système de badges.
+  var STANDARD_ACCOUNTS_KEY = "xchange-standard-accounts-v1";
+  var STANDARD_ACCOUNTS = [];
+
+  function loadStandardAccounts() {
+    try {
+      var raw = localStorage.getItem(STANDARD_ACCOUNTS_KEY);
+      if (raw) STANDARD_ACCOUNTS = JSON.parse(raw) || [];
+    } catch (e) { STANDARD_ACCOUNTS = []; }
+  }
+
+  function saveStandardAccounts() {
+    try { localStorage.setItem(STANDARD_ACCOUNTS_KEY, JSON.stringify(STANDARD_ACCOUNTS)); } catch (e) {}
+  }
+
+  function isStandardAccount(handle) {
+    var norm = normalize(handle);
+    if (!norm) return false;
+    for (var i = 0; i < STANDARD_ACCOUNTS.length; i++) {
+      if (normalize(STANDARD_ACCOUNTS[i].handle) === norm) return true;
+    }
+    return false;
+  }
+
+  // Démo locale seulement : inscrit un compte standard (badge blanc).
+  // Refusé si l'identifiant est bloqué (célébrité), réservé (@SteveFame),
+  // ou déjà attribué à un badge supérieur.
+  function addStandardAccount(handle, name) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 3 || norm.length > 30) return null;
+    if (hasUpperBadge(handle)) return null;
+    if (typeof window !== "undefined" && window.XchanGeHandles &&
+        typeof window.XchanGeHandles.checkHandle === "function") {
+      var r = window.XchanGeHandles.checkHandle(handle, { isOwner: false });
+      if (!r || r.status !== "ok") return null;
+    }
+    var acc = { handle: "@" + norm, normalizedHandle: norm, name: name || "", type: "standard", typeFr: "Standard", typeEn: "Standard", badge: "white", verified: false };
+    STANDARD_ACCOUNTS.push(acc);
+    saveStandardAccounts();
+    return acc;
+  }
+
+  function getStandardAccounts() { return STANDARD_ACCOUNTS.slice(); }
+
+  // Un identifiant est disponible pour un compte standard si le module
+  // des identifiants réservés le déclare disponible (statut "ok").
+  function isAvailableHandle(handle) {
+    if (typeof window !== "undefined" && window.XchanGeHandles &&
+        typeof window.XchanGeHandles.checkHandle === "function") {
+      var r = window.XchanGeHandles.checkHandle(handle, { isOwner: false });
+      return !!r && r.status === "ok";
+    }
+    var norm = normalize(handle);
+    return norm.length >= 3 && norm.length <= 30;
+  }
+
+  function lang() {
+    return (typeof document !== "undefined" && document.documentElement &&
+      document.documentElement.lang === "en") ? "en" : "fr";
+  }
+
+  function normalize(handle) {
+    if (!handle) return "";
+    return String(handle).trim().replace(/^@/, "").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  }
+
+  function badgeHTML(badgeKey) {
+    var b = BADGES[badgeKey];
+    if (!b) return "";
+    var label = lang() === "en" ? b.labelEn : b.labelFr;
+    var title = lang() === "en" ? b.titleEn : b.titleFr;
+    return '<span class="badge ' + b.cssClass + '" data-badge="' + b.key +
+      '" title="' + title + '"><span class="badge-xg" aria-hidden="true">XG</span>' +
+      '<span class="badge-label">' + label + "</span></span>";
+  }
+
+  function diamondBadgeHTML() { return badgeHTML("diamond"); }
+  function goldBadgeHTML() { return badgeHTML("gold"); }
+  function silverBadgeHTML() { return badgeHTML("silver"); }
+  function blueBadgeHTML() { return badgeHTML("blue"); }
+  function whiteBadgeHTML() { return badgeHTML("white"); }
+
+  function getCompanyByHandle(handle) {
+    var norm = normalize(handle);
+    for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
+      if (COMPANY_ACCOUNTS[i].normalizedHandle === norm) return COMPANY_ACCOUNTS[i];
+    }
+    return null;
+  }
+
+  // Un identifiant porte déjà un badge supérieur (diamant, or, bleu
+  // ou argent) ? Le badge blanc ne compte pas : un identifiant
+  // disponible porte le blanc par défaut, et c'est justement ce qu'on
+  // veut pouvoir remplacer par un badge supérieur.
+  function hasUpperBadge(handle) {
+    var b = getBadgeForHandle(handle);
+    return b === "diamond" || b === "gold" || b === "blue" || b === "silver";
+  }
+
+  // Badge d'un identifiant : "diamond" pour @SteveFame (créateur),
+  // "gold" pour un compte de compagnie vérifiée ou une célébrité
+  // vérifiée, "blue" pour un gouvernement, "silver" pour un utilisateur
+  // vérifié, "white" pour tout autre compte standard dont
+  // l'identifiant est disponible, null si l'identifiant est bloqué,
+  // réservé ou invalide.
+  function getBadgeForHandle(handle) {
+    if (typeof window !== "undefined" && window.XchanGeCreator &&
+        typeof window.XchanGeCreator.isCreatorHandle === "function" &&
+        window.XchanGeCreator.isCreatorHandle(handle)) {
+      return "diamond";
+    }
+    if (normalize(handle) === "stevefame") return "diamond";
+    if (getCompanyByHandle(handle)) return "gold";
+    if (isGovernmentAccount(handle)) return "blue";
+    if (isVerifiedCelebrity(handle)) return "gold";
+    if (isVerifiedUser(handle)) return "silver";
+    if (isStandardAccount(handle)) return "white";
+    if (isAvailableHandle(handle)) return "white";
+    return null;
+  }
+
+  function getBadgeForName(name) {
+    if (!name) return null;
+    var norm = normalize(name);
+    if (norm === "stevefame" || norm === "stevepronovost" || name === "Steve Fame") return "diamond";
+    for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
+      if (normalize(COMPANY_ACCOUNTS[i].name) === norm) return "gold";
+    }
+    for (var g = 0; g < GOVERNMENT_ACCOUNTS.length; g++) {
+      if (normalize(GOVERNMENT_ACCOUNTS[g].name) === norm ||
+          normalize(GOVERNMENT_ACCOUNTS[g].handle) === norm) return "blue";
+    }
+    for (var j = 0; j < VERIFIED_CELEBRITIES.length; j++) {
+      if (normalize(VERIFIED_CELEBRITIES[j].name) === norm ||
+          normalize(VERIFIED_CELEBRITIES[j].handle) === norm) return "gold";
+    }
+    for (var k = 0; k < VERIFIED_USERS.length; k++) {
+      if (normalize(VERIFIED_USERS[k].name) === norm ||
+          normalize(VERIFIED_USERS[k].handle) === norm) return "silver";
+    }
+    for (var s = 0; s < STANDARD_ACCOUNTS.length; s++) {
+      if (normalize(STANDARD_ACCOUNTS[s].name) === norm ||
+          normalize(STANDARD_ACCOUNTS[s].handle) === norm) return "white";
+    }
+    if (norm.length >= 3 && isAvailableHandle(name)) return "white";
+    return null;
+  }
+
+  // Ajoute le badge (diamant, or, bleu, argent ou blanc) à côté
+  // du nom / de l'identifiant partout où il apparaît dans la page.
+  function addBadges(root) {
+    if (typeof document === "undefined" || !root) return 0;
+    var added = 0;
+    var walker = document.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */, null);
+    var texts = [];
+    var node;
+    while ((node = walker.nextNode())) texts.push(node);
+    texts.forEach(function (textNode) {
+      var text = textNode.nodeValue || "";
+      var badgeKey = null;
+      if (text.indexOf("@SteveFame") !== -1 || text.indexOf("Steve Fame") !== -1) {
+        badgeKey = "diamond";
+      } else {
+        for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
+          var c = COMPANY_ACCOUNTS[i];
+          if (text.indexOf(c.handle) !== -1 || text.indexOf(c.name) !== -1) {
+            badgeKey = "gold";
+            break;
+          }
+        }
+        if (!badgeKey) {
+          for (var h = 0; h < GOVERNMENT_ACCOUNTS.length; h++) {
+            var gov = GOVERNMENT_ACCOUNTS[h];
+            if (text.indexOf(gov.handle) !== -1 ||
+                (gov.name && text.indexOf(gov.name) !== -1)) {
+              badgeKey = "blue";
+              break;
+            }
+          }
+        }
+        if (!badgeKey) {
+          for (var j = 0; j < VERIFIED_CELEBRITIES.length; j++) {
+            var celeb = VERIFIED_CELEBRITIES[j];
+            if (text.indexOf(celeb.handle) !== -1 ||
+                (celeb.name && text.indexOf(celeb.name) !== -1)) {
+              badgeKey = "gold";
+              break;
+            }
+          }
+        }
+        if (!badgeKey) {
+          for (var k = 0; k < VERIFIED_USERS.length; k++) {
+            var user = VERIFIED_USERS[k];
+            if (text.indexOf(user.handle) !== -1 ||
+                (user.name && text.indexOf(user.name) !== -1)) {
+              badgeKey = "silver";
+              break;
+            }
+          }
+        }
+        if (!badgeKey) {
+          for (var u = 0; u < STANDARD_ACCOUNTS.length; u++) {
+            var acc = STANDARD_ACCOUNTS[u];
+            if (text.indexOf(acc.handle) !== -1 ||
+                (acc.name && text.indexOf(acc.name) !== -1)) {
+              badgeKey = "white";
+              break;
+            }
+          }
+        }
+      }
+      if (!badgeKey) return;
+      var parent = textNode.parentNode;
+      if (!parent) return;
+      var cls = BADGES[badgeKey].cssClass;
+      if (parent.querySelector && parent.querySelector("." + cls)) return;
+      var span = document.createElement("span");
+      span.innerHTML = badgeHTML(badgeKey);
+      var badge = span.firstChild;
+      if (badge) {
+        parent.insertBefore(badge, textNode.nextSibling);
+        added++;
+      }
+    });
+    return added;
+  }
+
+  // Remplit les listes « Gouvernements », « Célébrités vérifiées » et
+  // « Utilisateurs vérifiés » (vides pour l'instant : aucun compte réel,
+  // affiché tel quel).
+  function renderVerifiedLists() {
+    if (typeof document === "undefined") return;
+    var govList = document.querySelector("#gouvernements .verified-list");
+    if (govList && !govList.querySelector("[data-verified-item]")) {
+      GOVERNMENT_ACCOUNTS.forEach(function (gov) {
+        var li = document.createElement("li");
+        li.setAttribute("data-verified-item", "blue");
+        li.textContent = gov.handle + " ";
+        var span = document.createElement("span");
+        span.innerHTML = blueBadgeHTML();
+        if (span.firstChild) li.appendChild(span.firstChild);
+        govList.appendChild(li);
+      });
+    }
+    var celebList = document.querySelector("#celebrites-verifiees .verified-list");
+    if (celebList && !celebList.querySelector("[data-verified-item]")) {
+      VERIFIED_CELEBRITIES.forEach(function (celeb) {
+        var li = document.createElement("li");
+        li.setAttribute("data-verified-item", "gold");
+        li.textContent = celeb.handle + " ";
+        var span = document.createElement("span");
+        span.innerHTML = goldBadgeHTML();
+        if (span.firstChild) li.appendChild(span.firstChild);
+        celebList.appendChild(li);
+      });
+    }
+    var userList = document.querySelector("#utilisateurs-verifies .verified-list");
+    if (userList && !userList.querySelector("[data-verified-item]")) {
+      VERIFIED_USERS.forEach(function (user) {
+        var li = document.createElement("li");
+        li.setAttribute("data-verified-item", "silver");
+        li.textContent = user.handle + " ";
+        var span = document.createElement("span");
+        span.innerHTML = silverBadgeHTML();
+        if (span.firstChild) li.appendChild(span.firstChild);
+        userList.appendChild(li);
+      });
+    }
+    var stdList = document.querySelector("#comptes-standards .verified-list");
+    if (stdList && !stdList.querySelector("[data-verified-item]")) {
+      STANDARD_ACCOUNTS.forEach(function (acc) {
+        var li = document.createElement("li");
+        li.setAttribute("data-verified-item", "white");
+        li.textContent = acc.handle + " ";
+        var span = document.createElement("span");
+        span.innerHTML = whiteBadgeHTML();
+        if (span.firstChild) li.appendChild(span.firstChild);
+        stdList.appendChild(li);
+      });
+    }
+  }
+
+  // Quand un identifiant disponible est vérifié dans le formulaire
+  // « Choisir votre identifiant », on affiche le badge blanc à côté
+  // du message (c'est le badge de tout compte standard).
+  function hookHandleForm() {
+    if (typeof document === "undefined") return;
+    var form = document.getElementById("handle-form");
+    var out = document.getElementById("handle-message");
+    if (!form || !out) return;
+    form.addEventListener("submit", function () {
+      setTimeout(function () {
+        if (out.getAttribute("data-handle-status") === "ok" &&
+            !out.querySelector(".badge-white")) {
+          var span = document.createElement("span");
+          span.innerHTML = " " + whiteBadgeHTML();
+          if (span.firstChild) out.appendChild(span.firstChild);
+        }
+      }, 0);
+    });
+  }
+
+  function renderCompanyCards() {
+    if (typeof document === "undefined") return;
+    var section = document.getElementById("compagnies");
+    if (!section) return;
+    var list = section.querySelector(".company-list");
+    if (!list) return;
+    if (list.querySelector(".company-card")) return; // déjà rendu
+    COMPANY_ACCOUNTS.forEach(function (c) {
+      var card = document.createElement("article");
+      card.className = "company-card card";
+      var name = document.createElement("h3");
+      name.textContent = c.handle + " ";
+      var badgeSpan = document.createElement("span");
+      badgeSpan.innerHTML = goldBadgeHTML();
+      if (badgeSpan.firstChild) name.appendChild(badgeSpan.firstChild);
+      card.appendChild(name);
+      var dl = document.createElement("dl");
+      dl.className = "profile-fields";
+      var rows = [
+        { fr: "Nom", en: "Name", v: c.name },
+        { fr: "Type", en: "Type", v: lang() === "en" ? c.typeEn : c.typeFr },
+        { fr: "Statut", en: "Status", v: lang() === "en" ? "Verified company — Gold badge" : "Compagnie vérifiée — Badge or" }
+      ];
+      rows.forEach(function (r) {
+        var dt = document.createElement("dt");
+        dt.textContent = lang() === "en" ? r.en : r.fr;
+        var dd = document.createElement("dd");
+        dd.textContent = r.v;
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+      });
+      card.appendChild(dl);
+      var link = document.createElement("p");
+      link.className = "creator-links";
+      var a = document.createElement("a");
+      a.href = c.url;
+      a.textContent = c.name;
+      link.appendChild(a);
+      card.appendChild(link);
+      list.appendChild(card);
+    });
+  }
+
+  var api = {
+    BADGES: BADGES,
+    BADGE_PRICES: BADGE_PRICES,
+    getBadgePrice: getBadgePrice,
+    priceLabel: priceLabel,
+    formatCad: formatCad,
+    STEVE_PRODUCTS: STEVE_PRODUCTS,
+    getSteveProduct: getSteveProduct,
+    isSteveProduct: isSteveProduct,
+    priceForHandle: priceForHandle,
+    priceLabelForHandle: priceLabelForHandle,
+    COMPANY_ACCOUNTS: COMPANY_ACCOUNTS,
+    STANDARD_ACCOUNTS_KEY: STANDARD_ACCOUNTS_KEY,
+    GOVERNMENT_ACCOUNTS_KEY: GOVERNMENT_ACCOUNTS_KEY,
+    VERIFIED_CELEBRITIES_KEY: VERIFIED_CELEBRITIES_KEY,
+    VERIFIED_USERS_KEY: VERIFIED_USERS_KEY,
+    badgeHTML: badgeHTML,
+    diamondBadgeHTML: diamondBadgeHTML,
+    goldBadgeHTML: goldBadgeHTML,
+    silverBadgeHTML: silverBadgeHTML,
+    blueBadgeHTML: blueBadgeHTML,
+    whiteBadgeHTML: whiteBadgeHTML,
+    getBadgeForHandle: getBadgeForHandle,
+    getBadgeForName: getBadgeForName,
+    getCompanyByHandle: getCompanyByHandle,
+    isGovernmentAccount: isGovernmentAccount,
+    addGovernmentAccount: addGovernmentAccount,
+    getGovernmentAccounts: getGovernmentAccounts,
+    isVerifiedCelebrity: isVerifiedCelebrity,
+    addVerifiedCelebrity: addVerifiedCelebrity,
+    getVerifiedCelebrities: getVerifiedCelebrities,
+    isVerifiedUser: isVerifiedUser,
+    addVerifiedUser: addVerifiedUser,
+    getVerifiedUsers: getVerifiedUsers,
+    isStandardAccount: isStandardAccount,
+    addStandardAccount: addStandardAccount,
+    getStandardAccounts: getStandardAccounts,
+    isAvailableHandle: isAvailableHandle,
+    addBadges: addBadges,
+    renderCompanyCards: renderCompanyCards,
+    renderVerifiedLists: renderVerifiedLists,
+    hookHandleForm: hookHandleForm
+  };
+
+  if (typeof window !== "undefined") window.XchanGeBadges = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", function () {
+      loadVerifiedUsers();
+      loadVerifiedCelebrities();
+      loadGovernmentAccounts();
+      loadStandardAccounts();
+      renderCompanyCards();
+      renderVerifiedLists();
+      hookHandleForm();
+      addBadges(document.body);
+    });
+  }
+})();
