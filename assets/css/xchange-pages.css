@@ -228,16 +228,21 @@
 /* Le bouton flottant Ω OMEGA AI est masqué sur XchanGe : remplacé par Publier. */
 .omega-assistant-fab { display: none !important; }
 
-/* Texte du post : en gros caractères, en haut du post. */
+/* Texte du post : en gros caractères, en haut du post — modèle v4.1.0
+   (8 déc. 2026, capture de Steve 6672_32_486u.png) : 28 px, gras, comme
+   sur la capture, suivi du badge, puis de l'image pleine largeur. */
 body.xchange .post .post-text {
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
 }
-/* Image / vidéo du post : pleine largeur de l'écran, auto-adaptée
-   (8 déc. 2026) — largeur 100 %, hauteur naturelle (ratio gardé),
-   sans plafond : l'image s'affiche toujours en pleine largeur. */
-body.xchange .post .post-media { margin: 0 0 12px; }
+/* Image / vidéo du post : pleine largeur, auto-adaptée, bord à bord de
+   la carte du post (8 déc. 2026, capture de Steve 6672_32_486u.png) —
+   le média sort du retrait de la carte (20 px à droite, 24 px à gauche,
+   fame.css body.xchange .post) et touche les bords de la carte, largeur
+   100 %, hauteur naturelle (ratio gardé), sans plafond. Le texte, le
+   badge et la barre rouge gardent le retrait de la carte. */
+body.xchange .post .post-media { margin: 0 -20px 12px -24px; }
 body.xchange .post .post-media-img,
 body.xchange .post .post-media-video {
   display: block;
@@ -581,7 +586,7 @@ body.xchange .post .post-media-video {
    étaient donc plus étroits que ceux du fil. Maintenant la liste sort
    de la marge (pleine largeur de la carte, comme #feed), et chaque post
    est une vraie carte .post du fil (fond, bordure, coin coupé, rail
-   rouge à gauche, texte 20 px, image 100 %) — il ne reste que le titre
+   rouge à gauche, texte 28 px, image 100 % bord à bord) — il ne reste que le titre
    « Mes publications » et les notes alignés à 20 px comme le reste du
    profil. */
 .profile-posts { padding: 8px 0 20px; }
@@ -589,8 +594,8 @@ body.xchange .post .post-media-video {
 .profile-posts > p { margin-left: 20px; margin-right: 20px; }
 #my-profile-posts-list { display: flex; flex-direction: column; gap: 14px; }
 .profile-post-item { margin: 0; }
-/* Texte des posts du profil : en gros comme sur le fil (20 px, 8 déc. 2026). */
-.profile-post-text { font-size: 20px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
+/* Texte des posts du profil : en gros comme sur le fil (28 px, modèle v4.1.0, 8 déc. 2026). */
+.profile-post-text { font-size: 28px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
 .profile-post-item time { color: #bbb; font-size: 14px; }
 
 @media (max-width: 860px) {
