@@ -747,3 +747,9 @@ body.xchange .fame-pin-product { color: #9a9a9a; font-size: .85rem; margin: 8px 
     background: #e10600; color: #fff; font-weight: 800;
   }
 }
+
+/* Rail vertical retiré du fil (8 déc. 2026, Steve) : plus de barre
+   rouge à gauche des posts du fil. Le rail vient de fame.css
+   (body.xchange .post::before, 4 px, dégradé rouge) ; on le masque
+   seulement sur le fil — les posts du profil gardent leur rail. */
+body[data-page="fil"].xchange .post::before { display: none; }
