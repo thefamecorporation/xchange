@@ -282,6 +282,12 @@
       <li><a href="https://r3rproduction.github.io/elpadredelacornus/">El-Padré de la Cornus</a></li>
       <li><a href="https://r3rproduction.github.io/kingcognacbear/">King Cognac Bear</a></li>
       <li><a href="https://r3rproduction.github.io/ftn/">F.T.N.</a></li>
+      <li><a href="https://thefamecorporation.github.io/relay/">Relay</a></li>
+      <li><a href="https://thefamecorporation.github.io/omega-ai/">OMEGA AI</a></li>
+      <li><a href="https://thefamecorporation.github.io/marketpulse/">MarketPulse</a></li>
+      <li><a href="https://thefamecorporation.github.io/business-ultimum/">Business Ultimum</a></li>
+      <li><a href="https://thefamecorporation.github.io/bunkers-os-zeta/">Bunkers OS Zeta</a></li>
+      <li><a href="https://thefamecorporation.github.io/wb1/">WB1</a></li>
       <li><a href="https://thefamecorporation.github.io/xchange/">XchanGe</a></li>
     </ul>
   </section>
@@ -296,10 +302,16 @@
 <label class="fame-pin-label" for="fame-pin-email">Courriel</label>
 <input class="fame-pin-input" id="fame-pin-email" type="email" autocomplete="email" placeholder="vous@exemple.ca">
 <label class="fame-pin-label" for="fame-pin-password">Mot de passe</label>
+<div class="fame-pin-field">
 <input class="fame-pin-input" id="fame-pin-password" type="password" autocomplete="current-password" placeholder="Votre mot de passe">
+<button class="fame-pin-eye" type="button" id="fame-pin-password-eye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div>
+<label class="fame-pin-stay" title="Votre session reste active pendant l'utilisation et se ferme après 1 h sans utilisation."><input type="checkbox" id="fame-pin-stay-signed-in" checked> <span data-fr="Rester connecté" data-en="Stay signed in">Rester connecté</span></label>
 <div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-login-btn">Se connecter</button></div>
 </div>
-<div class="fame-pin-panel" id="fame-pin-create-account">
+<div class="fame-login-sep" aria-hidden="true"></div>
+<button class="fame-pin-btn fame-pin-btn-ghost" type="button" id="fame-pin-create-toggle" aria-expanded="false" aria-controls="fame-pin-create-account"><span data-fr="Créer un compte" data-en="Create an account">Créer un compte</span></button>
+<div class="fame-pin-panel" id="fame-pin-create-account" hidden>
 <h3 class="fame-pin-subtitle">Créer mon compte</h3>
 <label class="fame-pin-label" for="fame-pin-email-new">Courriel</label>
 <input class="fame-pin-input" id="fame-pin-email-new" type="email" autocomplete="email" placeholder="vous@exemple.ca">
@@ -374,5 +386,10 @@
     <p data-fr="Connexion, comptes et double PIN vérifiés par le serveur de la corporation. Publications : locales seulement, backend à venir." data-en="Sign-in, accounts and two-PIN verification run on the corporation server. Posts: local only, backend coming soon.">Connexion, comptes et double PIN vérifiés par le serveur de la corporation. Publications : locales seulement, backend à venir.</p>
   </div>
 </footer>
+<script>window.OMEGA_ASSISTANT_CONFIG = {app:"xchange", appName:"XchanGe", color:"#e10600", topics:["publier un message","mon profil et mes badges","les groupes et les pages","la vérification de mon identifiant"], quick:["Comment publier un message ?","Comment obtenir un badge ?","Comment vérifier mon identifiant ?"]};</script>
+<script src="assets/js/omega-assistant.js"></script>
+<!-- Visiteurs des 16 sites — FameVisitors v1.0.0 (comptage local, aucune donnée personnelle) -->
+<script>window.FAME_VISITORS_SITE = "xchange";</script>
+<script src="assets/js/fame-visitors.js"></script>
 </body>
 </html>

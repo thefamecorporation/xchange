@@ -4,6 +4,20 @@
  * (XchanGe : fond noir, rouge Fame #e10600). Même mise en page, mêmes options,
  * même taille, même texte, même comportement. Adapté du gate OMEGA AI v1.4.
  *
+ * v1.5 — Boîte SIMPLE et COMPACTE, style Zeta Browser / Bunkers OS Zeta
+ * Secure Login (Steve, 2026-12-07) : modale 340 px max, fond noir, bordure
+ * fine rouge Fame #e10600, coins coupés en biseau (clip-path, 4 coins),
+ * en-tête bouclier Fame Software + XCHANGE en capitales + « Connexion
+ * requise » rouge, champs sombres avec icônes (courriel, mot de passe avec
+ * œil), case « Rester connecté », gros bouton rouge pleine largeur,
+ * inscription repliée sous un séparateur (« Créer un compte »), pied en
+ * petits liens (mot de passe oublié, PIN oublié, se reconnecter) et ligne
+ * de sécurité « Encrypted Session • Quantum TLS 1.4 • … ». Connexion
+ * obligatoire inchangée (aucun skip, fermeture = « Connexion requise »),
+ * comptes unifiés, déconnexion auto 1 h, une seule connexion par compte,
+ * appareil de confiance intact. La vérification des 2 PIN reste en deux
+ * temps (courriel + mot de passe, puis PIN 1 + PIN 2 côte à côte) comme
+ * l'exige le contrat serveur ; fame-pin.js n'est pas modifié.
  * - La boîte de connexion flottante s'ouvre AUTOMATIQUEMENT à l'ouverture
  *   de la page quand l'utilisateur n'est pas connecté / compte non vérifié.
  * - Connexion OBLIGATOIRE, SANS CONTOURNEMENT : aucun bouton « Passer »,
@@ -101,38 +115,42 @@
 
   var STR = {
     fr: {
-      title: "Connexion requise — XchanGe",
-      lede: "XchanGe est réservé aux comptes inscrits. Connectez-vous ou créez un compte pour utiliser le réseau social.",
+      required: "Connexion requise",
+      reconnectRequired: "Session expirée",
       notLoggedIn: "Vous n'êtes pas connecté. Connectez-vous ou créez un compte ci-dessous.",
       sessionInvalid: "Votre session n'est plus valable côté serveur. Reconnectez-vous.",
       serverDown: "Vérification impossible : le serveur ne répond pas. Accès bloqué — réessayez dans un instant, aucune connexion n'est accordée sans vérification.",
       closeBlocked: "Connexion requise : XchanGe est réservé aux comptes inscrits et actifs.",
-      close: "Fermer", retry: "Revérifier ma connexion",
-      reconnectTitle: "Session expirée — Reconnectez-vous",
-      reconnectLede: "Votre session XchanGe est gardée 1 heure après votre dernière utilisation. Ce délai est dépassé, ou la session n'est plus valable côté serveur : cliquez sur « Se reconnecter » pour reprendre. Aucune reconnexion automatique n'est faite.",
       sessionExpired: "Votre session a expiré après 1 heure sans activité (ou n'est plus valable côté serveur). Cliquez sur « Se reconnecter ».",
       autoLoggedOut: "Vous avez été déconnecté après 1 heure sans utilisation. Reconnectez-vous pour reprendre.",
       alreadyConnectedTitle: "Compte déjà connecté",
-      alreadyConnectedLede: "Ce compte est déjà connecté sur cette application (autre onglet ou appareil). Fermez l'autre session, puis réessayez. Aucune deuxième connexion du même compte n'est acceptée.",
       alreadyConnected: "Ce compte est déjà connecté sur cette application.",
-      reconnect: "Se reconnecter"
+      forgotPassword: "Mot de passe oublié : contactez l'administrateur (Steve) — seul lui peut réinitialiser votre mot de passe.",
+      forgotPin: "PIN oubliés : seul l'administrateur (Steve) peut réinitialiser vos PIN. Contactez-le par votre canal habituel.",
+      forgotPasswordLink: "Mot de passe oublié",
+      forgotPinLink: "PIN oublié",
+      reconnectLink: "Se reconnecter",
+      showPassword: "Afficher le mot de passe",
+      hidePassword: "Masquer le mot de passe"
     },
     en: {
-      title: "Sign-in required — XchanGe",
-      lede: "XchanGe is for registered accounts only. Sign in or create an account to use the social network.",
+      required: "Login required",
+      reconnectRequired: "Session expired",
       notLoggedIn: "You are not signed in. Sign in or create an account below.",
       sessionInvalid: "Your session is no longer valid on the server. Please sign in again.",
       serverDown: "Verification impossible: the server is not answering. Access blocked — try again in a moment; no access is granted without verification.",
       closeBlocked: "Sign-in required: XchanGe is for registered, active accounts only.",
-      close: "Close", retry: "Check my sign-in again",
-      reconnectTitle: "Session expired — Reconnect",
-      reconnectLede: "Your XchanGe session is kept for 1 hour after your last use. That time is over, or the session is no longer valid on the server: click “Reconnect” to resume. No automatic reconnection is attempted.",
       sessionExpired: "Your session expired after 1 hour without activity (or is no longer valid on the server). Click “Reconnect”.",
       autoLoggedOut: "You were signed out after 1 hour without use. Reconnect to resume.",
       alreadyConnectedTitle: "Account already signed in",
-      alreadyConnectedLede: "This account is already signed in on this application (another tab or device). Close the other session, then try again. No second sign-in for the same account is accepted.",
       alreadyConnected: "This account is already signed in on this application.",
-      reconnect: "Reconnect"
+      forgotPassword: "Forgot your password? Contact the administrator (Steve) — only he can reset your password.",
+      forgotPin: "Forgot your PINs? Only the administrator (Steve) can reset your PINs. Contact him through your usual channel.",
+      forgotPasswordLink: "Forgot password",
+      forgotPinLink: "Forgot PIN",
+      reconnectLink: "Reconnect",
+      showPassword: "Show password",
+      hidePassword: "Hide password"
     }
   };
   function lang() { return (document.documentElement.lang || "fr").slice(0, 2) === "en" ? "en" : "fr"; }
@@ -167,19 +185,78 @@
     var s = document.createElement("style");
     s.id = "xchange-access-gate-style";
     s.textContent =
+      /* Boîte v1.5 (style Zeta) : 340 px max, fond noir, bordure fine rouge
+         Fame, coins coupés en biseau (clip-path, 4 coins), pas d'arrondis. */
       "#fame-login-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9995;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;box-sizing:border-box;overflow-y:auto}" +
       "#fame-login-modal-overlay[hidden]{display:none!important}" +
-      "#fame-login-modal-overlay .fame-login-modal{background:#000000;color:#ffffff;border:1px solid #e10600;border-radius:16px;max-width:420px;width:100%;padding:20px;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}" +
-      "#fame-login-modal-overlay .fame-login-modal h3{margin:0 0 8px;font-size:1.1rem}" +
-      "#fame-login-modal-overlay .fame-login-lede{color:#d8d8d8;font-size:.92rem;margin:0 0 12px}" +
-      "#fame-login-modal-overlay .fame-login-status{color:#ffb000;font-size:.92rem;margin:0 0 12px;min-height:1.2em}" +
+      "#fame-login-modal-overlay .fame-login-modal{background:#000000;color:#ffffff;border:1px solid #e10600;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);max-width:340px;width:100%;padding:16px 18px;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}" +
+      "#fame-login-modal-overlay .fame-login-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 6px}" +
+      "#fame-login-modal-overlay .fame-login-shield{display:block;flex-shrink:0}" +
+      "#fame-login-modal-overlay .fame-login-brand-name{color:#e10600;font-weight:800;font-size:1.15rem;letter-spacing:.02em}" +
+      "#fame-login-modal-overlay .fame-login-app{text-align:center;color:#ffffff;font-weight:800;font-size:1.3rem;letter-spacing:.14em;margin:0 0 2px}" +
+      "#fame-login-modal-overlay .fame-login-required{text-align:center;color:#e10600;font-weight:700;font-size:.95rem;margin:0 0 10px}" +
+      "#fame-login-modal-overlay .fame-login-status{color:#ffb000;font-size:.88rem;margin:0 0 10px;min-height:1.2em;text-align:center}" +
       "#fame-login-modal-overlay .fame-login-status.error{color:#ff8a80}" +
       "#fame-login-modal-overlay .fame-login-modal #fame-pin{display:block!important;position:static!important;margin:0!important;max-width:none!important;width:100%!important}" +
-      "#fame-login-modal-overlay .fame-login-modal #fame-pin .fame-pin-title{display:none}" +
-      "#fame-login-modal-overlay .fame-login-bigbtn{display:block;width:100%;background:#000000;color:#ffffff;border:1px solid #e10600;border-radius:12px;min-height:46px;font-size:15px;margin-bottom:8px;font-family:inherit;cursor:pointer}" +
-      "#fame-login-modal-overlay .fame-login-bigbtn-primary{background:#e10600;color:#ffffff;font-weight:700;border-color:#e10600}" +
+      "#fame-login-modal-overlay .fame-login-modal #fame-pin .fame-pin-title,#fame-login-modal-overlay .fame-login-modal #fame-pin .fame-pin-lede,#fame-login-modal-overlay .fame-login-modal #fame-pin-login .fame-pin-subtitle,#fame-login-modal-overlay .fame-login-modal #fame-pin-create-account .fame-pin-subtitle{display:none}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-subtitle{font-size:.95rem;margin:0 0 8px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-label{display:block;color:#ffffff;font-size:.85rem;margin:8px 0 4px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-input{display:block;width:100%;box-sizing:border-box;background:#0d0d0d;color:#ffffff;border:1px solid #e10600;border-radius:0;min-height:42px;font-size:15px;padding:9px 12px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-input::placeholder{color:#888888}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-input:focus{outline:none;border-color:#ff3b30;box-shadow:0 0 0 1px #ff3b30}" +
+      "#fame-login-modal-overlay #fame-pin-email,#fame-login-modal-overlay #fame-pin-email-new{background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23e10600%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5%22/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:11px center;background-size:18px 18px;padding-left:36px}" +
+      "#fame-login-modal-overlay #fame-pin-password,#fame-login-modal-overlay #fame-pin-password-new,#fame-login-modal-overlay #fame-pin-password-confirm{background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23e10600%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Crect x=%225%22 y=%2211%22 width=%2214%22 height=%229%22/%3E%3Cpath d=%22M8 11V7a4 4 0 0 1 8 0v4%22/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:11px center;background-size:18px 18px;padding-left:36px}" +
+      "#fame-login-modal-overlay #fame-pin-password{padding-right:38px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-field{position:relative}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:#999999;cursor:pointer;padding:6px;line-height:0}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-eye:hover{color:#ffffff}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-eye[aria-pressed=\"true\"]{color:#e10600}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-stay{display:flex;align-items:center;gap:8px;color:#d8d8d8;font-size:.88rem;margin:10px 0 0;cursor:pointer}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-stay input{accent-color:#e10600;width:16px;height:16px;margin:0;cursor:pointer}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-btn{display:inline-block;background:#000000;color:#ffffff;border:1px solid #e10600;border-radius:0;min-height:44px;padding:9px 16px;font-size:15px;font-family:inherit;cursor:pointer}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-btn-primary{background:#e10600;color:#ffffff;font-weight:700;border-color:#e10600;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}" +
+      "#fame-login-modal-overlay #fame-pin #fame-pin-login-btn{width:100%}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-btn-small{min-height:32px;padding:5px 10px;font-size:.82rem}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-btn-ghost{width:100%;background:transparent;color:#ffffff}" +
+      "#fame-login-modal-overlay #fame-pin .fame-login-sep{border-top:1px solid #2a2a2a;margin:14px 0 12px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-note{color:#999999;font-size:.85rem}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-status{color:#d8d8d8;font-size:.88rem;min-height:1.2em}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-status.error{color:#ff8a80}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-group{display:flex;gap:6px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-group-label{color:#ffffff;font-size:.85rem;margin:8px 0 4px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-box{background:#0d0d0d;color:#ffffff;border:1px solid #e10600;border-radius:0;width:28px;height:40px;text-align:center;font-size:16px;box-sizing:border-box;padding:0}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-key{background:#0d0d0d;color:#ffffff;border:1px solid #2a2a2a;border-radius:0;min-height:34px;font-size:14px;font-family:inherit;cursor:pointer}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-key:hover{border-color:#e10600}" +
+      /* Double PIN côte à côte (panneau de vérification) : :not([hidden])
+         sinon la règle display:grid annulerait l'attribut hidden. */
+      "#fame-login-modal-overlay #fame-pin #fame-pin-verify:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:12px}" +
+      "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(1),#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(2),#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(7),#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(8){grid-column:1/-1}" +
+      "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(3){grid-column:1;grid-row:3}" +
+      "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(4){grid-column:1;grid-row:4}" +
+      "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(5){grid-column:2;grid-row:3}" +
+      "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(6){grid-column:2;grid-row:4}" +
+      "#fame-login-modal-overlay .fame-login-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:14px 0 8px}" +
+      "#fame-login-modal-overlay .fame-login-link{background:none;border:none;color:#d8d8d8;font-size:.82rem;font-family:inherit;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:2px}" +
+      "#fame-login-modal-overlay .fame-login-link:hover{color:#ffffff}" +
+      "#fame-login-modal-overlay .fame-login-secure{text-align:center;color:#777777;font-size:.72rem;margin:0;line-height:1.4}" +
       "body.xchange-locked header.site-header,body.xchange-locked main,body.xchange-locked footer.site-footer{pointer-events:none;opacity:.55}" +
-      "body.xchange-locked #fame-login-modal-overlay{pointer-events:auto;opacity:1}";
+      "body.xchange-locked #fame-login-modal-overlay{pointer-events:auto;opacity:1}" +
+      /* Boîte flottante de vérification des 2 PIN (fame-pin.js) : même style
+         Zeta, PIN 1 + PIN 2 côte à côte. Corrige aussi la taille des cases,
+         sans règle de largeur jusque-là (cases pleine largeur par défaut). */
+      "body.xchange .fame-pin-modal{max-width:340px!important;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);display:grid;grid-template-columns:1fr 1fr;column-gap:12px}" +
+      "body.xchange .fame-pin-modal>:nth-child(1),body.xchange .fame-pin-modal>:nth-child(2),body.xchange .fame-pin-modal>:nth-child(7),body.xchange .fame-pin-modal>:nth-child(8){grid-column:1/-1}" +
+      "body.xchange .fame-pin-modal>:nth-child(3){grid-column:1;grid-row:3}" +
+      "body.xchange .fame-pin-modal>:nth-child(4){grid-column:1;grid-row:4}" +
+      "body.xchange .fame-pin-modal>:nth-child(5){grid-column:2;grid-row:3}" +
+      "body.xchange .fame-pin-modal>:nth-child(6){grid-column:2;grid-row:4}" +
+      "body.xchange .fame-pin-modal .fame-pin-note{color:#d8d8d8}" +
+      "body.xchange .fame-pin-modal .fame-pin-group{display:flex;gap:6px}" +
+      "body.xchange .fame-pin-modal .fame-pin-group-label{color:#ffffff}" +
+      "body.xchange .fame-pin-modal .fame-pin-box{background:#0d0d0d!important;color:#ffffff!important;border:1px solid #e10600!important;border-radius:0;width:28px;height:40px;text-align:center;font-size:16px;box-sizing:border-box;padding:0}" +
+      "body.xchange .fame-pin-modal .fame-pin-status.error{color:#ff8a80}";
     document.head.appendChild(s);
   }
 
@@ -190,19 +267,31 @@
     overlay.id = "fame-login-modal-overlay";
     overlay.hidden = true;
     overlay.innerHTML =
-      '<div class="fame-login-modal" role="dialog" aria-modal="true" aria-labelledby="xchange-gate-title">' +
-      '<h3 id="xchange-gate-title"></h3><p class="fame-login-lede"></p>' +
+      '<div class="fame-login-modal" role="dialog" aria-modal="true" aria-labelledby="xchange-gate-app">' +
+      '<div class="fame-login-brand"><svg class="fame-login-shield" viewBox="0 0 48 56" width="32" height="38" aria-hidden="true" focusable="false"><path d="M24 2 44 9v15c0 13.5-8.5 23.5-20 30C12.5 47.5 4 37.5 4 24V9z" fill="rgba(225,6,0,.12)" stroke="#e10600" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 17h12M19 17v19M19 25.5h8" fill="none" stroke="#e10600" stroke-width="3" stroke-linecap="square"/></svg><span class="fame-login-brand-name">Fame Software</span></div>' +
+      '<div class="fame-login-app" id="xchange-gate-app">XCHANGE</div>' +
+      '<div class="fame-login-required" id="xchange-gate-required"></div>' +
       '<p class="fame-login-status" id="xchange-gate-status" role="status" aria-live="polite"></p>' +
       '<div id="xchange-gate-pin-slot"></div>' +
-      '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">' +
-      '<button type="button" class="fame-login-bigbtn fame-login-bigbtn-primary" id="xchange-gate-retry"></button>' +
-      '<button type="button" class="fame-login-bigbtn" id="xchange-gate-close"></button>' +
-      "</div></div>";
+      '<div class="fame-login-links">' +
+      '<button type="button" class="fame-login-link" id="xchange-gate-forgot-password"></button>' +
+      '<button type="button" class="fame-login-link" id="xchange-gate-forgot-pin"></button>' +
+      '<button type="button" class="fame-login-link" id="xchange-gate-reconnect"></button>' +
+      "</div>" +
+      '<p class="fame-login-secure">Encrypted Session • Quantum TLS 1.4 • Do not share your access credentials</p>' +
+      "</div>";
     document.body.appendChild(overlay);
-    overlay.querySelector("#xchange-gate-retry").addEventListener("click", function () { verify(true); });
-    overlay.querySelector("#xchange-gate-close").addEventListener("click", function () {
-      if (locked) { setStatus(t("closeBlocked"), true); setTimeout(function () { if (locked) openLogin(); }, 600); }
-      else hideOverlay();
+    /* Pas de bouton Fermer / Passer : la boîte ne se ferme pas tant que
+       l'accès est verrouillé ; un clic hors de la boîte rappelle seulement
+       « Connexion requise ». La reconnexion manuelle passe par le lien
+       « Se reconnecter » (même action que l'ancien bouton). */
+    overlay.querySelector("#xchange-gate-reconnect").addEventListener("click", function () { verify(true); });
+    overlay.querySelector("#xchange-gate-forgot-password").addEventListener("click", function () { setStatus(t("forgotPassword"), true); });
+    overlay.querySelector("#xchange-gate-forgot-pin").addEventListener("click", function () {
+      var forgot = $("fame-pin-forgot-btn");
+      var verifyPanel = $("fame-pin-verify");
+      if (forgot && verifyPanel && !verifyPanel.hidden) { forgot.click(); return; }
+      setStatus(t("forgotPin"), true);
     });
     overlay.addEventListener("click", function (ev) { if (ev.target === overlay && locked) setStatus(t("closeBlocked"), true); });
     return overlay;
@@ -215,20 +304,13 @@
   function applyLabels(mode) {
     var o = buildOverlay();
     reconnectMode = (mode === "reconnect");
-    if (reconnectMode) {
-      o.querySelector("#xchange-gate-title").textContent = t("reconnectTitle");
-      o.querySelector(".fame-login-lede").textContent = t("reconnectLede");
-      o.querySelector("#xchange-gate-retry").textContent = t("reconnect");
-    } else if (mode === "already-connected") {
-      o.querySelector("#xchange-gate-title").textContent = t("alreadyConnectedTitle");
-      o.querySelector(".fame-login-lede").textContent = t("alreadyConnectedLede");
-      o.querySelector("#xchange-gate-retry").textContent = t("retry");
-    } else {
-      o.querySelector("#xchange-gate-title").textContent = t("title");
-      o.querySelector(".fame-login-lede").textContent = t("lede");
-      o.querySelector("#xchange-gate-retry").textContent = t("retry");
-    }
-    o.querySelector("#xchange-gate-close").textContent = t("close");
+    var req = o.querySelector("#xchange-gate-required");
+    if (reconnectMode) req.textContent = t("reconnectRequired");
+    else if (mode === "already-connected") req.textContent = t("alreadyConnectedTitle");
+    else req.textContent = t("required");
+    o.querySelector("#xchange-gate-forgot-password").textContent = t("forgotPasswordLink");
+    o.querySelector("#xchange-gate-forgot-pin").textContent = t("forgotPinLink");
+    o.querySelector("#xchange-gate-reconnect").textContent = t("reconnectLink");
   }
 
   function mountPinSection() {
@@ -396,9 +478,43 @@
     touchActivity(false);
   }
 
+  /* Contrôles propres à la boîte compacte v1.5 (la logique d'authentification
+     reste entièrement dans fame-pin.js) : œil mot de passe, repli de
+     l'inscription. La case « Rester connecté » est déclarative : cochée par
+     défaut, elle reflète le comportement existant (session active pendant
+     l'utilisation, déconnexion auto après 1 h sans utilisation) et ne le
+     contourne jamais. */
+  var boxWired = false;
+  function wireBoxControls() {
+    if (boxWired) return; boxWired = true;
+    var eye = $("fame-pin-password-eye");
+    var pwd = $("fame-pin-password");
+    if (eye && pwd) eye.addEventListener("click", function () {
+      var show = pwd.type === "password";
+      pwd.type = show ? "text" : "password";
+      eye.setAttribute("aria-pressed", show ? "true" : "false");
+      eye.setAttribute("aria-label", show ? t("hidePassword") : t("showPassword"));
+      try { pwd.focus(); } catch (e) {}
+    });
+    var toggle = $("fame-pin-create-toggle");
+    var panel = $("fame-pin-create-account");
+    if (toggle && panel) toggle.addEventListener("click", function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { var em = $("fame-pin-email-new"); if (em) em.focus(); }
+    });
+  }
+  function resetPasswordEye() {
+    var eye = $("fame-pin-password-eye");
+    var pwd = $("fame-pin-password");
+    if (pwd) pwd.type = "password";
+    if (eye) { eye.setAttribute("aria-pressed", "false"); eye.setAttribute("aria-label", t("showPassword")); }
+  }
+
   function start() {
     var td = trusted(); if (td) td.init({ app: APP }); // appareil de confiance : enregistrement + restauration du miroir de session
-    buildOverlay(); applyLabels();
+    buildOverlay(); applyLabels(); wireBoxControls();
     var tries = 0;
     var timer = setInterval(function () {
       tries++;
@@ -407,7 +523,7 @@
         resumeOrReconnect();
       } else if (tries > 40) { clearInterval(timer); lock("server-down"); }
     }, 500);
-    document.addEventListener("fame-pin:login", function () { setTimeout(function () { verify(true); }, 300); });
+    document.addEventListener("fame-pin:login", function () { resetPasswordEye(); setTimeout(function () { verify(true); }, 300); });
     document.addEventListener("fame-pin:logout", function () {
       var td = trusted();
       if (td && td.handleLogoutEvent()) { setTimeout(function () { verify(true); }, 400); return; } // appareil de confiance : la déconnexion est annulée, on revérifie
