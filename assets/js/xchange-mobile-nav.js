@@ -1,9 +1,12 @@
 /* ==========================================================================
-   XchanGe — Navigation mobile v1.0.0 (8 déc. 2026)
+   XchanGe — Navigation mobile v1.1.0 (8 déc. 2026)
    Barre d'onglets en bas + feuille menu. Aucune dépendance, aucun
    appel réseau, aucune donnée envoyée. Fonctionne avec ou sans
    fame.js (la bascule FR/EN de fame.js traduit les libellés via
    data-fr / data-en, comme pour le reste du site).
+   v1.1.0 : chaque section du menu est une page pleine — la feuille se
+   ferme sur n'importe quel lien, et l'onglet actif vient de
+   body[data-page] (la page courante), pas du défilement.
    ========================================================================== */
 (function () {
   function ready(fn) {
@@ -41,18 +44,21 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();
     });
-    // Un lien du menu ferme la feuille.
-    sheet.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    // Un lien du menu ferme la feuille (pages pleines : la navigation
+    // recharge la page, la feuille ne doit pas rester ouverte).
+    sheet.querySelectorAll("a[href]").forEach(function (a) {
       a.addEventListener("click", close);
     });
 
-    // Onglet actif : clic + section visible à l'écran.
+    // Onglet actif : la page courante (body[data-page]), puis le clic.
     var tabs = document.querySelectorAll(".mobile-tabbar a[data-tab]");
     function setActive(key) {
       tabs.forEach(function (t) {
         t.classList.toggle("active", t.getAttribute("data-tab") === key);
       });
     }
+    var pageKey = document.body ? document.body.getAttribute("data-page") : null;
+    if (pageKey) setActive(pageKey);
     tabs.forEach(function (t) {
       t.addEventListener("click", function () { setActive(t.getAttribute("data-tab")); });
     });

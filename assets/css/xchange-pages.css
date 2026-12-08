@@ -1,0 +1,64 @@
+/* ==========================================================================
+   XchanGe — Pages pleines v1.0.0 (8 déc. 2026)
+   Chaque section du menu ouvre sa propre page pleine : Accueil, Fil,
+   Profils, Tarifs, Publicités, Pages, Groupes, Événements, Stories,
+   Messagerie. Fond noir seulement, rouge Fame #e10600, blanc.
+   Aucune règle ici ne touche aux badges, aux prix ni au fil.
+   ========================================================================== */
+
+/* Barre de retour en haut de chaque page pleine. */
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-bottom: 1px solid #2a2a2a;
+  background: #000;
+}
+.page-head a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  padding: 0 14px;
+  color: #fff;
+  text-decoration: none;
+  border: 1px solid #e10600;
+  font-weight: 700;
+}
+.page-head a:active { background: #e10600; }
+.page-head-current {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+
+/* Grille des sections sur la page d'accueil : une carte par page. */
+.section-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  padding: 8px 16px 32px;
+}
+.section-card {
+  display: block;
+  min-height: 44px;
+  padding: 20px;
+  color: #fff;
+  text-decoration: none;
+  background: #0a0a0a;
+  border: 1px solid #333;
+}
+.section-card:active { border-color: #e10600; }
+.section-card h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+.section-card p {
+  margin: 0 0 12px;
+  color: #bbb;
+}
+.section-card-open {
+  color: #e10600;
+  font-weight: 700;
+}
