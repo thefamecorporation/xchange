@@ -386,6 +386,58 @@
 
   function getVerifiedCelebrities() { return VERIFIED_CELEBRITIES.slice(); }
 
+  // Équipes sportives, athlètes professionnels et politiciens mondiaux —
+  // badge or après vérification (même voie que les célébrités vérifiées :
+  // la liste des célébrités vérifiées porte le badge or). Les listes de
+  // noms connus vivent dans handles-reserves.js (SPORTS_TEAM_NAMES,
+  // PROFESSIONAL_ATHLETE_NAMES, POLITICIAN_NAMES) : un compte vérifié ne
+  // peut être ajouté que pour un nom de ces listes, vérifié par XchanGe
+  // / Steve, côté serveur. Déblocage uniquement après vérification
+  // préalable approuvée par le compte créateur de Steve, point final.
+  function isKnownInHandlesList(listName, handle) {
+    if (typeof window !== "undefined" && window.XchanGeHandles &&
+        Array.isArray(window.XchanGeHandles[listName])) {
+      var norm = normalize(handle);
+      for (var i = 0; i < window.XchanGeHandles[listName].length; i++) {
+        if (normalize(window.XchanGeHandles[listName][i]) === norm) return true;
+      }
+      return false;
+    }
+    return true; // module absent : on ne peut pas vérifier, on accepte.
+  }
+
+  function isKnownSportsTeam(handle) { return isKnownInHandlesList("SPORTS_TEAM_NAMES", handle); }
+  function isKnownProfessionalAthlete(handle) { return isKnownInHandlesList("PROFESSIONAL_ATHLETE_NAMES", handle); }
+  function isKnownPolitician(handle) { return isKnownInHandlesList("POLITICIAN_NAMES", handle); }
+
+  function addVerifiedGoldAccount(handle, name, isKnown, type, typeFr, typeEn) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 3) return null;
+    if (!isKnown(handle)) return null;
+    if (hasUpperBadge(handle)) return null;
+    if (isVerifiedCelebrity(handle)) return null;
+    var acc = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "",
+      type: type, typeFr: typeFr, typeEn: typeEn, badge: "gold", verified: true };
+    VERIFIED_CELEBRITIES.push(acc);
+    saveVerifiedCelebrities();
+    return acc;
+  }
+
+  function addVerifiedSportsTeam(handle, name) {
+    return addVerifiedGoldAccount(handle, name, isKnownSportsTeam,
+      "sports_team", "Équipe sportive", "Sports team");
+  }
+
+  function addVerifiedAthlete(handle, name) {
+    return addVerifiedGoldAccount(handle, name, isKnownProfessionalAthlete,
+      "athlete", "Athlète professionnel", "Professional athlete");
+  }
+
+  function addVerifiedPolitician(handle, name) {
+    return addVerifiedGoldAccount(handle, name, isKnownPolitician,
+      "politician", "Politicien", "Politician");
+  }
+
   // Organisations mondiales — badge bleu (après vérification).
   // Liste des noms connus (même source que handles-reserves.js,
   // WORLD_ORGANIZATION_NAMES) : un compte d'organisation mondiale ne
@@ -1073,6 +1125,12 @@
     isVerifiedCelebrity: isVerifiedCelebrity,
     addVerifiedCelebrity: addVerifiedCelebrity,
     getVerifiedCelebrities: getVerifiedCelebrities,
+    isKnownSportsTeam: isKnownSportsTeam,
+    addVerifiedSportsTeam: addVerifiedSportsTeam,
+    isKnownProfessionalAthlete: isKnownProfessionalAthlete,
+    addVerifiedAthlete: addVerifiedAthlete,
+    isKnownPolitician: isKnownPolitician,
+    addVerifiedPolitician: addVerifiedPolitician,
     isVerifiedUser: isVerifiedUser,
     addVerifiedUser: addVerifiedUser,
     getVerifiedUsers: getVerifiedUsers,
