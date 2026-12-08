@@ -21,6 +21,9 @@
 <script src="assets/js/xchange-access-gate.js" defer></script>
 <script src="assets/js/xchange-server.js" defer></script>
 <script src="assets/js/xchange-search.js" defer></script>
+<script src="assets/js/xchange-compression.js" defer></script>
+<script src="assets/js/xchange-storage.js" defer></script>
+<script src="assets/js/xchange-drive.js" defer></script>
 <script src="assets/js/xchange-profile-edit.js" defer></script>
 <script src="assets/js/xchange-publier.js" defer></script>
 <script src="assets/js/xchange-stories.js" defer></script>
@@ -85,6 +88,8 @@
             <img class="profile-edit-photo-preview" data-cover-preview src="" alt="" hidden>
             <label for="pe-cover-url" data-fr="Ou adresse de la photo de couverture (URL)" data-en="Or cover photo address (URL)">Ou adresse de la photo de couverture (URL)</label>
             <input type="url" id="pe-cover-url" name="coverUrl" placeholder="https://">
+
+            <div id="drive-panel" class="drive-panel" data-drive-panel></div>
 
             <label for="pe-name" data-fr="Nom" data-en="Name">Nom</label>
             <input type="text" id="pe-name" name="name" maxlength="60" autocomplete="name">

@@ -376,6 +376,7 @@
     return "<div class='post-media'>" + media.map(function (m) {
       if (!m || !m.src) return "";
       if (m.type === "video") return "<video class='post-media-video' src='" + esc(m.src) + "' controls preload='metadata'></video>";
+      if (m.type === "audio") return "<audio class='post-media-audio' src='" + esc(m.src) + "' controls preload='metadata'></audio>";
       return "<img class='post-media-img' src='" + esc(m.src) + "' alt=''>";
     }).join("") + "</div>";
   }
@@ -690,28 +691,74 @@
       say(t("Profil effacé dans ce navigateur.", "Profile cleared in this browser."));
       if (scope === "mine") { var e = document.getElementById("my-profile-empty"); if (e) e.hidden = false; var f = document.getElementById("my-profile-filled"); if (f) f.hidden = true; }
     });
+    /* Photo / couverture : COMPRESSION D'ABORD (8 déc. 2026, Steve) —
+       l'image est réduite (WebP 512 px photo, 1600 px couverture) avant
+       tout envoi : les photos de téléphone de 5-10 Mo passent, et
+       l'original n'est jamais stocké sur XchanGe. Sans compression
+       (vieux navigateur), ancien chemin fileToPhoto (2 Mo max). */
+    function blobToDataURL(blob, done) {
+      if (!blob) { done(null); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { done(null); };
+      reader.onload = function () { done(reader.result); };
+      reader.readAsDataURL(blob);
+    }
+    function prepareProfilePhoto(file, maxPx, kind, done) {
+      var comp = (typeof window !== "undefined") ? window.XchanGeCompression : null;
+      if (comp && comp.compress) {
+        comp.compress(file, kind).then(function (c) {
+          blobToDataURL(c.blob || file, function (url) {
+            if (url) { done(url, null); return; }
+            fileToPhoto(file, done, maxPx);
+          });
+        }).catch(function () { fileToPhoto(file, done, maxPx); });
+        return;
+      }
+      fileToPhoto(file, done, maxPx);
+    }
+    function storePhotoData(kind, dataUrl, done) {
+      var storage = (typeof window !== "undefined") ? window.XchanGeStorage : null;
+      if (!storage || !storage.probeStatus || !dataUrl) { done(dataUrl); return; }
+      storage.probeStatus().then(function (st) {
+        if (!st || !st.enabled) { done(dataUrl); return; }
+        return storage.uploadDataUrl(dataUrl, kind === "cover" ? "couverture.jpg" : "photo.jpg", kind)
+          .then(function (r) { done(r.ok ? r.url : dataUrl); });
+      }).catch(function () { done(dataUrl); });
+    }
     if (fileInput) fileInput.addEventListener("change", function () {
       var file = fileInput.files && fileInput.files[0];
-      fileToPhoto(file, function (dataUrl, err) {
+      prepareProfilePhoto(file, 320, "photo", function (dataUrl, err) {
         if (err) { say(err, true); return; }
-        if (preview) { preview.src = dataUrl || ""; preview.hidden = !dataUrl; }
-        var urlInput = form.querySelector('[name="photoUrl"]');
-        if (urlInput && dataUrl) urlInput.value = "";
-        form.dataset.photoData = dataUrl || "";
-        say("");
+        storePhotoData("photo", dataUrl, function (finalUrl) {
+          if (preview) { preview.src = finalUrl || ""; preview.hidden = !finalUrl; }
+          var urlInput = form.querySelector('[name="photoUrl"]');
+          if (urlInput && finalUrl) urlInput.value = "";
+          form.dataset.photoData = finalUrl || "";
+          say("");
+        });
       });
     });
     if (coverInput) coverInput.addEventListener("change", function () {
       var file = coverInput.files && coverInput.files[0];
-      fileToPhoto(file, function (dataUrl, err) {
+      prepareProfilePhoto(file, 1280, "cover", function (dataUrl, err) {
         if (err) { say(err, true); return; }
-        if (coverPreview) { coverPreview.src = dataUrl || ""; coverPreview.hidden = !dataUrl; }
-        var urlInput = form.querySelector('[name="coverUrl"]');
-        if (urlInput && dataUrl) urlInput.value = "";
-        form.dataset.coverData = dataUrl || "";
-        say("");
-      }, 1280);
+        storePhotoData("cover", dataUrl, function (finalUrl) {
+          if (coverPreview) { coverPreview.src = finalUrl || ""; coverPreview.hidden = !finalUrl; }
+          var urlInput = form.querySelector('[name="coverUrl"]');
+          if (urlInput && finalUrl) urlInput.value = "";
+          form.dataset.coverData = finalUrl || "";
+          say("");
+        });
+      });
     });
+
+    /* Panneau Google Drive (optionnel) dans le formulaire de profil. */
+    try {
+      var drivePanel = document.getElementById("drive-panel");
+      if (drivePanel && typeof window !== "undefined" && window.XchanGeDrive) {
+        window.XchanGeDrive.mountPanel(drivePanel);
+      }
+    } catch (e) {}
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();

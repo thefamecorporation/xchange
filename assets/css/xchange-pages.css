@@ -763,3 +763,20 @@ body.xchange .exchange-strip .ticker-logo {
   height: 22px; width: 22px; object-fit: contain; flex-shrink: 0;
   background: #fff; border-radius: 50%; padding: 2px; margin: 0 4px;
 }
+
+/* --- Stockage R2 + Google Drive (8 déc. 2026, Steve) --- */
+body.xchange .publish-sheet-storage {
+  font-size: 13px; color: #999; margin: 8px 0 0;
+}
+body.xchange .drive-panel {
+  margin: 16px 0; padding: 12px; border: 1px solid #333;
+  border-radius: 8px; background: #111;
+}
+body.xchange .drive-panel h4 { margin: 0 0 8px; font-size: 15px; }
+body.xchange .drive-panel .drive-status { font-size: 14px; margin: 8px 0; }
+body.xchange .drive-panel .drive-btn { margin-top: 4px; }
+body.xchange .drive-panel .drive-backups { margin-top: 8px; }
+
+/* --- Compression avant envoi (8 déc. 2026, Steve) --- */
+body.xchange .post-media-audio { width: 100%; margin: 8px 0; }
+body.xchange .composer-media-thumb audio { width: 120px; }

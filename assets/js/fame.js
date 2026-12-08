@@ -211,6 +211,7 @@
     return "<div class='post-media'>" + media.map(function (m) {
       if (!m || !m.src) return "";
       if (m.type === "video") return "<video class='post-media-video' src='" + esc(m.src) + "' controls preload='metadata'></video>";
+      if (m.type === "audio") return "<audio class='post-media-audio' src='" + esc(m.src) + "' controls preload='metadata'></audio>";
       return "<img class='post-media-img' src='" + esc(m.src) + "' alt=''>";
     }).join("") + "</div>";
   }

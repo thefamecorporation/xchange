@@ -14,9 +14,13 @@
    - Les boutons 📷 Photo / 🎬 Vidéo de la feuille ouvrent un sélecteur
      de fichiers ; les médias sont gardés dans window.XchanGePendingMedia
      et joints au post à l'envoi.
-   - Photos : réduites à 1280 px max (JPEG). Vidéos : 8 Mo max, telles
-     quelles. Si le stockage du navigateur est plein, la publication
-     est refusée avec un message — rien n'est perdu silencieusement.
+   - Photos : réduites à 1280 px max (JPEG). Vidéos : 8 Mo max en repli
+     local, 100 Mo max vers le stockage R2 (8 déc. 2026, Steve).
+   - Stockage (8 déc. 2026) : COMPRESSION D'ABORD (xchange-compression.js)
+     — images réduites/redimensionnées, vidéos et audios recompressés — puis
+     envoi vers Cloudflare R2 (xchange-storage.js) ; l'original n'est jamais
+     stocké sur XchanGe (sauf copie dans le Google Drive de l'utilisateur,
+     s'il l'a connecté). Repli local = version réduite seulement.
    ========================================================================== */
 (function () {
   "use strict";
@@ -24,6 +28,7 @@
   var POSTS_KEY = "xchange-local-posts-v1";
   var MAX_PHOTO_PX = 1280;
   var MAX_VIDEO_BYTES = 8 * 1024 * 1024;
+  var MAX_VIDEO_BYTES_R2 = 100 * 1024 * 1024; /* 100 Mo vers R2 (8 déc. 2026) */
   var MAX_MEDIA = 10;
 
   /* Id stable des posts (8 déc. 2026, version unique des posts modifiés) :
@@ -123,6 +128,100 @@
     });
   }
 
+  /* Blob (déjà compressé ou non) -> média local (data URL), repli quand
+     R2 ne répond pas. Vidéo/audio locaux : 8 Mo max (limite du
+     navigateur), image locale : déjà réduite par la compression. */
+  function blobToMedia(blob, mtype, fname) {
+    return new Promise(function (resolve, reject) {
+      if (!blob) { reject(new Error(t("Fichier vide.", "Empty file."))); return; }
+      if ((mtype === "video" || mtype === "audio") && blob.size > MAX_VIDEO_BYTES) {
+        reject(new Error(t("Fichier trop lourd : 8 Mo maximum en stockage local.",
+          "File too large: 8 MB maximum in local storage.")));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error(t("Impossible de lire ce fichier.", "Could not read this file."))); };
+      reader.onload = function () { resolve({ type: mtype, src: reader.result, name: fname || blob.name }); };
+      reader.readAsDataURL(blob);
+    });
+  }
+  function formatBytesLocal(n) {
+    n = Number(n) || 0;
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " Ko";
+    return (n / (1024 * 1024)).toFixed(1) + " Mo";
+  }
+  var _compressSaved = 0;
+  var _compressOrig = 0;
+  function noteCompression(c) {
+    if (!c || !c.compressed) return;
+    _compressSaved += Math.max(0, (c.originalBytes || 0) - (c.compressedBytes || 0));
+    _compressOrig += (c.originalBytes || 0);
+    try {
+      var line = (typeof document !== "undefined") ?
+        document.querySelector("[data-publish-storage]") : null;
+      if (line && _compressOrig > 0) {
+        line.textContent = t("Version réduite envoyée : " +
+          formatBytesLocal(_compressOrig) + " → " +
+          formatBytesLocal(_compressOrig - _compressSaved) +
+          " (-" + Math.round(_compressSaved / _compressOrig * 100) + " %). " +
+          "L'original n'est jamais stocké sur XchanGe.",
+          "Reduced version sent: " +
+          formatBytesLocal(_compressOrig) + " → " +
+          formatBytesLocal(_compressOrig - _compressSaved) +
+          " (-" + Math.round(_compressSaved / _compressOrig * 100) + "%). " +
+          "The original is never stored on XchanGe.");
+      }
+    } catch (e) {}
+  }
+
+  /* Fichier -> média du post. Ordre (8 déc. 2026, Steve) :
+     1. COMPRESSION d'abord (xchange-compression.js) : la version réduite
+        est celle qui part vers R2 ou vers le stockage local.
+     2. R2 ensuite (xchange-storage.js) si le Worker répond, sinon repli
+        local (data URL de la version réduite).
+     3. L'ORIGINAL ne part nulle part sur XchanGe : il n'est copié que
+        dans le Google Drive de l'utilisateur, s'il l'a connecté
+        (xchange-drive.js, arrière-plan, jamais bloquant). */
+  function prepareFile(file) {
+    var storage = (typeof window !== "undefined") ? window.XchanGeStorage : null;
+    var drive = (typeof window !== "undefined") ? window.XchanGeDrive : null;
+    var backup = function () {
+      try {
+        if (drive && drive.isConnected && drive.isConnected()) {
+          drive.backupOriginal(file, { kind: "post" }).catch(function () {});
+        }
+      } catch (e) {}
+    };
+    var comp = (typeof window !== "undefined") ? window.XchanGeCompression : null;
+    var compressStep = (comp && comp.compress)
+      ? comp.compress(file, "post").catch(function () { return null; })
+      : Promise.resolve(null);
+    return compressStep.then(function (c) {
+      if (!c) return fileToMedia(file); /* ancien chemin, sans compression */
+      noteCompression(c);
+      var payload = c.blob || file;
+      var fname = c.name || file.name;
+      var mtype = c.type || "other";
+      if (mtype !== "image" && mtype !== "video" && mtype !== "audio") {
+        return Promise.reject(new Error(t("Choisissez une photo, une vidéo ou un audio.",
+          "Choose a photo, a video or an audio file.")));
+      }
+      if (!storage || !storage.probeStatus) return blobToMedia(payload, mtype, fname);
+      return storage.probeStatus().then(function (st) {
+        if (!st || !st.enabled) return blobToMedia(payload, mtype, fname);
+        if ((mtype === "video" || mtype === "audio") && payload.size > MAX_VIDEO_BYTES_R2) {
+          return Promise.reject(new Error(t("Fichier trop lourd : 100 Mo maximum.",
+            "File too large: 100 MB maximum.")));
+        }
+        return storage.uploadBlob(payload, fname, "post").then(function (r) {
+          if (!r.ok) return blobToMedia(payload, mtype, fname); /* repli local */
+          backup(); /* original -> Drive seulement */
+          return { type: mtype, src: r.url, storage: "r2", key: r.key, name: fname };
+        });
+      });
+    });
+  }
+
   function addFiles(files, statusEl, renderPreviews) {
     var list = Array.prototype.slice.call(files || []);
     if (!list.length) return;
@@ -132,7 +231,7 @@
     }
     var chain = Promise.resolve();
     list.forEach(function (file) {
-      chain = chain.then(function () { return fileToMedia(file); })
+      chain = chain.then(function () { return prepareFile(file); })
         .then(function (m) { pendingMedia().push(m); if (renderPreviews) renderPreviews(); })
         .catch(function (err) { if (statusEl) { statusEl.textContent = err.message || String(err); statusEl.hidden = false; } });
     });
@@ -150,6 +249,9 @@
       if (m.type === "video") {
         el = document.createElement("video");
         el.src = m.src; el.muted = true; el.preload = "metadata";
+      } else if (m.type === "audio") {
+        el = document.createElement("audio");
+        el.src = m.src; el.controls = true; el.preload = "metadata";
       } else {
         el = document.createElement("img");
         el.src = m.src; el.alt = "";
@@ -201,6 +303,7 @@
     }
     var photoInput = makePicker("image/*");
     var videoInput = makePicker("video/*");
+    var audioInput = makePicker("audio/*");
     var composerPreview = document.getElementById("composer-media-preview");
     var sheetPreview = null;
 
@@ -230,6 +333,7 @@
     };
     wirePicker(photoInput, currentStatus);
     wirePicker(videoInput, currentStatus);
+    wirePicker(audioInput, currentStatus);
     document.addEventListener("xchange-media-cleared", function () {
       renderPreviewInto(composerPreview);
       if (sheetPreview) renderPreviewInto(sheetPreview);
@@ -298,9 +402,11 @@
       "<div class='publish-sheet-media'>" +
       "<button type='button' class='btn btn-ghost' data-publish-photo data-fr='📷 Photo' data-en='📷 Photo'>📷 Photo</button>" +
       "<button type='button' class='btn btn-ghost' data-publish-video data-fr='🎬 Vidéo' data-en='🎬 Video'>🎬 Vidéo</button>" +
+      "<button type='button' class='btn btn-ghost' data-publish-audio data-fr='🎵 Audio' data-en='🎵 Audio'>🎵 Audio</button>" +
       "</div>" +
       "<div class='composer-media-preview' id='publish-sheet-preview' hidden></div>" +
       "<p class='publish-sheet-status' data-publish-status role='status' aria-live='polite' hidden></p>" +
+      "<p class='publish-sheet-storage' data-publish-storage role='status' aria-live='polite'></p>" +
       "<div class='publish-sheet-actions'><button type='button' class='btn' data-publish-submit data-fr='Publier' data-en='Post'>Publier</button></div>" +
       "<p class='note' data-fr='Publication locale seulement — visible uniquement dans ce navigateur.' data-en='Local post only — visible only in this browser.'>Publication locale seulement — visible uniquement dans ce navigateur.</p>";
     document.body.appendChild(sheet);
@@ -348,6 +454,15 @@
     function openSheet() {
       sheet.hidden = false;
       renderPreviewInto(sheetPreview);
+      var storageLine = sheet.querySelector("[data-publish-storage]");
+      if (storageLine) {
+        var storage = (typeof window !== "undefined") ? window.XchanGeStorage : null;
+        if (storage && storage.probeStatus) {
+          storage.probeStatus().then(function () {
+            storageLine.textContent = storage.statusLine();
+          }).catch(function () {});
+        }
+      }
       if (sheetText) sheetText.focus();
     }
     function closeSheet() {
@@ -359,6 +474,7 @@
     sheet.querySelector("[data-publish-close]").addEventListener("click", closeSheet);
     sheet.querySelector("[data-publish-photo]").addEventListener("click", function () { photoInput.click(); });
     sheet.querySelector("[data-publish-video]").addEventListener("click", function () { videoInput.click(); });
+    sheet.querySelector("[data-publish-audio]").addEventListener("click", function () { audioInput.click(); });
     sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
 
     sheet.querySelector("[data-publish-submit]").addEventListener("click", function () {
@@ -406,7 +522,8 @@
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { canPublish: canPublish, buildPost: buildPost,
-      MAX_VIDEO_BYTES: MAX_VIDEO_BYTES, MAX_MEDIA: MAX_MEDIA };
+      MAX_VIDEO_BYTES: MAX_VIDEO_BYTES, MAX_VIDEO_BYTES_R2: MAX_VIDEO_BYTES_R2,
+      MAX_MEDIA: MAX_MEDIA };
   }
   if (typeof window !== "undefined") {
     window.XchanGePendingMedia = window.XchanGePendingMedia || [];
