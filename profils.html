@@ -20,10 +20,13 @@
 <script src="assets/js/fame-trusted-device.js" defer></script>
 <script src="assets/js/xchange-access-gate.js" defer></script>
 <script src="assets/js/xchange-server.js" defer></script>
+<script src="assets/js/xchange-search.js" defer></script>
+<script src="assets/js/xchange-profile-edit.js" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 
 </head>
 <body class="xchange" data-page="profils">
+<div class="key-banner" role="note"><span data-fr="XchanGe est la Clé" data-en="XchanGe is the key">XchanGe est la Clé</span></div>
 <header class="site-header">
   <div class="header-inner">
     <a href="index.html" class="brand"><img src="assets/img/xchange-logo.webp" alt="XchanGe" class="brand-logo">XchanGe</a>
@@ -40,7 +43,13 @@
       <a href="stories.html" data-fr="Stories" data-en="Stories">Stories</a>
       <a href="messagerie.html" data-fr="Messagerie" data-en="Messages">Messagerie</a>
     </nav>
-    <button class="lang-toggle" type="button" data-lang-toggle>EN</button>
+<form class="site-search" role="search" data-site-search>
+      <label class="sr-only" for="site-search-input" data-fr="Rechercher sur XchanGe" data-en="Search XchanGe">Rechercher sur XchanGe</label>
+      <input id="site-search-input" type="search" autocomplete="off" data-fr-placeholder="Rechercher…" data-en-placeholder="Search…" placeholder="Rechercher…" aria-label="Rechercher sur XchanGe">
+      <button type="submit" aria-label="Rechercher">⌕</button>
+      <div class="site-search-results" data-search-results hidden></div>
+    </form>
+        <button class="lang-toggle" type="button" data-lang-toggle>EN</button>
   </div>
 </header>
 
@@ -55,31 +64,91 @@
   <section id="profils">
         <h2 data-fr="Profils" data-en="Profiles">Profils</h2>
         <p class="section-intro" data-fr="Créez votre profil : photo, biographie, liens et vos publications." data-en="Create your profile: photo, bio, links and your posts.">Créez votre profil : photo, biographie, liens et vos publications.</p>
-        <div class="profile-card card">
+<div class="profile-card card" id="my-profile-card">
+          <img class="profile-photo" id="my-profile-photo" src="" alt="" hidden>
           <h3 data-fr="Votre profil" data-en="Your profile">Votre profil</h3>
-          <dl class="profile-fields">
-            <dt data-fr="Nom" data-en="Name">Nom</dt><dd></dd>
-            <dt data-fr="Biographie" data-en="Bio">Biographie</dt><dd></dd>
-            <dt data-fr="Liens" data-en="Links">Liens</dt><dd></dd>
-            <dt data-fr="Abonnés" data-en="Followers">Abonnés</dt><dd></dd>
-            <dt data-fr="Abonnements" data-en="Following">Abonnements</dt><dd></dd>
-          </dl>
-          <p class="note" data-fr="Aucun profil créé pour l'instant." data-en="No profile created yet.">Aucun profil créé pour l'instant.</p>
+          <div id="my-profile-filled" hidden>
+            <dl class="profile-fields">
+              <dt data-fr="Nom" data-en="Name">Nom</dt><dd id="my-profile-name"></dd>
+              <dt data-fr="Identifiant" data-en="Handle">Identifiant</dt><dd id="my-profile-handle"></dd>
+              <dt data-fr="Biographie" data-en="Bio">Biographie</dt><dd id="my-profile-bio"></dd>
+              <dt data-fr="Ville actuelle" data-en="Current city">Ville actuelle</dt><dd id="my-profile-city"></dd>
+              <dt data-fr="Date de naissance" data-en="Date of birth">Date de naissance</dt><dd id="my-profile-birthdate"></dd>
+              <dt data-fr="Téléphone" data-en="Phone">Téléphone</dt><dd id="my-profile-phone"></dd>
+              <dt data-fr="Site Web" data-en="Website">Site Web</dt><dd><a id="my-profile-website" href="" rel="noopener"></a></dd>
+              <dt data-fr="Réseaux sociaux" data-en="Social networks">Réseaux sociaux</dt><dd id="my-profile-social"></dd>
+              <dt data-fr="Abonnés" data-en="Followers">Abonnés</dt><dd></dd>
+              <dt data-fr="Abonnements" data-en="Following">Abonnements</dt><dd></dd>
+            </dl>
+          </div>
+          <p class="note" id="my-profile-empty" data-fr="Aucun profil créé pour l'instant." data-en="No profile created yet.">Aucun profil créé pour l'instant.</p>
+          <p><button type="button" class="btn" id="edit-my-profile-btn" data-fr="Modifier mon profil" data-en="Edit my profile">Modifier mon profil</button></p>
+          <form class="profile-edit-form" id="profile-edit-form" hidden>
+            <h3 id="profile-edit-title" data-fr="Modifier mon profil" data-en="Edit my profile">Modifier mon profil</h3>
+            <p class="note" data-fr="Toutes les informations sont modifiables. Les champs vides restent vides. Enregistré dans ce navigateur seulement." data-en="All information can be changed. Empty fields stay empty. Saved in this browser only.">Toutes les informations sont modifiables. Les champs vides restent vides. Enregistré dans ce navigateur seulement.</p>
+            <label for="pe-photo-file" data-fr="Photo de profil" data-en="Profile photo">Photo de profil</label>
+            <input type="file" id="pe-photo-file" name="photoFile" accept="image/*">
+            <img class="profile-edit-photo-preview" data-photo-preview src="" alt="" hidden>
+            <label for="pe-photo-url" data-fr="Ou adresse de la photo (URL)" data-en="Or photo address (URL)">Ou adresse de la photo (URL)</label>
+            <input type="url" id="pe-photo-url" name="photoUrl" placeholder="https://">
+            <label for="pe-name" data-fr="Nom" data-en="Name">Nom</label>
+            <input type="text" id="pe-name" name="name" maxlength="60" autocomplete="name">
+            <label for="pe-handle" data-fr="Identifiant" data-en="Handle">Identifiant</label>
+            <input type="text" id="pe-handle" name="handle" maxlength="30" autocomplete="off" placeholder="@">
+            <label for="pe-bio" data-fr="Biographie" data-en="Bio">Biographie</label>
+            <textarea id="pe-bio" name="bio" maxlength="280"></textarea>
+            <div class="profile-edit-row">
+              <div>
+                <label for="pe-city" data-fr="Ville actuelle" data-en="Current city">Ville actuelle</label>
+                <input type="text" id="pe-city" name="city" maxlength="60" autocomplete="address-level2">
+              </div>
+              <div>
+                <label for="pe-birthdate" data-fr="Date de naissance" data-en="Date of birth">Date de naissance</label>
+                <input type="date" id="pe-birthdate" name="birthdate">
+              </div>
+            </div>
+            <div class="profile-edit-row">
+              <div>
+                <label for="pe-phone" data-fr="Numéro de téléphone" data-en="Phone number">Numéro de téléphone</label>
+                <input type="tel" id="pe-phone" name="phone" maxlength="25" autocomplete="tel">
+              </div>
+              <div>
+                <label for="pe-website" data-fr="Site Web" data-en="Website">Site Web</label>
+                <input type="url" id="pe-website" name="website" placeholder="https://">
+              </div>
+            </div>
+            <label data-fr="Liens — réseaux sociaux" data-en="Links — social networks">Liens — réseaux sociaux</label>
+            <input type="url" name="social0" placeholder="https://" aria-label="Lien réseau social 1">
+            <input type="url" name="social1" placeholder="https://" aria-label="Lien réseau social 2">
+            <input type="url" name="social2" placeholder="https://" aria-label="Lien réseau social 3">
+            <p class="profile-edit-status" id="profile-edit-status" role="status" aria-live="polite" hidden></p>
+            <div class="profile-edit-actions">
+              <button type="submit" class="btn" data-fr="Enregistrer mon profil" data-en="Save my profile">Enregistrer mon profil</button>
+              <button type="button" class="btn btn-ghost" id="profile-edit-cancel" data-fr="Annuler" data-en="Cancel">Annuler</button>
+              <button type="button" class="btn btn-ghost" id="profile-edit-clear" data-fr="Effacer mon profil" data-en="Delete my profile">Effacer mon profil</button>
+            </div>
+          </form>
         </div>
 
         <div class="profile-card card profile-card--steve" id="creator-profile">
-          <img class="creator-photo" src="assets/img/stevefame-profile.jpg" alt="Photo de profil de Steve Fame (@SteveFame)" width="160" height="160">
+          <img class="creator-photo" id="creator-photo-img" src="assets/img/stevefame-profile.jpg" alt="Photo de profil de Steve Fame (@SteveFame)" width="160" height="160">
           <h3>@SteveFame <span class="badge badge-verified" data-fr="✓ Vérifié — Créateur" data-en="✓ Verified — Creator">✓ Vérifié — Créateur</span> <span class="badge badge-diamond" data-badge="diamond"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Créateur — Diamant" data-en="Creator — Diamond">Créateur — Diamant</span></span></h3>
           <dl class="profile-fields">
             <dt data-fr="Identifiant" data-en="Handle">Identifiant</dt><dd>@SteveFame</dd>
-            <dt data-fr="Nom" data-en="Name">Nom</dt><dd>Steve Fame</dd>
+            <dt data-fr="Nom" data-en="Name">Nom</dt><dd id="creator-name">Steve Fame</dd>
             <dt data-fr="Statut" data-en="Status">Statut</dt><dd data-fr="Réservé à Steve — compte créateur" data-en="Reserved for Steve — creator account">Réservé à Steve — compte créateur</dd>
             <dt data-fr="Rôle" data-en="Role">Rôle</dt><dd data-fr="Créateur — Diamant ◆" data-en="Creator — Diamond ◆">Créateur — Diamant ◆</dd>
             <dt data-fr="Fondateur de" data-en="Founder of">Fondateur de</dt><dd>The Fame Corporation, Fame Software, R3R Production</dd>
             <dt data-fr="Membre depuis" data-en="Member since">Membre depuis</dt><dd data-fr="7 décembre 2026" data-en="December 7, 2026">7 décembre 2026</dd>
             <dt data-fr="Compte" data-en="Account">Compte</dt><dd data-fr="Compte créateur local (démo) — vérification serveur à venir" data-en="Local creator account (demo) — server verification coming soon">Compte créateur local (démo) — vérification serveur à venir</dd>
+            <dt data-fr="Biographie" data-en="Bio">Biographie</dt><dd id="creator-bio"></dd>
+            <dt data-fr="Ville actuelle" data-en="Current city">Ville actuelle</dt><dd id="creator-city"></dd>
+            <dt data-fr="Téléphone" data-en="Phone">Téléphone</dt><dd id="creator-phone"></dd>
+            <dt data-fr="Site Web" data-en="Website">Site Web</dt><dd><a id="creator-website" href="" rel="noopener"></a></dd>
+            <dt data-fr="Réseaux sociaux" data-en="Social networks">Réseaux sociaux</dt><dd id="creator-social"></dd>
           </dl>
           <p class="creator-links"><a href="https://r3rproduction.github.io/stevefame/">Steve Fame</a> ⇄ <a href="https://thefamecorporation.github.io/r3rproduction/">R3R Production</a> ⇄ <a href="https://thefamecorporation.github.io/famesoftware/">Fame Software</a></p>
+          <p><button type="button" class="btn" id="edit-creator-profile-btn" data-fr="Modifier le profil de Steve Fame" data-en="Edit Steve Fame's profile">Modifier le profil de Steve Fame</button></p>
           <p class="note" data-fr="Cet identifiant est déjà attribué à Steve. Aucun autre compte ne peut le prendre, le modifier, ni créer un identifiant qui s'en approche." data-en="This handle is already assigned to Steve. No other account can take it, change it, or create a handle close to it.">Cet identifiant est déjà attribué à Steve. Aucun autre compte ne peut le prendre, le modifier, ni créer un identifiant qui s'en approche.</p>
         </div>
 

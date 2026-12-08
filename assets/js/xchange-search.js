@@ -1,0 +1,191 @@
+/* ==========================================================================
+   XchanGe — Recherche globale dans l'en-tête v1.0.0 (8 déc. 2026)
+   Une seule boîte de recherche, en haut, visible sur toutes les pages.
+   Cherche dans : les 10 sections, les 16 produits, les 15 profils
+   historiques (badge vert) et les 6 badges. Aucun réseau, aucune donnée
+   envoyée : l'index est local, les résultats sont des liens de pages.
+   Sur profils.html, la recherche filtre aussi les cartes de profils en
+   direct. Sur fil.html, elle recopie la requête dans la recherche du fil.
+   Les placeholders FR/EN sont appliqués ici : fame.js ne traduit que le
+   texte des éléments [data-fr], pas les placeholders.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var SECTIONS = [
+    { fr: "Accueil", en: "Home", href: "index.html", keys: "accueil home échange exchange clé key" },
+    { fr: "Fil", en: "Feed", href: "fil.html", keys: "fil feed publications posts tendances repost" },
+    { fr: "Profils", en: "Profiles", href: "profils.html", keys: "profils profiles profil profile photo biographie bio liens" },
+    { fr: "Tarifs", en: "Pricing", href: "tarifs.html", keys: "tarifs pricing badges prix diamant or argent bleu vert blanc" },
+    { fr: "Publicités", en: "Ads", href: "publicites.html", keys: "publicités publicites ads publicité pub" },
+    { fr: "Pages", en: "Pages", href: "pages.html", keys: "pages page" },
+    { fr: "Groupes", en: "Groups", href: "groupes.html", keys: "groupes groups groupe group" },
+    { fr: "Événements", en: "Events", href: "evenements.html", keys: "événements evenements events événement" },
+    { fr: "Stories", en: "Stories", href: "stories.html", keys: "stories story" },
+    { fr: "Messagerie", en: "Messages", href: "messagerie.html", keys: "messagerie messages message conversation" }
+  ];
+
+  var PRODUCTS = [
+    ["@TheFameCorporation", "The Fame Corporation"], ["@FameSoftware", "Fame Software"],
+    ["@Relay", "Relay"], ["@OmegaAI", "OMEGA AI"], ["@MarketPulse", "MarketPulse"],
+    ["@BusinessUltimum", "Business Ultimum"], ["@BunkersOSZeta", "Bunkers OS Zeta"],
+    ["@WB1", "WB1"], ["@XchanGe", "XchanGe"], ["@R3RProduction", "R3R Production"],
+    ["@SteveFame", "Steve Fame"], ["@FameStyle", "Fame Style"], ["@Chikas", "Chikas"],
+    ["@ElPadreDeLaCornus", "El-Padré de la Cornus"], ["@KingCognacBear", "King Cognac Bear"],
+    ["@FTN", "F.T.N."]
+  ];
+
+  var HISTORICAL = [
+    ["@AlbertEinstein", "Albert Einstein"], ["@NicolasTesla", "Nikola Tesla"],
+    ["@NapoleonBonaparte", "Napoléon Bonaparte"], ["@CharlesDeGaulle", "Charles de Gaulle"],
+    ["@MargaretThatcher", "Margaret Thatcher"], ["@JohnAMacdonald", "John A. Macdonald"],
+    ["@SamuelMorse", "Samuel Morse"], ["@AlanTuring", "Alan Turing"],
+    ["@AdaLovelace", "Ada Lovelace"], ["@LouisXIV", "Louis XIV"],
+    ["@QueenVictoria", "Queen Victoria"], ["@ElizabethII", "Elizabeth II"],
+    ["@Charlemagne", "Charlemagne"], ["@CatherineTheGreat", "Catherine the Great"],
+    ["@NicolausCopernicus", "Nicolaus Copernicus"]
+  ];
+
+  var BADGES = [
+    ["Diamant", "Diamond"], ["Or", "Gold"], ["Argent", "Silver"],
+    ["Bleu", "Blue"], ["Vert", "Green"], ["Blanc", "White"]
+  ];
+
+  function normalize(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[@_]/g, " ")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function buildIndex() {
+    var out = [];
+    SECTIONS.forEach(function (s) {
+      out.push({ title: s.fr, titleEn: s.en, sub: s.fr === s.en ? "" : s.en,
+        href: s.href, kind: "section", hay: normalize(s.fr + " " + s.en + " " + s.keys) });
+    });
+    PRODUCTS.forEach(function (p) {
+      out.push({ title: p[0], titleEn: p[0], sub: p[1], href: "profils.html",
+        kind: "profil", hay: normalize(p[0] + " " + p[1] + " profil profile") });
+    });
+    HISTORICAL.forEach(function (p) {
+      out.push({ title: p[0], titleEn: p[0], sub: p[1], href: "profils.html",
+        kind: "profil", hay: normalize(p[0] + " " + p[1] + " historique historical vert green") });
+    });
+    BADGES.forEach(function (b) {
+      out.push({ title: b[0], titleEn: b[1], sub: "Badge", href: "tarifs.html",
+        kind: "badge", hay: normalize(b[0] + " " + b[1] + " badge") });
+    });
+    return out;
+  }
+
+  /* Recherche : tous les mots de la requête doivent apparaître. */
+  function findResults(query, lang) {
+    var words = normalize(query).split(/\s+/).filter(Boolean);
+    if (words.length === 0 || words.join("").length < 2) return [];
+    var lang2 = lang === "en" ? "en" : "fr";
+    return buildIndex().filter(function (item) {
+      return words.every(function (w) { return item.hay.indexOf(w) !== -1; });
+    }).slice(0, 8).map(function (item) {
+      return {
+        title: lang2 === "en" ? item.titleEn : item.title,
+        sub: item.sub, href: item.href, kind: item.kind
+      };
+    });
+  }
+
+  function lang() {
+    return (typeof document !== "undefined" && document.documentElement.lang === "en") ? "en" : "fr";
+  }
+
+  function init() {
+    if (typeof document === "undefined") return;
+    var form = document.querySelector("[data-site-search]");
+    if (!form) return;
+    var input = form.querySelector("input[type=search]");
+    var box = form.querySelector("[data-search-results]");
+    if (!input || !box) return;
+
+    function applyPlaceholder() {
+      var ph = input.getAttribute(lang() === "en" ? "data-en-placeholder" : "data-fr-placeholder");
+      if (ph) input.setAttribute("placeholder", ph);
+    }
+    applyPlaceholder();
+    document.addEventListener("fame-lang-changed", applyPlaceholder);
+
+    function close() { box.hidden = true; box.innerHTML = ""; }
+    function render(q) {
+      var results = findResults(q, lang());
+      if (!results.length) { close(); return; }
+      box.innerHTML = "";
+      results.forEach(function (r) {
+        var a = document.createElement("a");
+        a.href = r.href;
+        a.className = "site-search-result";
+        a.setAttribute("data-kind", r.kind);
+        var t = document.createElement("span");
+        t.className = "site-search-result-title";
+        t.textContent = r.title;
+        a.appendChild(t);
+        if (r.sub) {
+          var s = document.createElement("span");
+          s.className = "site-search-result-sub";
+          s.textContent = r.sub;
+          a.appendChild(s);
+        }
+        box.appendChild(a);
+      });
+      box.hidden = false;
+    }
+
+    input.addEventListener("input", function () {
+      var q = input.value;
+      if (q.trim().length < 2) { close(); return; }
+      render(q);
+      /* Sur la page Profils : filtrer les cartes en direct. */
+      if (document.body && document.body.getAttribute("data-page") === "profils") {
+        filterProfileCards(q);
+      }
+      /* Sur la page Fil : recopier dans la recherche du fil. */
+      var feedSearch = document.getElementById("search");
+      if (feedSearch && feedSearch !== input) {
+        feedSearch.value = q;
+        try { feedSearch.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+      }
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { close(); input.blur(); }
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var results = findResults(input.value, lang());
+      if (results.length) window.location.href = results[0].href;
+      else if (input.value.trim()) window.location.href = "fil.html";
+    });
+    document.addEventListener("click", function (e) {
+      if (!form.contains(e.target)) close();
+    });
+  }
+
+  function filterProfileCards(q) {
+    var needle = normalize(q);
+    document.querySelectorAll(".profile-card").forEach(function (card) {
+      var text = normalize(card.textContent || "");
+      card.style.display = text.indexOf(needle) !== -1 ? "" : "none";
+    });
+    document.querySelectorAll(".verified-list-wrap, .company-list-wrap, .product-profiles-wrap, .badge-legend").forEach(function (wrap) {
+      var text = normalize(wrap.textContent || "");
+      wrap.style.display = text.indexOf(needle) !== -1 ? "" : "none";
+    });
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  }
+
+  /* Export pour les tests Node (aucun effet dans le navigateur). */
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { findResults: findResults, normalize: normalize, buildIndex: buildIndex };
+  }
+  if (typeof window !== "undefined") window.XchanGeSearch = { findResults: findResults };
+})();

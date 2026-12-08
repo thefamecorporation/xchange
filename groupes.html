@@ -20,10 +20,13 @@
 <script src="assets/js/fame-trusted-device.js" defer></script>
 <script src="assets/js/xchange-access-gate.js" defer></script>
 <script src="assets/js/xchange-server.js" defer></script>
+<script src="assets/js/xchange-search.js" defer></script>
+<script src="assets/js/xchange-profile-edit.js" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 
 </head>
 <body class="xchange" data-page="groupes">
+<div class="key-banner" role="note"><span data-fr="XchanGe est la Clé" data-en="XchanGe is the key">XchanGe est la Clé</span></div>
 <header class="site-header">
   <div class="header-inner">
     <a href="index.html" class="brand"><img src="assets/img/xchange-logo.webp" alt="XchanGe" class="brand-logo">XchanGe</a>
@@ -40,7 +43,13 @@
       <a href="stories.html" data-fr="Stories" data-en="Stories">Stories</a>
       <a href="messagerie.html" data-fr="Messagerie" data-en="Messages">Messagerie</a>
     </nav>
-    <button class="lang-toggle" type="button" data-lang-toggle>EN</button>
+<form class="site-search" role="search" data-site-search>
+      <label class="sr-only" for="site-search-input" data-fr="Rechercher sur XchanGe" data-en="Search XchanGe">Rechercher sur XchanGe</label>
+      <input id="site-search-input" type="search" autocomplete="off" data-fr-placeholder="Rechercher…" data-en-placeholder="Search…" placeholder="Rechercher…" aria-label="Rechercher sur XchanGe">
+      <button type="submit" aria-label="Rechercher">⌕</button>
+      <div class="site-search-results" data-search-results hidden></div>
+    </form>
+        <button class="lang-toggle" type="button" data-lang-toggle>EN</button>
   </div>
 </header>
 
