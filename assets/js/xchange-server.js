@@ -6,8 +6,10 @@
  * sans aucun jeton, mot de passe ni PIN :
  *   - GET /api/health        -> serveur en ligne, version, pin_enabled
  *   - GET /api/apps/status   -> liste des applications connues du serveur
- * et il affiche le résultat dans le pied de page, en FR/EN, revérifié toutes
- * les 60 secondes. Exposé via window.XchanGeServer { SERVER, state, check }.
+ * et il affiche le résultat dans le pied de page, en FR/EN, vérifié une
+ * seule fois au chargement puis à chaque (re)connexion (phase 0.2,
+ * 2026-12-08 : le sondage toutes les 60 s est supprimé). Exposé via
+ * window.XchanGeServer { SERVER, state, check }.
  *
  * Ce que ce module NE fait PAS : il ne remplace ni FamePin ni le gate
  * (assets/fame-pin.js + assets/xchange-access-gate.js), qui eux appellent
@@ -49,7 +51,6 @@
 (function () {
   "use strict";
   var SERVER = "https://fame-server.thastevefame.workers.dev";
-  var CHECK_MS = 60000; // re-vérification toutes les 60 secondes
   var state = {
     connected: false, version: "", pinEnabled: false,
     registered: false, appsTotal: 0, checkedAt: "", error: ""
@@ -139,7 +140,6 @@
   function start() {
     render();
     check();
-    setInterval(check, CHECK_MS);
     try {
       document.addEventListener("fame-pin:login", function () { setTimeout(check, 500); });
       document.addEventListener("fame-pin:logout", function () { setTimeout(check, 500); });
