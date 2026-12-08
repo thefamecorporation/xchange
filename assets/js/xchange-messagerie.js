@@ -91,6 +91,27 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
+  /* Page de profil d'un identifiant (8 déc. 2026, Steve : photo de
+     profil cliquable partout sur XchanGe) : mêmes règles que
+     XchanGeProfileEdit.profilePageUrl (canonique, dans
+     xchange-profile-edit.js) — recopiées ici car la messagerie se
+     rend sans ce module dans les tests ; la version canonique prime
+     quand elle est chargée (sauf pour __self__, propre à la
+     messagerie : votre carte). */
+  function profilePageUrl(handle) {
+    if (handle === SELF_HANDLE) return "profils.html#my-profile-card";
+    if (typeof window !== "undefined" && window.XchanGeProfileEdit &&
+        typeof window.XchanGeProfileEdit.profilePageUrl === "function") {
+      try { return window.XchanGeProfileEdit.profilePageUrl(handle); } catch (e) {}
+    }
+    var h = String(handle == null ? "" : handle).replace(/^@/, "").trim().toLowerCase();
+    if (h === "stevefame" || h === "stevepronovost") return "profils.html#creator-profile";
+    if (!h || h === "vous" || h === "you") return "profils.html#my-profile-card";
+    var mine = loadJSON("xchange-my-profile-v1", null);
+    if (mine && mine.handle && String(mine.handle).replace(/^@/, "").toLowerCase() === h) return "profils.html#my-profile-card";
+    return "profils.html";
+  }
+
   /* ---------- Annuaire des clés publiques (local + serveur quand il existe). ---------- */
   function loadPubkeys() { return loadJSON(PUBKEYS_KEY, {}); }
   function savePubkeys(map) { saveJSON(PUBKEYS_KEY, map); }
@@ -598,6 +619,15 @@
       if (handle === SYSTEM_HANDLE) {
         item.innerHTML = '<img class="e2ee-conv-photo" src="assets/img/xchange-logo.webp" alt="" onerror="this.style.display=\'none\'">' +
           '<span>' + label + unread + '</span>';
+        /* Photo cliquable (8 déc. 2026, Steve) : un clic sur la photo
+           ouvre la page du compte, sans ouvrir la conversation (la
+           photo est dans un bouton : navigation par code, pas de lien
+           imbriqué dans un bouton). */
+        var convPhoto = item.querySelector(".e2ee-conv-photo");
+        if (convPhoto) convPhoto.addEventListener("click", function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          window.location.href = profilePageUrl(handle);
+        });
       }
       item.type = "button";
       item.addEventListener("click", function () {
@@ -646,8 +676,12 @@
          Steve, capture 6692_41_arjd.jpg) : dans l'identifiant,
          jamais après le nom. */
       var byline = el("div", "e2ee-byline");
+      /* Photo cliquable (8 déc. 2026, Steve) : un clic sur la photo de
+         profil de l'expéditeur ouvre sa page (lien réel). */
       byline.innerHTML =
+        '<a class="e2ee-byline-photo-link" href="' + profilePageUrl(SYSTEM_HANDLE) + '" aria-label="Voir le profil de XchanGe">' +
         '<img class="e2ee-byline-photo" src="assets/img/xchange-logo.webp" alt="XchanGe" onerror="this.style.display=\'none\'">' +
+        '</a>' +
         '<span class="e2ee-byline-names"><span class="e2ee-byline-name">XchanGe</span>' +
         '<span class="e2ee-byline-handle">@XchanGe<span class="e2ee-badge-pill"><span class="e2ee-badge-xg">XG</span> Diamant</span></span></span>';
       thread.appendChild(byline);

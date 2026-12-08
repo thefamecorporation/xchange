@@ -711,6 +711,31 @@
      chaque publicité est un produit de Steve, donc chaque annonceur
      a une photo officielle. Repli : initiale dans un cercle, comme
      pour les posts. */
+  /* Page de profil d'un identifiant (8 déc. 2026, Steve : photo de
+     profil cliquable partout sur XchanGe) : mêmes règles que
+     XchanGeProfileEdit.profilePageUrl (canonique, dans
+     xchange-profile-edit.js) — recopiées ici car les publicités se
+     rendent sans ce module dans les tests ; la version canonique
+     prime quand elle est chargée. */
+  function profilePageUrl(handle) {
+    if (typeof window !== "undefined" && window.XchanGeProfileEdit &&
+        typeof window.XchanGeProfileEdit.profilePageUrl === "function") {
+      try { return window.XchanGeProfileEdit.profilePageUrl(handle); } catch (e) {}
+    }
+    var h = String(handle == null ? "" : handle).replace(/^@/, "").trim().toLowerCase();
+    if (h === "stevefame" || h === "stevepronovost") return "profils.html#creator-profile";
+    if (!h || h === "vous" || h === "you") return "profils.html#my-profile-card";
+    try {
+      if (typeof localStorage !== "undefined") {
+        var raw = localStorage.getItem("xchange-my-profile-v1");
+        if (raw) {
+          var mine = JSON.parse(raw);
+          if (mine && mine.handle && String(mine.handle).replace(/^@/, "").toLowerCase() === h) return "profils.html#my-profile-card";
+        }
+      }
+    } catch (e) {}
+    return "profils.html";
+  }
   function advertiserInfo(ad) {
     var prod = null;
     if (typeof window !== "undefined" && window.XchanGeBadges &&
@@ -726,9 +751,16 @@
   }
   function adBylineHtml(ad) {
     var a = advertiserInfo(ad);
+    /* Photo cliquable (8 déc. 2026, Steve) : un clic sur la photo de
+       profil de l'annonceur ouvre sa page (lien réel, pas un bouton). */
+    var url = profilePageUrl(a.handle || ad.handle || ad.product || "");
+    var seeProfile = (typeof document !== "undefined" && document.documentElement.lang === "en")
+      ? "View the profile of " : "Voir le profil de ";
+    var label = (seeProfile + a.name).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
     var photoHtml = a.photo
       ? "<img class='post-byline-photo' src='" + esc(a.photo) + "' alt=''>"
       : "<span class='post-byline-photo post-byline-photo-fallback' aria-hidden='true'>" + esc(a.initial) + "</span>";
+    photoHtml = "<a class='post-byline-photo-link' href='" + esc(url) + "' aria-label='" + label + "'>" + photoHtml + "</a>";
     /* Pastille du badge après l'identifiant seulement (8 déc. 2026,
        Steve, capture 6692_41_arjd.jpg) : jamais après le nom. */
     var badgePill = "";

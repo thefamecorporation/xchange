@@ -73,7 +73,8 @@
         href: s.href, kind: "section", hay: normalize(s.fr + " " + s.en + " " + s.keys) });
     });
     PRODUCTS.forEach(function (p) {
-      out.push({ title: p[0], titleEn: p[0], sub: p[1], href: "profils.html",
+      out.push({ title: p[0], titleEn: p[0], sub: p[1],
+        href: p[0] === "@SteveFame" ? "profils.html#creator-profile" : "profils.html",
         kind: "profil", hay: normalize(p[0] + " " + p[1] + " profil profile") });
     });
     HISTORICAL.forEach(function (p) {
@@ -138,6 +139,25 @@
       });
   }
 
+  /* Photo d'un profil pour les résultats (8 déc. 2026, Steve :
+     photo de profil cliquable dans la recherche) : photo officielle
+     du produit (badges.js : getSteveProduct) ou de la personne
+     historique (getHistoricalAccount) quand elle est connue ; rien
+     sinon — aucune photo inventée (le résultat reste un lien texte
+     vers la page du profil). La vignette est dans le lien du
+     résultat : cliquer dessus ouvre la page du profil. */
+  function searchPhotoFor(handle) {
+    try {
+      var b = (typeof window !== "undefined") ? window.XchanGeBadges : null;
+      if (!b) return "";
+      var prod = (typeof b.getSteveProduct === "function") ? b.getSteveProduct(handle) : null;
+      if (prod && prod.photo) return prod.photo;
+      var hist = (typeof b.getHistoricalAccount === "function") ? b.getHistoricalAccount(handle) : null;
+      if (hist && hist.photo) return hist.photo;
+    } catch (e) {}
+    return "";
+  }
+
   function lang() {
     return (typeof document !== "undefined" && document.documentElement.lang === "en") ? "en" : "fr";
   }
@@ -174,6 +194,18 @@
         a.href = r.href;
         a.className = "site-search-result";
         a.setAttribute("data-kind", r.kind);
+        if (r.kind === "profil") {
+          var photo = searchPhotoFor(r.title);
+          if (photo) {
+            var im = document.createElement("img");
+            im.className = "site-search-result-photo";
+            im.setAttribute("src", photo);
+            im.setAttribute("alt", "");
+            im.setAttribute("width", "32");
+            im.setAttribute("height", "32");
+            a.appendChild(im);
+          }
+        }
         var t = document.createElement("span");
         t.className = "site-search-result-title";
         t.textContent = r.title;
@@ -237,7 +269,7 @@
 
   /* Export pour les tests Node (aucun effet dans le navigateur). */
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { findResults: findResults, normalize: normalize, buildIndex: buildIndex };
+    module.exports = { findResults: findResults, normalize: normalize, buildIndex: buildIndex, searchPhotoFor: searchPhotoFor };
   }
-  if (typeof window !== "undefined") window.XchanGeSearch = { findResults: findResults };
+  if (typeof window !== "undefined") window.XchanGeSearch = { findResults: findResults, searchPhotoFor: searchPhotoFor };
 })();
