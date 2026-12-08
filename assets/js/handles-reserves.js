@@ -142,6 +142,18 @@
      les personnes et les compagnies soumettent leur demande par courriel
      à famesoftwaresupport@gmail.com. Aucun identifiant bloqué n'est remis
      sans vérification approuvée par le compte créateur de Steve.
+   - REVENDICATION D'UN IDENTIFIANT DÉJÀ PRIS + CHANGEMENT FORCÉ
+     (ordre de Steve, 8 déc. 2026) : si une personne revendique un
+     identifiant déjà pris sur XchanGe, elle peut le demander par
+     courriel à famesoftwaresupport@gmail.com (identifiant, identité,
+     preuves, numéro de revendication XG-CLAIM-…). Steve vérifie
+     lui-même l'identité réelle du revendiquant, puis, s'il approuve,
+     il FORCE le changement d'identifiant (forceHandleChange,
+     byOwner: true) : l'identifiant est retiré à l'ancien titulaire
+     et remis au revendiquant vérifié, avec le badge selon le genre.
+     Seul Steve peut forcer un changement ; jamais automatique,
+     jamais par un tiers. Les identifiants réservés à Steve ne
+     peuvent jamais être revendiqués ni forcés.
    - Vérification côté client (démo locale) : le backend devra appliquer
      les mêmes règles côté serveur avant la mise en ligne réelle.
    Aucune donnée réelle, aucune fausse affirmation. */
@@ -2786,7 +2798,7 @@
           var approvedBadgeEn = kind === "diamond_free" ? "free diamond badge for life" : kind === "organization" ? "blue badge" : kind === "historical" ? "green badge" : "gold badge";
           return result("ok", "verified_handover", msg(
             "Identifiant vérifié et remis : " + BLOCKED[blocked] + " — identité réelle vérifiée par Steve lui-même, " + approvedBadgeFr + ".",
-            "Verified and handed over handle: " + BLOCKED[blocked] + " — real identity verified by Steve himself, " + approvedBadgeEn + "."), BLOCKED[blocked], { kind: kind, verificationStatus: "approved", badge: approvedBadge });
+            "Verified and handed over handle: " + BLOCKED[blocked] + " — real identity verified by Steve himself, " + approvedBadgeEn + "."), BLOCKED[blocked], { kind: kind, verificationStatus: "approved", badge: approvedBadge, claimAvailable: true });
         }
         if (kind === "diamond_free") {
           return result("blocked", "janieclermont", msg(
@@ -3004,7 +3016,185 @@
   function approveVerification(id, options) { return decideVerification(id, "approve", options); }
   function rejectVerification(id, options) { return decideVerification(id, "reject", options); }
 
+  // --- Revendication d'un identifiant déjà pris + changement forcé ---
+  // Procédure (ordre de Steve, 8 déc. 2026) : si une personne
+  // revendique un identifiant déjà pris sur XchanGe, elle peut le
+  // demander par courriel à famesoftwaresupport@gmail.com, en
+  // indiquant l'identifiant revendiqué, son identité, ses preuves
+  // et son numéro de revendication (XG-CLAIM-…). Steve vérifie
+  // lui-même l'identité réelle du revendiquant, puis, s'il
+  // l'approuve, il FORCE le changement d'identifiant
+  // (forceHandleChange, byOwner: true) : l'identifiant est retiré
+  // à l'ancien titulaire et remis au revendiquant vérifié, avec le
+  // badge selon le genre. Seul Steve peut forcer un changement ;
+  // jamais automatique, jamais par un tiers. Les identifiants
+  // réservés à Steve (@SteveFame, @StevePronovost, compagnies de
+  // Steve) ne peuvent jamais être revendiqués ni forcés.
+  var CLAIM_STORAGE_KEY = "xchange-handle-claims-v1";
+  var _claimMemory = [];
+
+  function loadHandleClaims() {
+    if (typeof localStorage !== "undefined") {
+      try {
+        var raw = localStorage.getItem(CLAIM_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return _claimMemory.slice(); }
+    }
+    return _claimMemory.slice();
+  }
+
+  function saveHandleClaims(list) {
+    _claimMemory = list.slice();
+    if (typeof localStorage !== "undefined") {
+      try { localStorage.setItem(CLAIM_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+  }
+
+  function getHandleClaimStatus(handle) {
+    var norm = normalize(handle);
+    var list = loadHandleClaims();
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i].normalized === norm) return list[i].status;
+    }
+    return "none";
+  }
+
+  function getHandleClaims() { return loadHandleClaims(); }
+
+  function requestHandleClaim(handle, options) {
+    var opts = options || {};
+    var raw = String(handle == null ? "" : handle).trim();
+    var norm = normalize(raw);
+    var clang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang === "en") ? "en" : "fr";
+    function cres(ok, code, m, claim) {
+      return { ok: ok, code: code, handle: raw, normalized: norm,
+        message: m ? m[clang] : "", messageFr: m ? m.fr : "", messageEn: m ? m.en : "",
+        claim: claim || null };
+    }
+    if (!raw || norm.length < 2) {
+      return cres(false, "too_short", msg(
+        "Identifiant trop court : choisissez au moins 3 caractères.",
+        "Handle too short: choose at least 3 characters."));
+    }
+    if (norm.length < 3) {
+      var shortKnown = false;
+      for (var sbi = 0; sbi < BLOCKED_LIST.length; sbi++) {
+        if (BLOCKED_LIST[sbi] === norm) { shortKnown = true; break; }
+      }
+      if (!shortKnown) {
+        return cres(false, "too_short", msg(
+          "Identifiant trop court : choisissez au moins 3 caractères.",
+          "Handle too short: choose at least 3 characters."));
+      }
+    }
+    if (isCloseVariant(norm, RESERVED_HANDLE) || isCloseVariant(norm, RESERVED_HANDLE_2)) {
+      return cres(false, "reserved_stevefame", msg(
+        "@SteveFame et @StevePronovost sont réservés à Steve et ne peuvent pas être revendiqués.",
+        "@SteveFame and @StevePronovost are reserved for Steve and cannot be claimed."));
+    }
+    if (STEVE_COMPANIES_NORM.indexOf(norm) !== -1) {
+      return cres(false, "reserved_steve_company", msg(
+        "Cet identifiant appartient à une compagnie de Steve et ne peut pas être revendiqué.",
+        "This handle belongs to one of Steve's companies and cannot be claimed."));
+    }
+    var matched = null, kind = null;
+    for (var i = 0; i < BLOCKED_LIST.length; i++) {
+      if (isCloseVariant(norm, BLOCKED_LIST[i])) { matched = BLOCKED[BLOCKED_LIST[i]]; kind = BLOCKED_KIND[BLOCKED_LIST[i]]; break; }
+    }
+    if (!matched) {
+      return cres(false, "not_taken", msg(
+        "Cet identifiant n'est pas pris : aucune revendication n'est nécessaire, inscrivez-vous directement avec cet identifiant.",
+        "This handle is not taken: no claim is needed, sign up directly with this handle."));
+    }
+    var previousStatus = getVerificationStatus(norm);
+    var list = loadHandleClaims();
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].normalized === norm && list[j].status === "pending") {
+        return cres(true, "already_pending", msg(
+          "Une revendication est déjà en attente pour cet identifiant (" + list[j].id + "). Pour la soumettre, écrivez à " + VERIFICATION_EMAIL + " en indiquant l'identifiant revendiqué, votre identité, vos preuves et ce numéro de revendication. Steve vérifiera lui-même votre identité réelle avant tout changement forcé.",
+          "A claim is already pending for this handle (" + list[j].id + "). To submit it, write to " + VERIFICATION_EMAIL + " stating the claimed handle, your identity, your proof and this claim number. Steve will verify your real identity himself before any forced change."), list[j]);
+      }
+      if (list[j].normalized === norm && list[j].status === "forced") {
+        return cres(true, "already_forced", msg(
+          "Le changement d'identifiant a déjà été forcé par Steve pour cet identifiant (" + list[j].id + ").",
+          "The handle change has already been forced by Steve for this handle (" + list[j].id + ")."), list[j]);
+      }
+    }
+    var num = ("0000" + (list.length + 1)).slice(-4);
+    var claim = { id: "XG-CLAIM-" + num + "-" + norm.slice(0, 8).toUpperCase(),
+      handle: raw, normalized: norm, kind: kind, matchedName: matched,
+      status: "pending", previousStatus: previousStatus,
+      badge: kind === "diamond_free" ? "diamond" : kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold",
+      requestedAt: new Date().toISOString(), requestedBy: opts.requestedBy || null,
+      reason: opts.reason || null };
+    list.push(claim);
+    saveHandleClaims(list);
+    return cres(true, "pending", msg(
+      "Revendication enregistrée (" + claim.id + "). Pour la soumettre, écrivez à " + VERIFICATION_EMAIL + " en indiquant l'identifiant revendiqué, votre identité, vos preuves et ce numéro de revendication. Steve vérifiera lui-même votre identité réelle ; s'il approuve, il forcera le changement d'identifiant et l'identifiant vous sera remis avec le badge " + (kind === "diamond_free" ? "diamant gratuit à vie" : kind === "organization" ? "bleu" : kind === "historical" ? "vert" : "or") + ". Aucun changement forcé n'est possible avant cette vérification.",
+      "Claim recorded (" + claim.id + "). To submit it, write to " + VERIFICATION_EMAIL + " stating the claimed handle, your identity, your proof and this claim number. Steve will verify your real identity himself; if he approves, he will force the handle change and the handle will be handed over to you with the " + (kind === "diamond_free" ? "free diamond badge for life" : kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold") + " badge. No forced change is possible before this verification."), claim);
+  }
+
+  function decideHandleClaim(id, decision, options) {
+    var opts = options || {};
+    var clang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang === "en") ? "en" : "fr";
+    function dres(ok, code, m, claim) {
+      return { ok: ok, code: code, claim: claim || null,
+        message: m ? m[clang] : "", messageFr: m ? m.fr : "", messageEn: m ? m.en : "" };
+    }
+    if (!opts.byOwner) {
+      return dres(false, "owner_only", msg(
+        "Seul Steve (compte créateur) peut forcer ou refuser un changement d'identifiant.",
+        "Only Steve (creator account) can force or reject a handle change."));
+    }
+    var list = loadHandleClaims();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) {
+        if (list[i].status !== "pending") {
+          return dres(false, "already_decided", msg(
+            "Cette revendication a déjà été traitée (" + list[i].status + ").",
+            "This claim has already been decided (" + list[i].status + ")."), list[i]);
+        }
+        if (decision === "force") {
+          list[i].status = "forced";
+          list[i].decidedAt = new Date().toISOString();
+          saveHandleClaims(list);
+          // Le changement forcé remet l'identifiant au revendiquant
+          // vérifié : une vérification approuvée est enregistrée,
+          // donc checkHandle() accepte ensuite l'identifiant avec
+          // le badge du revendiquant.
+          var vlist = loadVerifications();
+          var vnum = ("0000" + (vlist.length + 1)).slice(-4);
+          vlist.push({ id: "XG-VERIF-" + vnum + "-" + list[i].normalized.slice(0, 8).toUpperCase(),
+            handle: list[i].handle, normalized: list[i].normalized,
+            kind: list[i].kind, matchedName: list[i].matchedName,
+            status: "approved", badge: list[i].badge,
+            requestedAt: list[i].requestedAt, requestedBy: list[i].requestedBy,
+            decidedAt: list[i].decidedAt, claimId: list[i].id });
+          saveVerifications(vlist);
+          var forcedBadgeFr = list[i].badge === "diamond" ? "badge diamant gratuit à vie" : list[i].badge === "blue" ? "badge bleu" : list[i].badge === "green" ? "badge vert" : "badge or";
+          var forcedBadgeEn = list[i].badge === "diamond" ? "free diamond badge for life" : list[i].badge === "blue" ? "blue badge" : list[i].badge === "green" ? "green badge" : "gold badge";
+          return dres(true, "forced", msg(
+            "Changement d'identifiant forcé par Steve : " + list[i].matchedName + " (" + list[i].handle + ") retiré à l'ancien titulaire et remis au revendiquant vérifié — " + forcedBadgeFr + ".",
+            "Handle change forced by Steve: " + list[i].matchedName + " (" + list[i].handle + ") removed from the previous holder and handed over to the verified claimant — " + forcedBadgeEn + "."), list[i]);
+        }
+        list[i].status = "rejected";
+        list[i].decidedAt = new Date().toISOString();
+        saveHandleClaims(list);
+        return dres(true, "rejected", msg(
+          "Revendication refusée pour " + list[i].matchedName + " (" + list[i].handle + ") : l'identifiant reste à son titulaire actuel.",
+          "Claim rejected for " + list[i].matchedName + " (" + list[i].handle + "): the handle stays with its current holder."), list[i]);
+      }
+    }
+    return dres(false, "not_found", msg(
+      "Revendication introuvable : " + id + ".",
+      "Claim not found: " + id + "."));
+  }
+
+  function forceHandleChange(id, options) { return decideHandleClaim(id, "force", options); }
+  function rejectHandleClaim(id, options) { return decideHandleClaim(id, "reject", options); }
+
   function _resetVerifications() { saveVerifications([]); }
+  function _resetHandleClaims() { saveHandleClaims([]); }
 
   var api = {
     CELEBRITY_NAMES: CELEBRITY_NAMES,
@@ -3037,6 +3227,12 @@
     requestVerification: requestVerification,
     approveVerification: approveVerification,
     rejectVerification: rejectVerification,
+    requestHandleClaim: requestHandleClaim,
+    forceHandleChange: forceHandleChange,
+    rejectHandleClaim: rejectHandleClaim,
+    getHandleClaimStatus: getHandleClaimStatus,
+    getHandleClaims: getHandleClaims,
+    _resetHandleClaims: _resetHandleClaims,
     getVerificationStatus: getVerificationStatus,
     getVerificationRequests: getVerificationRequests,
     isVerifiedHandle: isVerifiedHandle,
