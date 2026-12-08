@@ -16,6 +16,8 @@
     handle: "@SteveFame",
     normalizedHandle: "stevefame",
     displayName: "Steve Fame",
+    photo: "assets/img/stevefame-profile.jpg",
+    photoAlt: "Photo de profil de Steve Fame (@SteveFame)",
     name: "Steve Pronovost",
     role: "creator",
     roleFr: "Créateur",
@@ -124,6 +126,15 @@
     if (typeof document === "undefined") return;
     var card = document.querySelector(".profile-card--steve");
     if (!card) return;
+    // 0) Photo de profil du createur, ajoutee si elle manque.
+    if (!card.querySelector(".creator-photo")) {
+      var img = document.createElement("img");
+      img.className = "creator-photo";
+      img.src = CREATOR_ACCOUNT.photo;
+      img.alt = CREATOR_ACCOUNT.photoAlt;
+      img.width = 160; img.height = 160;
+      card.insertBefore(img, card.firstChild);
+    }
     // 1) Badge diamant dans le titre, s'il n'y est pas déjà.
     var title = card.querySelector("h3");
     if (title && !title.querySelector(".badge-diamond")) {

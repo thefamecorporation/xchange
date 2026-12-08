@@ -385,6 +385,13 @@ body.xchange .handle-message.handle-blocked,
 body.xchange .handle-message.handle-reserved { color: #ff6b6b; }
 body.xchange .handle-message.handle-invalid { color: #ffb000; }
 body.xchange .profile-card--steve { background: #000000; border: 1px solid var(--red); }
+/* --- Photo de profil du createur @SteveFame (2026-12-08) : carree 160 px,
+   image deja carree, aucun recadrage, visage intact. --- */
+body.xchange .creator-photo {
+  display: block; width: 160px; height: 160px; object-fit: cover;
+  border: 2px solid var(--red); margin: 0 0 14px; background: #000000;
+}
+
 body.xchange .badge-verified { background: #000000; color: #7dff9e; border: 1px solid #7dff9e; }
 
 /* --- Boîte de connexion obligatoire XchanGe (7e application, Steve 2026-12-07) ---
