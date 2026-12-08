@@ -481,15 +481,18 @@ body.xchange .post .post-media-video {
 .feed-ad-slot .xchange-ad-card { margin: 0; }
 
 /* ==========================================================================
-   XchanGe — Affichage du profil v1.2.2 (8 déc. 2026, capture de Steve)
-   Style capture : nom en gros en haut, photo de profil ronde à bordure
-   rouge à gauche, identifiant à droite en moyen, pastille XG + badge en
-   dessous de l'identifiant, bio en dessous centrée en plus petits
-   caractères. Couverture en haut, infos publiques, publications avec
-   les mêmes options que le fil. La pastille vit uniquement dans son
-   emplacement dédié .profile-badge-slot — jamais à côté du nom ni de
-   l'identifiant. Noir / rouge / blanc XchanGe. Aucune mention de
-   plateforme externe.
+   XchanGe — Affichage du profil v1.2.3 (8 déc. 2026, capture de Steve)
+   Nom hors du champ de la bannière : la bannière (couverture) garde
+   sa ligne rouge en bas, le nom est en dessous, en plus gros
+   caractères, puis la zone photo + identifiant + badge, dans le même
+   style qu'avant. Style capture : nom en gros en haut, photo de profil
+   ronde à bordure rouge à gauche, identifiant à droite en moyen,
+   pastille XG + badge en dessous de l'identifiant, bio en dessous
+   centrée en plus petits caractères. Couverture en haut, infos
+   publiques, publications avec les mêmes options que le fil. La
+   pastille vit uniquement dans son emplacement dédié
+   .profile-badge-slot — jamais à côté du nom ni de l'identifiant.
+   Noir / rouge / blanc XchanGe. Aucune mention de plateforme externe.
    ========================================================================== */
 .profile-hero-card { padding: 0; overflow: hidden; }
 .profile-hero-card > p,
@@ -534,8 +537,10 @@ body.xchange .post .post-media-video {
   background: #111;
   border: 3px solid #e10600;
 }
-/* Nom en gros en haut (capture, 8 déc. 2026). */
-.profile-hero-card .profile-name { font-size: 30px; margin: 0; overflow-wrap: anywhere; }
+/* Nom hors du champ de la bannière (v1.2.3, 8 déc. 2026) : la bannière
+   s'arrête à sa ligne rouge en bas ; le nom est en dessous, en plus
+   gros caractères. L'identité ne remonte plus dans la bannière. */
+.profile-hero-card .profile-name { font-size: 36px; margin: 0; overflow-wrap: anywhere; }
 /* Identifiant à droite en moyen, pastille XG + badge en dessous. */
 .profile-handle { margin: 0; color: #fff; font-weight: 700; font-size: 20px; }
 .profile-badge-slot:empty { display: none; }
@@ -583,9 +588,10 @@ body.xchange .post .post-media-video {
 
 @media (max-width: 860px) {
   .profile-cover { height: 140px; }
-  .profile-identity { margin-top: -48px; }
+  /* v1.2.3 : plus de remontée dans la bannière — le nom et la photo
+     restent hors du champ de la bannière, en dessous de sa ligne rouge. */
   .profile-avatar { width: 96px; height: 96px; }
-  .profile-hero-card .profile-name { font-size: 22px; }
+  .profile-hero-card .profile-name { font-size: 28px; }
   .profile-handle { font-size: 16px; }
 }
 
