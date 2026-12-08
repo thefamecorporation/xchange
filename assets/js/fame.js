@@ -100,7 +100,11 @@
       if (Algo) {
         try { why = "<p class='post-algo-note'>" + esc(Algo.explainPost(algoPost(p), VIEWER, currentTab, Date.now()).text) + "</p>"; } catch (e) {}
       }
-      art.innerHTML = "<p>" + esc(p.text) + "</p><time>" + esc(p.date) + "</time>" + why +
+      var author = p.authorHandle || "vous";
+      var authorLabel = author === "vous" ? "vous"
+        : (window.XchanGeBadges && typeof window.XchanGeBadges.displayHandle === "function"
+          ? window.XchanGeBadges.displayHandle(author) : "@" + author);
+      art.innerHTML = "<p class='post-author'>" + esc(authorLabel) + "</p><p>" + esc(p.text) + "</p><time>" + esc(p.date) + "</time>" + why +
         "<div class='post-actions'>" +
         "<button type='button' data-act='like' class='" + (p.liked ? "on" : "") + "'>♥ " + (p.liked ? 1 : 0) + "</button>" +
         "<button type='button' data-act='repost' class='" + (p.reposted ? "on" : "") + "'>↻ " + (p.reposted ? 1 : 0) + "</button>" +
