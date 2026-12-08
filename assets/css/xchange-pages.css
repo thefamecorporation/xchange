@@ -614,7 +614,10 @@ body.xchange .post .post-media-video {
 .profile-posts { padding: 8px 0 20px; }
 .profile-posts > h4 { font-size: 20px; margin: 8px 20px 12px; }
 .profile-posts > p { margin-left: 20px; margin-right: 20px; }
-#my-profile-posts-list { display: flex; flex-direction: column; gap: 14px; }
+/* Posts du profil en pleine largeur (8 déc. 2026, Steve) : la liste
+   déborde de la carte de profil jusqu'à ses bords (20 px de remplissage
+   de la carte) ; sur mobile, 16 px du main + 16 px de la carte. */
+#my-profile-posts-list { display: flex; flex-direction: column; gap: 14px; margin-left: -20px; margin-right: -20px; }
 .profile-post-item { margin: 0; }
 /* Texte des posts du profil : en gros comme sur le fil (28 px, modèle v4.1.0, 8 déc. 2026). */
 .profile-post-text { font-size: 28px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
