@@ -440,11 +440,13 @@ body.xchange .badge-diamond { background: #000000; color: #bfefff; border: 1px s
 body.xchange .badge-gold { background: #000000; color: #ffb000; border: 1px solid #ffb000; }
 body.xchange .badge-silver { background: #000000; color: #d7d7d7; border: 1px solid #d7d7d7; }
 body.xchange .badge-blue { background: #000000; color: #4da6ff; border: 1px solid #4da6ff; }
+body.xchange .badge-green { background: #000000; color: #2ee06f; border: 1px solid #2ee06f; }
 body.xchange .badge-white { background: #000000; color: #ffffff; border: 1px solid #ffffff; }
 body.xchange .badge-diamond,
 body.xchange .badge-gold,
 body.xchange .badge-silver,
 body.xchange .badge-blue,
+body.xchange .badge-green,
 body.xchange .badge-white {
   margin-left: 6px; white-space: nowrap; clip-path: none; border-radius: 999px;
   display: inline-flex; align-items: center; gap: 7px; padding: 2px 11px 2px 2px;
@@ -459,6 +461,7 @@ body.xchange .badge-diamond .badge-xg { background: linear-gradient(135deg, #fff
 body.xchange .badge-gold .badge-xg { background: linear-gradient(135deg, #ffe27a, #ffb000 60%, #e08a00); color: #3a2500; }
 body.xchange .badge-silver .badge-xg { background: linear-gradient(135deg, #ffffff, #d7d7d7 55%, #9a9a9a); color: #222222; }
 body.xchange .badge-blue .badge-xg { background: linear-gradient(135deg, #4da6ff, #1e63c8); color: #ffffff; }
+body.xchange .badge-green .badge-xg { background: linear-gradient(135deg, #7dff9e, #2ee06f 55%, #0a7a33); color: #03230f; }
 body.xchange .badge-white .badge-xg { background: #ffffff; color: #000000; border: 1px solid #8a8a8a; }
 body.xchange .badge-label { white-space: nowrap; }
 body.xchange .badge-legend { background: #000000; border: 1px solid var(--rail); clip-path: var(--cut); padding: 18px; margin-top: 16px; }
