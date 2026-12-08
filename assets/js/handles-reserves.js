@@ -48,6 +48,10 @@
      (CELEBRITY_NAMES) : bloqués, badge or après vérification
      préalable approuvée par Steve lui-même.
      Total bloqué : 2 165 → 2 171.
+   - Même jour, 8 déc. 2026 : @EvaMendes, @JessicaAlba, @JessicaBiel,
+     @Vrod et @RileySteele ajoutés (CELEBRITY_NAMES) : bloqués, badge
+     or après vérification préalable approuvée par Steve lui-même.
+     Aucun des 5 n'était déjà bloqué. Total bloqué : 2 171 → 2 176.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -287,12 +291,24 @@
   // @KUWTK (émission Keeping Up With The Kardashians), @CaitlynJenner
   // et @RobKardashian — bloqués, badge or après vérification
   // préalable approuvée par Steve lui-même. Total : 2 165 → 2 171.
+  // Même jour, 8 déc. 2026 : @EvaMendes, @JessicaAlba, @JessicaBiel,
+  // @Vrod et @RileySteele ajoutés (CELEBRITY_NAMES) : bloqués, badge
+  // or après vérification préalable approuvée par Steve lui-même.
+  // Aucun des 5 n'était déjà bloqué. Total bloqué : 2 171 → 2 176.
   "Kris Jenner",
   "Kourtney Kardashian",
   "Khloe Kardashian",
   "KUWTK",
   "Caitlyn Jenner",
   "Rob Kardashian",
+  // Actrices — ordre de Steve, 8 déc. 2026 : @EvaMendes, @JessicaAlba,
+  // @JessicaBiel, @Vrod et @RileySteele — bloquées, badge or après
+  // vérification préalable approuvée par Steve lui-même.
+  "Eva Mendes",
+  "Jessica Alba",
+  "Jessica Biel",
+  "Vrod",
+  "Riley Steele",
   "Oprah Winfrey",
   "Ellen DeGeneres",
   "Jimmy Fallon",
