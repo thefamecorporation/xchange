@@ -20,6 +20,12 @@
      majeurs, actuels et récents, dont Justin Trudeau) sont bloqués :
      badge OR après vérification préalable approuvée par XchanGe /
      Steve, point final.
+   - Tous les identifiants reliés à une personne historique DÉCÉDÉE
+     connue (Albert Einstein, Nikola Tesla, Napoléon Bonaparte, ...)
+     sont bloqués : badge VERT GRATUIT après vérification préalable
+     approuvée par XchanGe / Steve, point final. Le badge vert est
+     réservé aux personnes historiques décédées uniquement — aucune
+     personne vivante en badge vert.
    - @SteveFame et les compagnies de Steve (The Fame Corporation, Fame
      Software, R3R Production, XchanGe, ...) sont réservés à Steve.
    - VÉRIFICATION PRÉALABLE OBLIGATOIRE : aucun identifiant de célébrité
@@ -1993,6 +1999,120 @@
   "Volodymyr Zelensky"
 ];
 
+  // Personnes historiques DÉCÉDÉES uniquement (ordre de Steve, 7 déc. 2026) :
+  // le badge vert gratuit est réservé aux personnes historiques décédées —
+  // aucune personne vivante ne peut être en badge vert, ni dans cette liste.
+  // Scientifiques, inventeurs, dirigeants, artistes, écrivains, philosophes
+  // et explorateurs. Les célébrités pop décédées restent dans CELEBRITY_NAMES
+  // (badge or) : cette liste couvre les figures historiques, pas la pop-culture.
+  // Enregistrée EN PREMIER dans BLOCKED (voir ci-dessous) pour que ces noms
+  // portent le genre "historical" (badge vert) même s'ils figurent aussi dans
+  // une autre liste (ex. Albert Einstein est aussi dans CELEBRITY_NAMES,
+  // Winston Churchill et John F. Kennedy aussi dans POLITICIAN_NAMES).
+  // Surnoms seuls ajoutés quand ils ne sont pas aussi une compagnie :
+  // "Tesla", "Lincoln", "Ford" et "Bell" ne figurent PAS seuls ici — ce
+  // sont aussi des compagnies (or) ; seuls les noms complets ("Nikola
+  // Tesla", "Abraham Lincoln", ...) sont bloqués en historique, et
+  // @Tesla / @Ford / @Lincoln restent bloqués comme compagnies (badge or
+  // après vérification).
+  var HISTORICAL_PERSON_NAMES = [
+  "Albert Einstein",
+  "Einstein",
+  "Nikola Tesla",
+  "Nicolas Tesla",
+  "Napoleon Bonaparte",
+  "Napoleon",
+  "Napoleone di Buonaparte",
+  "Napoleon I",
+  "Isaac Newton",
+  "Newton",
+  "Charles Darwin",
+  "Darwin",
+  "Marie Curie",
+  "Curie",
+  "Leonardo da Vinci",
+  "Michelangelo",
+  "Michelangelo Buonarroti",
+  "William Shakespeare",
+  "Shakespeare",
+  "Ludwig van Beethoven",
+  "Beethoven",
+  "Wolfgang Amadeus Mozart",
+  "Mozart",
+  "Johann Sebastian Bach",
+  "Bach",
+  "Galileo Galilei",
+  "Galileo",
+  "Thomas Edison",
+  "Edison",
+  "Alexander Graham Bell",
+  "Orville Wright",
+  "Wilbur Wright",
+  "Wright Brothers",
+  "Henry Ford",
+  "Louis Pasteur",
+  "Pasteur",
+  "Alexander Fleming",
+  "Fleming",
+  "Charles Dickens",
+  "Dickens",
+  "Jane Austen",
+  "Mark Twain",
+  "Twain",
+  "Victor Hugo",
+  "Hugo",
+  "Dante Alighieri",
+  "Dante",
+  "Aristotle",
+  "Plato",
+  "Socrates",
+  "Julius Caesar",
+  "Caesar",
+  "Alexander the Great",
+  "Cleopatra",
+  "Joan of Arc",
+  "Jeanne d'Arc",
+  "Christopher Columbus",
+  "Columbus",
+  "Marco Polo",
+  "Ferdinand Magellan",
+  "Magellan",
+  "Abraham Lincoln",
+  "George Washington",
+  "Washington",
+  "Thomas Jefferson",
+  "Benjamin Franklin",
+  "Mahatma Gandhi",
+  "Gandhi",
+  "Nelson Mandela",
+  "Mandela",
+  "Martin Luther King Jr",
+  "Rosa Parks",
+  "Florence Nightingale",
+  "Vincent van Gogh",
+  "Van Gogh",
+  "Pablo Picasso",
+  "Picasso",
+  "Claude Monet",
+  "Monet",
+  "Rembrandt",
+  "Frida Kahlo",
+  "Kahlo",
+  "Salvador Dali",
+  "Sigmund Freud",
+  "Freud",
+  "Karl Marx",
+  "Marx",
+  "Neil Armstrong",
+  "Winston Churchill",
+  "Churchill",
+  "Franklin Roosevelt",
+  "Roosevelt",
+  "John F Kennedy",
+  "John Fitzgerald Kennedy",
+  "Kennedy",
+];
+
   var STEVE_COMPANIES = [
   "The Fame Corporation",
   "Fame Software",
@@ -2046,6 +2166,13 @@
   // ne peuvent jamais être remises par vérification (voir ci-dessous).
   var BLOCKED = {};
   var BLOCKED_KIND = {};
+  // Personnes historiques décédées EN PREMIER : un nom présent aussi dans
+  // une autre liste (Einstein, Churchill, Kennedy, Mandela, ...) porte le
+  // genre "historical" et le badge vert gratuit, jamais l'or.
+  HISTORICAL_PERSON_NAMES.forEach(function (name) {
+    var n = normalize(name);
+    if (n && !BLOCKED[n]) { BLOCKED[n] = name; BLOCKED_KIND[n] = "historical"; }
+  });
   CELEBRITY_NAMES.forEach(function (name) {
     var n = normalize(name);
     if (n && !BLOCKED[n]) { BLOCKED[n] = name; BLOCKED_KIND[n] = "celebrity"; }
@@ -2166,9 +2293,9 @@
         // Identifiant vérifié et remis : la vérification préalable a été
         // approuvée par XchanGe / Steve — badge or.
         if (verifStatus === "approved") {
-          var approvedBadge = kind === "organization" ? "blue" : "gold";
-          var approvedBadgeFr = kind === "organization" ? "badge bleu" : "badge or";
-          var approvedBadgeEn = kind === "organization" ? "blue badge" : "gold badge";
+          var approvedBadge = kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold";
+          var approvedBadgeFr = kind === "organization" ? "badge bleu" : kind === "historical" ? "badge vert" : "badge or";
+          var approvedBadgeEn = kind === "organization" ? "blue badge" : kind === "historical" ? "green badge" : "gold badge";
           return result("ok", "verified_handover", msg(
             "Identifiant vérifié et remis : " + BLOCKED[blocked] + " — identité réelle vérifiée par XchanGe / Steve, " + approvedBadgeFr + ".",
             "Verified and handed over handle: " + BLOCKED[blocked] + " — real identity verified by XchanGe / Steve, " + approvedBadgeEn + "."), BLOCKED[blocked], { kind: kind, verificationStatus: "approved", badge: approvedBadge });
@@ -2192,6 +2319,11 @@
           return result("blocked", "athlete", msg(
             "Cet identifiant est bloqué : il est relié au nom d'un athlète professionnel mondial connu (" + BLOCKED[blocked] + "). Aucun identifiant d'athlète ne peut être attribué sans vérification préalable par XchanGe / Steve — vérification de l'identité réelle, puis remise de l'identifiant avec le badge or.",
             "This handle is blocked: it is linked to the name of a well-known professional athlete (" + BLOCKED[blocked] + "). No athlete handle can be assigned without prior verification by XchanGe / Steve — verification of the real identity, then handover of the handle with the gold badge."), BLOCKED[blocked], { kind: "athlete", verificationRequired: true, verificationStatus: verifStatus });
+        }
+        if (kind === "historical") {
+          return result("blocked", "historical", msg(
+            "Cet identifiant est bloqué : il est relié au nom d'une personne historique décédée (" + BLOCKED[blocked] + "). Aucun identifiant de personne historique ne peut être attribué sans vérification préalable par XchanGe / Steve — vérification de l'identité réelle, puis remise de l'identifiant avec le badge vert gratuit. Le badge vert est réservé aux personnes historiques décédées uniquement. Aucun déblocage sans vérification, point final.",
+            "This handle is blocked: it is linked to the name of a deceased historical person (" + BLOCKED[blocked] + "). No historical person handle can be assigned without prior verification by XchanGe / Steve — verification of the real identity, then handover of the handle with the free green badge. The green badge is reserved for deceased historical persons only. No unblocking without verification, final."), BLOCKED[blocked], { kind: "historical", verificationRequired: true, verificationStatus: verifStatus });
         }
         if (kind === "politician") {
           return result("blocked", "politician", msg(
@@ -2325,13 +2457,13 @@
     var num = ("0000" + (list.length + 1)).slice(-4);
     var req = { id: "XG-VERIF-" + num + "-" + norm.slice(0, 8).toUpperCase(),
       handle: raw, normalized: norm, kind: kind, matchedName: matched,
-      status: "pending", badge: kind === "organization" ? "blue" : "gold",
+      status: "pending", badge: kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold",
       requestedAt: new Date().toISOString(), requestedBy: opts.requestedBy || null };
     list.push(req);
     saveVerifications(list);
     return vres(true, "pending", msg(
-      "Demande de vérification envoyée (" + req.id + "). XchanGe / Steve vérifiera votre identité réelle avant de remettre l'identifiant avec le badge " + (kind === "organization" ? "bleu" : "or") + ". Aucune attribution n'est possible avant cette vérification.",
-      "Verification request sent (" + req.id + "). XchanGe / Steve will verify your real identity before handing over the handle with the " + (kind === "organization" ? "blue" : "gold") + " badge. No assignment is possible before this verification."), req);
+      "Demande de vérification envoyée (" + req.id + "). XchanGe / Steve vérifiera votre identité réelle avant de remettre l'identifiant avec le badge " + (kind === "organization" ? "bleu" : kind === "historical" ? "vert" : "or") + ". Aucune attribution n'est possible avant cette vérification.",
+      "Verification request sent (" + req.id + "). XchanGe / Steve will verify your real identity before handing over the handle with the " + (kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold") + " badge. No assignment is possible before this verification."), req);
   }
 
   function decideVerification(id, decision, options) {
@@ -2358,8 +2490,8 @@
         list[i].decidedAt = new Date().toISOString();
         saveVerifications(list);
         if (list[i].status === "approved") {
-          var decidedBadgeFr = list[i].badge === "blue" ? "badge bleu" : "badge or";
-          var decidedBadgeEn = list[i].badge === "blue" ? "blue badge" : "gold badge";
+          var decidedBadgeFr = list[i].badge === "blue" ? "badge bleu" : list[i].badge === "green" ? "badge vert" : "badge or";
+          var decidedBadgeEn = list[i].badge === "blue" ? "blue badge" : list[i].badge === "green" ? "green badge" : "gold badge";
           return dres(true, "approved", msg(
             "Identifiant vérifié et remis : " + list[i].matchedName + " (" + list[i].handle + ") — " + decidedBadgeFr + ".",
             "Handle verified and handed over: " + list[i].matchedName + " (" + list[i].handle + ") — " + decidedBadgeEn + "."), list[i]);
@@ -2392,6 +2524,8 @@
     PROFESSIONAL_ATHLETE_COUNT: PROFESSIONAL_ATHLETE_NAMES.length,
     POLITICIAN_NAMES: POLITICIAN_NAMES,
     POLITICIAN_COUNT: POLITICIAN_NAMES.length,
+    HISTORICAL_PERSON_NAMES: HISTORICAL_PERSON_NAMES,
+    HISTORICAL_PERSON_COUNT: HISTORICAL_PERSON_NAMES.length,
     STEVE_COMPANIES: STEVE_COMPANIES,
     BLOCKED_COUNT: BLOCKED_LIST.length,
     RESERVED_HANDLE: RESERVED_HANDLE,
