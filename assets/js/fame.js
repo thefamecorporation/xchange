@@ -470,13 +470,16 @@
     /* Post audio (8 déc. 2026, Steve) : jamais de vidéo sur le même
        post qu'un audio — un post déjà sauvé avec les deux n'affiche
        que l'audio (l'audio gagne), la vidéo est retirée à l'affichage. */
-    if (media.some(function (m) { return m && String(m.type || "").toLowerCase() === "audio"; })) {
+    /* Extrait Spotify (8 déc. 2026, Steve) : un extrait est de la
+       musique — il compte comme un audio : jamais de vidéo sur le
+       même post qu'un extrait, comme pour un post audio. */
+    if (media.some(function (m) { var ty = m && String(m.type || "").toLowerCase(); return ty === "audio" || ty === "spotify-excerpt"; })) {
       media = media.filter(function (m) { return !(m && String(m.type || "").toLowerCase() === "video"); });
     }
     var imgs = media.map(function (m) {
       if (!m || !m.src) return "";
       var mt = String(m.type || "").toLowerCase();
-      if (mt === "youtube" || mt === "spotify") {
+      if (mt === "youtube" || mt === "spotify" || mt === "spotify-excerpt") {
         if (E) return ""; /* rendu par les embeds ci-dessous */
         return "<p class='post-link-wrap'><a class='post-link' href='" + esc(m.src) + "' target='_blank' rel='noopener noreferrer'>" + esc(m.src) + "</a></p>";
       }

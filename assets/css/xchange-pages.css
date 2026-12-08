@@ -852,6 +852,22 @@ body.xchange .post-embed-spotify .post-embed-frame { display: block; width: 100%
 body.xchange .post-link { color: #ff4d4d; overflow-wrap: anywhere; }
 body.xchange .post-link:hover { text-decoration: underline; }
 
+/* --- Extraits Spotify (8 déc. 2026, Steve) : une chanson choisie,
+   en extrait dans un post ou une story, lecteur embarqué, sans
+   quitter XchanGe. Étiquette rouge au-dessus du lecteur. --- */
+body.xchange .spotify-excerpt-label { color: #ff4d4d; font-size: 14px; font-weight: 700; margin: 0 0 6px; }
+body.xchange .publish-spotify-excerpt { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+body.xchange .publish-spotify-excerpt input[type="url"] { width: 100%; background: #111; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 10px; font-size: 15px; }
+body.xchange .publish-spotify-excerpt-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+body.xchange .publish-spotify-search { color: #ff4d4d; font-size: 14px; }
+body.xchange .story-composer-spotify { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+body.xchange .story-composer-spotify input[type="url"] { width: 100%; background: #111; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 10px; font-size: 16px; }
+body.xchange .story-composer-spotify-note { color: #c9c9c9; font-size: 13px; margin: 0; }
+body.xchange .story-composer-spotify-status { color: #ff4d4d; font-size: 14px; margin: 0; }
+body.xchange .story-item-excerpt { display: flex; align-items: center; justify-content: center; font-size: 32px; background: #111; }
+body.xchange .story-viewer-spotify { width: 100%; max-width: 480px; padding: 12px 16px 0; }
+body.xchange .story-viewer-spotify .post-embed-frame { display: block; width: 100%; border: 0; border-radius: 12px; background: #000; }
+
 /* --- Section « En chiffres » (8 déc. 2026, Steve) : compteurs réels,
    locaux seulement. Cartes noires, rail rouge, chiffres blancs en gros. */
 body.xchange .chiffres-note { color: #c9c9c9; font-size: 14px; margin: 0 0 16px; }

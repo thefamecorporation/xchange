@@ -1,6 +1,15 @@
 /* XchanGe — lecteurs embarqués YouTube + Spotify dans les posts v1.0.0
    (8 déc. 2026, Steve : les liens YouTube et Spotify doivent s'écouter
    directement dans les posts, sans quitter XchanGe).
+   v1.1.0 (8 déc. 2026, Steve) : EXTRAITS SPOTIFY — l'utilisateur
+   choisit une chanson Spotify et la met en extrait dans son post ou
+   sa story (bouton « 🎵 Extrait Spotify » du compositeur, champ
+   d'extrait du compositeur de story). L'extrait, c'est le lecteur
+   Spotify de la piste : aperçu de 30 s pour un visiteur sans compte
+   Spotify, piste entière pour un compte Spotify connecté — c'est la
+   règle de Spotify, pas de XchanGe. AUCUNE LIMITE DE LONGUEUR
+   imposée par XchanGe sur l'extrait choisi (ordre de Steve, 8 déc.
+   2026) : n'importe quelle piste, de n'importe quelle durée.
    Un lien YouTube ou Spotify collé dans le texte d'un post devient un
    lecteur embarqué sous le texte ; les entrées média de type "youtube"
    ou "spotify" (posts serveur à venir) sont rendues pareil.
@@ -139,6 +148,61 @@
   }
   /* Hauteur Spotify : piste / épisode compact (152), album / liste /
      émission / artiste complet (352). */
+
+  /* --- Extraits Spotify (v1.1.0, 8 déc. 2026, Steve) ---
+     Un extrait, c'est une CHANSON (piste) Spotify choisie par
+     l'utilisateur : lien « Partager → Copier le lien de la chanson »,
+     URI spotify:track:…, ou identifiant brut de 22 caractères.
+     Seul le type "track" est accepté : un album ou une liste n'est
+     pas un extrait de chanson. AUCUNE LIMITE DE LONGUEUR : la durée
+     de la piste ne joue aucun rôle (ordre de Steve, 8 déc. 2026).
+     Le lecteur embarqué joue l'aperçu de 30 s pour un visiteur sans
+     compte Spotify, la piste entière pour un compte connecté. */
+  function parseSpotifyExcerpt(raw) {
+    var s = parseSpotifyUrl(String(raw == null ? "" : raw).trim());
+    if (s && s.provider === "spotify" && s.kind === "track") {
+      return { provider: "spotify", kind: "track", id: s.id, start: 0, excerpt: true };
+    }
+    /* Identifiant brut de piste (22 caractères), collé tel quel. */
+    var bare = String(raw == null ? "" : raw).trim();
+    if (SPOTIFY_ID.test(bare)) {
+      return { provider: "spotify", kind: "track", id: bare, start: 0, excerpt: true };
+    }
+    return null;
+  }
+  /* Entrée média d'un extrait : { type: "spotify-excerpt",
+     src: "<lien / URI / identifiant>" } — ou un média "spotify"
+     de type track marqué excerpt: true. */
+  function excerptFromMedia(m) {
+    if (!m) return null;
+    var type = String(m.type || "").toLowerCase();
+    var src = String(m.src || m.url || m.id || "");
+    if (!src) return null;
+    if (type === "spotify-excerpt") return parseSpotifyExcerpt(src);
+    if (type === "spotify" && m.excerpt === true) return parseSpotifyExcerpt(src);
+    return null;
+  }
+  /* Lecteur d'extrait : le même lecteur Spotify compact (152 px),
+     précédé d'une étiquette « Extrait Spotify · 30 s » (aperçu pour
+     un visiteur sans compte ; piste entière si compte connecté). */
+  function excerptHtml(e) {
+    if (!e || e.provider !== "spotify" || e.kind !== "track") return "";
+    return "<div class='post-embed post-embed-spotify spotify-excerpt'>" +
+      "<p class='spotify-excerpt-label'>🎵 Extrait Spotify · Spotify excerpt — 30 s</p>" +
+      "<iframe class='post-embed-frame' src='" + esc(spotifyEmbedUrl(e)) +
+      "' title='Spotify' width='100%' height='152' frameborder='0' loading='lazy' " +
+      "allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' " +
+      "allowfullscreen></iframe></div>";
+  }
+  /* Premier extrait Spotify d'un post (entrées média), ou null. */
+  function excerptForPost(p) {
+    var media = (p && Array.isArray(p.media)) ? p.media : [];
+    for (var i = 0; i < media.length; i++) {
+      var e = excerptFromMedia(media[i]);
+      if (e) return e;
+    }
+    return null;
+  }
   function spotifyHeight(e) {
     return (e.kind === "track" || e.kind === "episode") ? 152 : 352;
   }
@@ -169,6 +233,7 @@
     return found;
   }
   function embedHtml(e) {
+    if (e && e.excerpt) return excerptHtml(e);
     if (e.provider === "youtube") {
       return "<div class='post-embed post-embed-youtube'>" +
         "<iframe class='post-embed-frame' src='" + esc(youtubeEmbedUrl(e)) +
@@ -204,6 +269,7 @@
       if (s && s.provider === "spotify") return s;
       return null;
     }
+    if (type === "spotify-excerpt") return excerptFromMedia(m);
     return null;
   }
   /* Tous les embeds d'un post : entrées média + liens dans le texte,
@@ -252,11 +318,15 @@
   }
 
   var api = {
-    version: "1.0.0",
+    version: "1.1.0",
     maxEmbedsPerPost: MAX_EMBEDS_PER_POST,
     parseYouTubeUrl: parseYouTubeUrl,
     parseSpotifyUrl: parseSpotifyUrl,
     parseEmbedUrl: parseEmbedUrl,
+    parseSpotifyExcerpt: parseSpotifyExcerpt,
+    excerptFromMedia: excerptFromMedia,
+    excerptForPost: excerptForPost,
+    excerptHtml: excerptHtml,
     extractEmbeds: extractEmbeds,
     embedFromMedia: embedFromMedia,
     embedsForPost: embedsForPost,

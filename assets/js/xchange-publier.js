@@ -13,6 +13,17 @@
    média, à l'envoi et dans buildPost (la vidéo est retirée si un
    audio est présent) ; le rendu (fame.js, profil) applique la même
    règle aux posts déjà sauvés.
+   v1.5.0 (8 déc. 2026, Steve) : EXTRAITS SPOTIFY — l'utilisateur
+   choisit une chanson Spotify et la met en extrait dans son post
+   (bouton « 🎵 Extrait Spotify » de la feuille, lien « Partager →
+   Copier le lien de la chanson » ou identifiant de piste). L'extrait
+   est le lecteur Spotify de la piste : aperçu de 30 s sans compte
+   Spotify, piste entière avec un compte connecté. AUCUNE LIMITE DE
+   LONGUEUR imposée par XchanGe sur l'extrait choisi. Un extrait est
+   de la musique : il compte comme un audio — jamais de vidéo sur le
+   même post qu'un extrait, comme pour un post audio. La recherche
+   se fait sur Spotify (lien « Chercher sur Spotify ») : aucune clé
+   API, aucune donnée envoyée ; l'utilisateur colle ensuite le lien.
    v1.4.0 (8 déc. 2026, Steve) : ENREGISTREMENT VOCAL DIRECT + 
    APPROBATION — l'utilisateur enregistre sa voix sur place (bouton
    🎙, MediaRecorder, 10 min max) et le vocal devient le post audio.
@@ -127,11 +138,20 @@
       return m && String(m.type || "").toLowerCase() === type;
     });
   }
+  /* Un extrait Spotify est de la musique : il compte comme un audio
+     pour la règle audio / vidéo. */
+  function mediaHasAudioLike(media) {
+    var list = Array.isArray(media) ? media : [];
+    return list.some(function (m) {
+      var ty = m && String(m.type || "").toLowerCase();
+      return ty === "audio" || ty === "spotify-excerpt";
+    });
+  }
   function validatePostMedia(media) {
     var list = Array.isArray(media) ? media : [];
-    if (mediaHasType(list, "audio") && mediaHasType(list, "video")) {
-      return { ok: false, error: t("Un post audio ne peut pas contenir de vidéo : retirez la vidéo ou l'audio avant de publier.",
-        "An audio post cannot contain a video: remove the video or the audio before posting.") };
+    if (mediaHasAudioLike(list) && mediaHasType(list, "video")) {
+      return { ok: false, error: t("Un post audio ou un extrait Spotify ne peut pas contenir de vidéo : retirez la vidéo ou l'audio avant de publier.",
+        "An audio post or a Spotify excerpt cannot contain a video: remove the video or the audio before posting.") };
     }
     return { ok: true };
   }
@@ -139,10 +159,69 @@
      texte et images sont toujours gardés. */
   function sanitizePostMedia(media) {
     var list = Array.isArray(media) ? media.slice() : [];
-    if (!mediaHasType(list, "audio")) return list;
+    if (!mediaHasAudioLike(list)) return list;
     return list.filter(function (m) {
       return !(m && String(m.type || "").toLowerCase() === "video");
     });
+  }
+
+  /* --- EXTRAITS SPOTIFY (8 déc. 2026, Steve) ---
+     Une chanson Spotify choisie par l'utilisateur, mise en extrait
+     dans son post : { type: "spotify-excerpt", src: "<lien>" }.
+     Seule une PISTE est acceptée (album / liste / artiste refusés :
+     ce ne sont pas des extraits de chanson). AUCUNE LIMITE DE
+     LONGUEUR : la durée de la piste n'est jamais vérifiée.
+     Le module xchange-embeds.js fait foi quand il est chargé ;
+     sinon, le repli local ci-dessous valide les mêmes formes
+     (lien open.spotify.com/track, URI spotify:track:, identifiant
+     brut de 22 caractères). */
+  var SPOTIFY_TRACK_ID = /^[A-Za-z0-9]{22}$/;
+  function parseSpotifyExcerptLocal(raw) {
+    var u = String(raw == null ? "" : raw).trim().replace(/[)\]}.,;:!?]+$/, "");
+    var m = /^spotify:track:([A-Za-z0-9]+)$/i.exec(u);
+    if (m && SPOTIFY_TRACK_ID.test(m[1])) return { provider: "spotify", kind: "track", id: m[1], start: 0, excerpt: true };
+    if (/^https?:\/\//i.test(u)) {
+      var host = /^https?:\/\/([^\/]+)(\/.*)?$/i.exec(u);
+      if (host && host[1].toLowerCase().replace(/^www\./, "") === "open.spotify.com") {
+        var seg = (host[2] || "").split("/").filter(Boolean);
+        if (seg[0] === "embed") seg = seg.slice(1);
+        if (seg.length >= 2 && seg[0].toLowerCase() === "track" && SPOTIFY_TRACK_ID.test(seg[1])) {
+          return { provider: "spotify", kind: "track", id: seg[1], start: 0, excerpt: true };
+        }
+      }
+      return null;
+    }
+    if (SPOTIFY_TRACK_ID.test(u)) return { provider: "spotify", kind: "track", id: u, start: 0, excerpt: true };
+    return null;
+  }
+  function parseSpotifyExcerpt(raw) {
+    if (typeof window !== "undefined" && window.XchanGeEmbeds &&
+        typeof window.XchanGeEmbeds.parseSpotifyExcerpt === "function") {
+      try { return window.XchanGeEmbeds.parseSpotifyExcerpt(raw); } catch (e) {}
+    }
+    return parseSpotifyExcerptLocal(raw);
+  }
+  /* Ajoute un extrait à une liste de médias : { ok, media, excerpt,
+     error } — pure, testable sans DOM. Un seul extrait par post
+     (le lecteur suivant est le même : on remplace l'ancien). */
+  function addSpotifyExcerptToMedia(media, raw) {
+    var list = Array.isArray(media) ? media.slice() : [];
+    var e = parseSpotifyExcerpt(raw);
+    if (!e) {
+      return { ok: false, media: list, excerpt: null,
+        error: t("Lien Spotify invalide : collez le lien d'une chanson Spotify (« Partager → Copier le lien de la chanson »).",
+          "Invalid Spotify link: paste a Spotify song link (Share — Copy Song Link).") };
+    }
+    var check = validatePostMedia(list.concat([{ type: "spotify-excerpt", src: String(raw).trim() }]));
+    if (!check.ok) return { ok: false, media: list, excerpt: null, error: check.error };
+    var kept = list.filter(function (m) { return !(m && String(m.type || "").toLowerCase() === "spotify-excerpt"); });
+    var entry = { type: "spotify-excerpt", src: "https://open.spotify.com/track/" + e.id };
+    kept.push(entry);
+    return { ok: true, media: kept, excerpt: entry, error: "" };
+  }
+  /* URL de recherche Spotify (nouvel onglet) pour un titre saisi. */
+  function spotifySearchUrl(query) {
+    return "https://open.spotify.com/search/" + encodeURIComponent(String(query || "").trim());
   }
 
   /* --- ENREGISTREMENT VOCAL DIRECT (8 déc. 2026, Steve) ---
@@ -505,7 +584,23 @@
       var wrap = document.createElement("span");
       wrap.className = "composer-media-thumb";
       var el;
-      if (m.type === "video") {
+      if (m.type === "spotify-excerpt") {
+        /* Aperçu de l'extrait : lecteur Spotify embarqué, comme sur
+           le post publié (xchange-embeds.js), sinon simple lien. */
+        var E2 = (typeof window !== "undefined") ? window.XchanGeEmbeds : null;
+        if (E2 && typeof E2.excerptHtml === "function") {
+          try {
+            var ex = E2.excerptFromMedia(m);
+            if (ex) { wrap.innerHTML = E2.excerptHtml(ex); }
+          } catch (e) {}
+        }
+        if (!wrap.innerHTML) {
+          el = document.createElement("a");
+          el.href = m.src; el.target = "_blank"; el.rel = "noopener noreferrer";
+          el.textContent = "🎵 " + m.src;
+          wrap.appendChild(el);
+        }
+      } else if (m.type === "video") {
         el = document.createElement("video");
         el.src = m.src; el.muted = true; el.preload = "metadata";
       } else if (m.type === "audio") {
@@ -676,6 +771,20 @@
       "<button type='button' class='btn btn-ghost' data-publish-video data-fr='🎬 Vidéo' data-en='🎬 Video'>🎬 Vidéo</button>" +
       "<button type='button' class='btn btn-ghost' data-publish-audio data-fr='🎵 Audio' data-en='🎵 Audio'>🎵 Audio</button>" +
       "<button type='button' class='btn btn-ghost' data-publish-record data-fr='🎙 Enregistrer' data-en='🎙 Record'>🎙 Enregistrer</button>" +
+      "<button type='button' class='btn btn-ghost' data-publish-spotify data-fr='🎵 Extrait Spotify' data-en='🎵 Spotify excerpt'>🎵 Extrait Spotify</button>" +
+      "</div>" +
+      /* Extrait Spotify (8 déc. 2026, Steve) : l'utilisateur colle
+         le lien d'une chanson Spotify ; l'extrait s'écoute dans le
+         post sans quitter XchanGe. Aucune limite de longueur. */
+      "<div class='publish-spotify-excerpt' data-spotify-excerpt-panel hidden>" +
+      "<label class='publish-sheet-label' for='publish-spotify-link' data-fr='Lien de la chanson Spotify' data-en='Spotify song link'>Lien de la chanson Spotify</label>" +
+      "<input type='url' id='publish-spotify-link' data-spotify-excerpt-link placeholder='https://open.spotify.com/track/…' autocomplete='off'>" +
+      "<div class='publish-spotify-excerpt-actions'>" +
+      "<button type='button' class='btn' data-spotify-excerpt-add data-fr='Ajouter l’extrait' data-en='Add excerpt'>Ajouter l’extrait</button>" +
+      "<a class='publish-spotify-search' data-spotify-excerpt-search href='https://open.spotify.com/search' target='_blank' rel='noopener noreferrer' data-fr='Chercher sur Spotify ↗' data-en='Search on Spotify ↗'>Chercher sur Spotify ↗</a>" +
+      "<button type='button' class='btn btn-ghost' data-spotify-excerpt-remove data-fr='Retirer' data-en='Remove'>Retirer</button>" +
+      "</div>" +
+      "<p class='note' data-fr='Extrait de la chanson, sans limite de longueur : aperçu de 30 s sans compte Spotify, chanson entière avec un compte connecté. L’extrait compte comme un audio : pas de vidéo sur le même post.' data-en='Song excerpt, no length limit: 30-second preview without a Spotify account, full song with a connected account. The excerpt counts as audio: no video on the same post.'>Extrait de la chanson, sans limite de longueur : aperçu de 30 s sans compte Spotify, chanson entière avec un compte connecté. L’extrait compte comme un audio : pas de vidéo sur le même post.</p>" +
       "</div>" +
       "<div class='composer-media-preview' id='publish-sheet-preview' hidden></div>" +
       /* Approbation du vocal (8 déc. 2026, Steve) : écouter, approuver,
@@ -791,6 +900,39 @@
     sheet.querySelector("[data-publish-photo]").addEventListener("click", function () { photoInput.click(); });
     sheet.querySelector("[data-publish-video]").addEventListener("click", function () { videoInput.click(); });
     sheet.querySelector("[data-publish-audio]").addEventListener("click", function () { audioInput.click(); });
+
+    /* --- Extrait Spotify (8 déc. 2026, Steve) : coller le lien
+       d'une chanson, l'extrait est joint au post et s'écoute sans
+       quitter XchanGe. Aucune limite de longueur. --- */
+    var spotifyPanel = sheet.querySelector("[data-spotify-excerpt-panel]");
+    var spotifyLink = sheet.querySelector("[data-spotify-excerpt-link]");
+    var spotifySearch = sheet.querySelector("[data-spotify-excerpt-search]");
+    sheet.querySelector("[data-publish-spotify]").addEventListener("click", function () {
+      if (spotifyPanel) { spotifyPanel.hidden = !spotifyPanel.hidden; if (!spotifyPanel.hidden && spotifyLink) spotifyLink.focus(); }
+    });
+    if (spotifyLink && spotifySearch) {
+      spotifyLink.addEventListener("input", function () {
+        var q = spotifyLink.value.trim();
+        spotifySearch.href = q ? spotifySearchUrl(q) : "https://open.spotify.com/search";
+      });
+    }
+    sheet.querySelector("[data-spotify-excerpt-add]").addEventListener("click", function () {
+      var raw = spotifyLink ? spotifyLink.value : "";
+      var res = addSpotifyExcerptToMedia(pendingMedia(), raw);
+      if (!res.ok) { say(res.error); return; }
+      window.XchanGePendingMedia = res.media;
+      renderPreviewInto(composerPreview);
+      if (sheetPreview) renderPreviewInto(sheetPreview);
+      say("");
+      if (spotifyLink) spotifyLink.value = "";
+    });
+    sheet.querySelector("[data-spotify-excerpt-remove]").addEventListener("click", function () {
+      window.XchanGePendingMedia = pendingMedia().filter(function (m) {
+        return !(m && String(m.type || "").toLowerCase() === "spotify-excerpt");
+      });
+      renderPreviewInto(composerPreview);
+      if (sheetPreview) renderPreviewInto(sheetPreview);
+    });
 
     /* --- Enregistrement vocal direct (8 déc. 2026, Steve) : ---
        l'utilisateur enregistre sa voix sur place, sans quitter
@@ -1018,7 +1160,7 @@
       var mediaCheck = validatePostMedia(media);
       if (!mediaCheck.ok) { say(mediaCheck.error); return; }
       if (!canPublish(text, media)) {
-        say(t("Écrivez un texte ou ajoutez une photo, une vidéo ou un audio.", "Write some text or add a photo, a video or an audio."));
+        say(t("Écrivez un texte ou ajoutez une photo, une vidéo, un audio ou un extrait Spotify.", "Write some text or add a photo, a video, an audio or a Spotify excerpt."));
         return;
       }
       /* Classement d'âge obligatoire (8 déc. 2026, Steve) : pas
@@ -1071,6 +1213,9 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { canPublish: canPublish, buildPost: buildPost,
       validatePostMedia: validatePostMedia, sanitizePostMedia: sanitizePostMedia,
+      parseSpotifyExcerpt: parseSpotifyExcerpt, parseSpotifyExcerptLocal: parseSpotifyExcerptLocal,
+      addSpotifyExcerptToMedia: addSpotifyExcerptToMedia, spotifySearchUrl: spotifySearchUrl,
+      mediaHasAudioLike: mediaHasAudioLike,
       pickRecorderMime: pickRecorderMime, recorderExtension: recorderExtension,
       recorderFileName: recorderFileName, formatRecordTime: formatRecordTime,
       clampTrim: clampTrim, trimFileName: trimFileName,
@@ -1085,6 +1230,8 @@
     window.XchanGePendingMedia = window.XchanGePendingMedia || [];
     window.XchanGePublier = { canPublish: canPublish, buildPost: buildPost,
       validatePostMedia: validatePostMedia, sanitizePostMedia: sanitizePostMedia,
+      parseSpotifyExcerpt: parseSpotifyExcerpt, addSpotifyExcerptToMedia: addSpotifyExcerptToMedia,
+      spotifySearchUrl: spotifySearchUrl, mediaHasAudioLike: mediaHasAudioLike,
       pickRecorderMime: pickRecorderMime, recorderExtension: recorderExtension,
       recorderFileName: recorderFileName, formatRecordTime: formatRecordTime,
       clampTrim: clampTrim, trimFileName: trimFileName,

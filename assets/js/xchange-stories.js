@@ -8,6 +8,15 @@
    (localStorage, ce navigateur) — comme les publications, le backend
    serveur qui synchronisera les stories est à venir (Kit1).
    « + Votre story » crée une story (texte + photo facultative, 1080 px).
+   v1.1.0 (8 déc. 2026, Steve) : EXTRAITS SPOTIFY — l'utilisateur
+   choisit une chanson Spotify et la met en extrait dans sa story
+   (champ « Extrait Spotify » du compositeur). L'extrait s'écoute
+   dans la visionneuse, sans quitter XchanGe : aperçu de 30 s sans
+   compte Spotify, chanson entière avec un compte connecté. AUCUNE
+   LIMITE DE LONGUEUR imposée par XchanGe sur l'extrait choisi.
+   Une story avec un extrait reste affichée 30 s (durée de
+   l'aperçu) au lieu de 5 s. Texte et photo restent facultatifs :
+   une story peut n'être qu'un extrait.
    Aucune story inventée : sans story locale, la page reste vide.
    ========================================================================== */
 (function () {
@@ -119,6 +128,43 @@
     return (typeof document !== "undefined" && document.documentElement.lang === "en") ? en : fr;
   }
 
+  /* --- Extraits Spotify (8 déc. 2026, Steve) ---
+     Même règle que les posts : seule une PISTE Spotify est un
+     extrait de chanson ; aucune limite de longueur. Le module
+     xchange-embeds.js fait foi quand il est chargé, sinon le repli
+     local ci-dessous valide les mêmes formes. */
+  var SPOTIFY_TRACK_ID = /^[A-Za-z0-9]{22}$/;
+  function parseSpotifyExcerptLocal(raw) {
+    var u = String(raw == null ? "" : raw).trim().replace(/[)\]}.,;:!?]+$/, "");
+    var m = /^spotify:track:([A-Za-z0-9]+)$/i.exec(u);
+    if (m && SPOTIFY_TRACK_ID.test(m[1])) return { provider: "spotify", kind: "track", id: m[1], start: 0, excerpt: true };
+    if (/^https?:\/\//i.test(u)) {
+      var host = /^https?:\/\/([^\/]+)(\/.*)?$/i.exec(u);
+      if (host && host[1].toLowerCase().replace(/^www\./, "") === "open.spotify.com") {
+        var seg = (host[2] || "").split("/").filter(Boolean);
+        if (seg[0] === "embed") seg = seg.slice(1);
+        if (seg.length >= 2 && seg[0].toLowerCase() === "track" && SPOTIFY_TRACK_ID.test(seg[1])) {
+          return { provider: "spotify", kind: "track", id: seg[1], start: 0, excerpt: true };
+        }
+      }
+      return null;
+    }
+    if (SPOTIFY_TRACK_ID.test(u)) return { provider: "spotify", kind: "track", id: u, start: 0, excerpt: true };
+    return null;
+  }
+  function parseSpotifyExcerpt(raw) {
+    if (typeof window !== "undefined" && window.XchanGeEmbeds &&
+        typeof window.XchanGeEmbeds.parseSpotifyExcerpt === "function") {
+      try { return window.XchanGeEmbeds.parseSpotifyExcerpt(raw); } catch (e) {}
+    }
+    return parseSpotifyExcerptLocal(raw);
+  }
+  /* Durée d'affichage d'une story : 30 s si elle porte un extrait
+     Spotify (durée de l'aperçu), 5 s sinon. */
+  function storyViewMs(story) {
+    return (story && story.spotifyExcerpt) ? 30000 : VIEW_MS;
+  }
+
   function authorLabel(handle) {
     if (!handle || handle === "vous") return t("Vous", "You");
     return "@" + handle;
@@ -141,6 +187,8 @@
       var inner = "";
       if (s.media && s.media.src) {
         inner += "<span class='story-item-thumb' style=\"background-image:url('" + esc(s.media.src) + "')\"></span>";
+      } else if (s.spotifyExcerpt) {
+        inner += "<span class='story-item-thumb story-item-excerpt'>🎵</span>";
       } else {
         inner += "<span class='story-item-thumb story-item-initial'>" +
           esc((s.authorHandle || "?").charAt(0).toUpperCase()) + "</span>";
@@ -199,10 +247,34 @@
           media.appendChild(img);
         }
       }
+      /* Extrait Spotify (8 déc. 2026, Steve) : lecteur embarqué dans
+         la visionneuse, écoute sans quitter XchanGe. */
+      if (s.spotifyExcerpt) {
+        var E = (typeof window !== "undefined") ? window.XchanGeEmbeds : null;
+        var ex = null;
+        if (E && typeof E.excerptFromMedia === "function") {
+          try { ex = E.excerptFromMedia(s.spotifyExcerpt); } catch (e) {}
+        }
+        if (!ex) ex = parseSpotifyExcerpt(s.spotifyExcerpt.src || "");
+        var wrap = document.createElement("div");
+        wrap.className = "story-viewer-spotify";
+        if (E && ex && typeof E.excerptHtml === "function") {
+          try { wrap.innerHTML = E.excerptHtml(ex); } catch (e) {}
+        }
+        if (!wrap.innerHTML) {
+          var a = document.createElement("a");
+          a.href = s.spotifyExcerpt.src || ""; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = "🎵 " + (s.spotifyExcerpt.src || "");
+          wrap.appendChild(a);
+        }
+        media.appendChild(wrap);
+      }
     }
     if (progress) progress.style.width = Math.round(((viewerIndex + 1) / viewerList.length) * 100) + "%";
     stopTimer();
-    viewerTimer = setTimeout(nextStory, VIEW_MS);
+    /* 30 s si la story porte un extrait Spotify (durée de l'aperçu),
+       5 s sinon. */
+    viewerTimer = setTimeout(nextStory, storyViewMs(s));
   }
 
   function openViewer(list, index) {
@@ -240,8 +312,9 @@
     showStory(index || 0);
   }
 
-  /* --- Création : « + Votre story » (texte + photo facultative) --- */
-  var composerEl = null, composerPhoto = null;
+  /* --- Création : « + Votre story » (texte + photo facultative,
+     extrait Spotify facultatif) --- */
+  var composerEl = null, composerPhoto = null, composerExcerpt = null;
 
   function fileToPhoto(file, done) {
     if (!file) { done(null); return; }
@@ -274,6 +347,10 @@
         "<textarea data-story-text rows='3' placeholder='" + esc(t("Votre story…", "Your story…")) + "'></textarea>" +
         "<label class='story-composer-photo'>" + esc(t("Photo (facultatif)", "Photo (optional)")) +
           " <input type='file' accept='image/*' data-story-photo></label>" +
+        "<label class='story-composer-spotify'>" + esc(t("Extrait Spotify (facultatif) — lien de la chanson", "Spotify excerpt (optional) — song link")) +
+          " <input type='url' data-story-spotify placeholder='https://open.spotify.com/track/…' autocomplete='off'></label>" +
+        "<p class='story-composer-spotify-note'>" + esc(t("L'extrait s'écoute dans la story, sans quitter XchanGe, sans limite de longueur : aperçu de 30 s sans compte Spotify, chanson entière avec un compte connecté. Cherchez la chanson sur Spotify, puis collez son lien ici.", "The excerpt plays in the story, without leaving XchanGe, with no length limit: 30-second preview without a Spotify account, full song with a connected account. Find the song on Spotify, then paste its link here.")) + "</p>" +
+        "<p class='story-composer-spotify-status' data-story-spotify-status role='status' aria-live='polite' hidden></p>" +
         "<div class='story-composer-actions'>" +
           "<button type='button' data-story-publish>" + esc(t("Publier la story", "Post story")) + "</button>" +
           "<button type='button' data-story-cancel>" + esc(t("Annuler", "Cancel")) + "</button>" +
@@ -281,6 +358,19 @@
       composerEl.querySelector("[data-story-photo]").addEventListener("change", function (e) {
         var f = e.target && e.target.files ? e.target.files[0] : null;
         fileToPhoto(f, function (dataUrl) { composerPhoto = dataUrl; });
+      });
+      composerEl.querySelector("[data-story-spotify]").addEventListener("change", function (e) {
+        var raw = e.target ? e.target.value : "";
+        var st = composerEl.querySelector("[data-story-spotify-status]");
+        if (!raw.trim()) { composerExcerpt = null; if (st) st.hidden = true; return; }
+        var ex = parseSpotifyExcerpt(raw);
+        if (!ex) {
+          composerExcerpt = null;
+          if (st) { st.textContent = t("Lien Spotify invalide : collez le lien d'une chanson Spotify.", "Invalid Spotify link: paste a Spotify song link."); st.hidden = false; }
+          return;
+        }
+        composerExcerpt = { type: "spotify-excerpt", src: "https://open.spotify.com/track/" + ex.id };
+        if (st) { st.textContent = t("Extrait Spotify ajouté à la story.", "Spotify excerpt added to the story."); st.hidden = false; }
       });
       composerEl.querySelector("[data-story-publish]").addEventListener("click", publishStory);
       composerEl.querySelector("[data-story-cancel]").addEventListener("click", function () {
@@ -291,10 +381,15 @@
       else document.body.appendChild(composerEl);
     }
     composerPhoto = null;
+    composerExcerpt = null;
     var ta = composerEl.querySelector("[data-story-text]");
     if (ta) ta.value = "";
     var fi = composerEl.querySelector("[data-story-photo]");
     if (fi) fi.value = "";
+    var sp = composerEl.querySelector("[data-story-spotify]");
+    if (sp) sp.value = "";
+    var sps = composerEl.querySelector("[data-story-spotify-status]");
+    if (sps) sps.hidden = true;
     composerEl.hidden = false;
     if (ta) ta.focus();
   }
@@ -303,11 +398,14 @@
     if (!composerEl) return;
     var ta = composerEl.querySelector("[data-story-text]");
     var text = ta ? ta.value.trim() : "";
-    if (!text && !composerPhoto) return;
+    /* Une story peut n'être qu'un extrait Spotify (texte et photo
+       facultatifs). */
+    if (!text && !composerPhoto && !composerExcerpt) return;
     var list = load();
     var story = { id: "story-" + Date.now(), authorHandle: "vous", badge: "white",
       text: text, createdAt: Date.now(), likes: 0, reposts: 0, replies: [] };
     if (composerPhoto) story.media = { type: "image", src: composerPhoto };
+    if (composerExcerpt) story.spotifyExcerpt = composerExcerpt;
     list.unshift(story);
     if (!save(list)) return;
     composerEl.hidden = true;
@@ -332,9 +430,12 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { load: load, save: save, rankStories: rankStories, KEY: KEY };
+    module.exports = { load: load, save: save, rankStories: rankStories, KEY: KEY,
+      parseSpotifyExcerpt: parseSpotifyExcerpt, parseSpotifyExcerptLocal: parseSpotifyExcerptLocal,
+      storyViewMs: storyViewMs, VIEW_MS: VIEW_MS };
   }
   if (typeof window !== "undefined") {
-    window.XchanGeStories = { load: load, save: save, rankStories: rankStories, openViewer: openViewer };
+    window.XchanGeStories = { load: load, save: save, rankStories: rankStories, openViewer: openViewer,
+      parseSpotifyExcerpt: parseSpotifyExcerpt, storyViewMs: storyViewMs };
   }
 })();
