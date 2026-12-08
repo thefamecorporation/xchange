@@ -933,15 +933,40 @@
       (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + badgePill + "</span>" : "") + "</span></div>";
   }
 
+  /* Lecteurs embarqués YouTube + Spotify (8 déc. 2026, Steve) : même
+     règle que le fil — lien collé dans le texte ou entrée média de
+     type "youtube" / "spotify" devient un lecteur dans le post
+     (module xchange-embeds.js). Sans le module, lien cliquable. */
+  function profileEmbedsApi() {
+    return (typeof window !== "undefined") ? window.XchanGeEmbeds : null;
+  }
+  function profilePostTextHtml(p) {
+    var E = profileEmbedsApi();
+    if (E && typeof E.renderPostText === "function") {
+      try { return "<p class='post-text profile-post-text'>" + E.renderPostText(p.text) + "</p>"; } catch (e) {}
+    }
+    return "<p class='post-text profile-post-text'>" + esc(p.text) + "</p>";
+  }
   function profileMediaHtml(p) {
+    var E = profileEmbedsApi();
     var media = Array.isArray(p.media) ? p.media : [];
-    if (!media.length) return "";
-    return "<div class='post-media'>" + media.map(function (m) {
+    var imgs = media.map(function (m) {
       if (!m || !m.src) return "";
-      if (m.type === "video") return "<video class='post-media-video' src='" + esc(m.src) + "' controls preload='metadata'></video>";
-      if (m.type === "audio") return "<audio class='post-media-audio' src='" + esc(m.src) + "' controls preload='metadata'></audio>";
+      var mt = String(m.type || "").toLowerCase();
+      if (mt === "youtube" || mt === "spotify") {
+        if (E) return ""; /* rendu par les embeds ci-dessous */
+        return "<p class='post-link-wrap'><a class='post-link' href='" + esc(m.src) + "' target='_blank' rel='noopener noreferrer'>" + esc(m.src) + "</a></p>";
+      }
+      if (mt === "video") return "<video class='post-media-video' src='" + esc(m.src) + "' controls preload='metadata'></video>";
+      if (mt === "audio") return "<audio class='post-media-audio' src='" + esc(m.src) + "' controls preload='metadata'></audio>";
       return "<img class='post-media-img' src='" + esc(m.src) + "' alt=''>";
-    }).join("") + "</div>";
+    }).join("");
+    var embeds = "";
+    if (E && typeof E.embedsHtmlForPost === "function") {
+      try { embeds = E.embedsHtmlForPost(p); } catch (e) { embeds = ""; }
+    }
+    if (!imgs && !embeds) return "";
+    return (imgs ? "<div class='post-media'>" + imgs + "</div>" : "") + embeds;
   }
 
   /* Barre rouge des options v4.0.0 (8 déc. 2026, modèle de Steve) :
@@ -1124,7 +1149,7 @@
     var trBtnLabel = t("Traduire", "Translate") + " (" + ((tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en")) === "en" ? "EN" : "FR") + ")";
     art.innerHTML = "<div class='post-body'>" + bylineHtml(p) + ageRatingHtml(p) +
       (isPinned(p) ? "<p class='post-pinned-label'>📌 " + esc(t("Épinglé en haut du profil", "Pinned to top of profile")) + "</p>" : "") +
-      (p.text ? "<p class='post-text profile-post-text'>" + esc(p.text) + "</p>" : "") +
+      (p.text ? profilePostTextHtml(p) : "") +
       profileBadgeHtml(p) + profileMediaHtml(p) + profileBarHtml(p) +
       "<time>" + esc(p.date || "") + "</time>" +
       "<div class='post-translation' hidden></div>" +

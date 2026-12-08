@@ -449,15 +449,41 @@
      en gros en haut du post (CSS .post-text), suivi de ses photos /
      vidéos jointes. Les médias viennent de window.XchanGePendingMedia
      (module xchange-publier.js) ; rien n'est envoyé à un serveur. */
+  /* Lecteurs embarqués YouTube + Spotify (8 déc. 2026, Steve) :
+     un lien YouTube ou Spotify collé dans le texte devient un lecteur
+     dans le post (module xchange-embeds.js) ; les entrées média de
+     type "youtube" / "spotify" sont rendues pareil. Sans le module,
+     ces entrées restent des liens cliquables — rien n'est perdu. */
+  function embedsApi() {
+    return (typeof window !== "undefined") ? window.XchanGeEmbeds : null;
+  }
+  function postTextHtml(p) {
+    var E = embedsApi();
+    if (E && typeof E.renderPostText === "function") {
+      try { return "<p class='post-text'>" + E.renderPostText(p.text) + "</p>"; } catch (e) {}
+    }
+    return "<p class='post-text'>" + esc(p.text) + "</p>";
+  }
   function mediaHtml(p) {
+    var E = embedsApi();
     var media = Array.isArray(p.media) ? p.media : [];
-    if (!media.length) return "";
-    return "<div class='post-media'>" + media.map(function (m) {
+    var imgs = media.map(function (m) {
       if (!m || !m.src) return "";
-      if (m.type === "video") return "<video class='post-media-video' src='" + esc(m.src) + "' controls preload='metadata'></video>";
-      if (m.type === "audio") return "<audio class='post-media-audio' src='" + esc(m.src) + "' controls preload='metadata'></audio>";
+      var mt = String(m.type || "").toLowerCase();
+      if (mt === "youtube" || mt === "spotify") {
+        if (E) return ""; /* rendu par les embeds ci-dessous */
+        return "<p class='post-link-wrap'><a class='post-link' href='" + esc(m.src) + "' target='_blank' rel='noopener noreferrer'>" + esc(m.src) + "</a></p>";
+      }
+      if (mt === "video") return "<video class='post-media-video' src='" + esc(m.src) + "' controls preload='metadata'></video>";
+      if (mt === "audio") return "<audio class='post-media-audio' src='" + esc(m.src) + "' controls preload='metadata'></audio>";
       return "<img class='post-media-img' src='" + esc(m.src) + "' alt=''>";
-    }).join("") + "</div>";
+    }).join("");
+    var embeds = "";
+    if (E && typeof E.embedsHtmlForPost === "function") {
+      try { embeds = E.embedsHtmlForPost(p); } catch (e) { embeds = ""; }
+    }
+    if (!imgs && !embeds) return "";
+    return (imgs ? "<div class='post-media'>" + imgs + "</div>" : "") + embeds;
   }
   /* Statistiques du post (8 déc. 2026, Steve) : affichées sous la
      barre rouge — J'aime, Je n'aime pas, Triste, Fâché, Republier. */
@@ -604,7 +630,7 @@
         "<button type='button' data-menu-act='contest-age'>" + esc(t({ fr: "Contester le classement d'âge", en: "Contest the age rating" })) + "</button>" +
         contestRowHtml(p) + "</div></div>";
       if (isStandard) art.classList.add("post-badge-corner");
-      art.innerHTML = "<div class='post-body'>" + bylineHtml(p) + ageRatingPill(p) + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + barHtml + "<time>" + esc(p.date) + "</time>" + why +
+      art.innerHTML = "<div class='post-body'>" + bylineHtml(p) + ageRatingPill(p) + (p.text ? postTextHtml(p) : "") + badgeHtml + mediaHtml(p) + barHtml + "<time>" + esc(p.date) + "</time>" + why +
         "<div class='post-translation' hidden></div>" +
         "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") + "</div></div>";
       art.querySelectorAll("[data-vote]").forEach(function (b) {
