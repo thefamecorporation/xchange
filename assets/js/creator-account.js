@@ -1,10 +1,13 @@
 /* XchanGe — Compte créateur de Steve : @SteveFame.
    Badge créateur : DIAMANT — un cercle couleur diamant avec « XG »
    dedans, suivi du libellé « Créateur — Diamant », visible à côté de
-   son nom partout où il apparaît, SAUF sur le profil : depuis le
-   8 déc. 2026 (Steve), aucun badge Créateur à côté du nom ni de
-   l'identifiant sur le profil — nom en gros, identifiant à côté, bio
-   en dessous. Le badge diamant reste sur les posts et les mentions.
+   son nom partout où il apparaît, SAUF sur le profil et sur les
+   posts : depuis le 8 déc. 2026 (Steve), aucun badge Créateur à côté
+   du nom ni de l'identifiant sur le profil — nom en gros, identifiant
+   à côté, bio en dessous — et aucun badge Créateur à côté du nom ni
+   de l'identifiant dans l'en-tête auteur des posts et des publicités.
+   Sur chaque post, le badge n'apparaît qu'une seule fois, sous le
+   texte du post (le bouton du badge Modifier / Effacer / Republier).
    Compte LOCAL (démo) : le profil est affiché, mais il n'existe pas
    encore de vrai compte serveur. Aucun mot de passe, aucun secret,
    aucune information sensible dans ce fichier.
@@ -98,7 +101,11 @@
   }
 
   // Ajoute le badge diamant à côté du nom de Steve partout où il
-  // apparaît dans la page (profil, publications, mentions).
+  // apparaît dans la page (mentions hors posts), sauf sur le profil
+  // et sauf dans les posts et les publicités (8 déc. 2026, Steve) :
+  // sur chaque post, le badge n'apparaît qu'une seule fois, sous le
+  // texte (le bouton du badge) — jamais à côté du nom ni de
+  // l'identifiant dans l'en-tête auteur, ni dans le texte du post.
   function addDiamondBadges(root) {
     if (typeof document === "undefined" || !root) return 0;
     var added = 0;
@@ -113,13 +120,21 @@
       if (!parent || parent.closest("[data-badge-added]")) return;
       /* Profil (8 déc. 2026, Steve) : aucun badge Créateur à côté du
          nom ni de l'identifiant sur le profil — ni dans l'en-tête, ni
-         dans les infos. Le badge reste sur les posts et les mentions. */
+         dans les infos. */
       if (parent.closest && parent.closest(".profile-hero-card")) return;
+      /* Posts et publicités (8 déc. 2026, Steve) : le badge n'apparaît
+         qu'une seule fois par post, sous le texte — jamais à côté du
+         nom ni de l'identifiant dans l'en-tête auteur (.post-byline),
+         jamais dans le texte du post, jamais dans une publicité
+         (la carte pub porte déjà son badge dans son titre). */
+      if (parent.closest && (parent.closest(".post") || parent.closest(".xchange-ad-card"))) return;
       // Ne pas doubler un badge déjà présent à côté du nom.
       if (parent.querySelector && parent.querySelector(".badge-diamond")) return;
       var span = document.createElement("span");
       span.innerHTML = diamondBadgeHTML();
-      var badge = span.firstChild;
+      /* firstChild en navigateur ; repli childNodes[0] (mini-DOM de
+         test, sans firstChild) — même résultat dans les deux cas. */
+      var badge = span.firstChild || (span.childNodes && span.childNodes[0]);
       if (badge) {
         parent.insertBefore(badge, textNode.nextSibling);
         parent.setAttribute("data-badge-added", "true");
@@ -198,7 +213,8 @@
       seedLocalProfile();
       renderCreatorCard();
       // Badge diamant aussi à côté de son nom ailleurs sur la page
-      // (fil, mentions), sans toucher à la boîte de connexion.
+      // (mentions hors posts et hors publicités), sans toucher à la
+      // boîte de connexion ni aux en-têtes auteur des posts.
       addDiamondBadges(document.body);
     });
   }
