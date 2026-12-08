@@ -370,6 +370,68 @@
     catch (e) { return false; }
   }
 
+
+  /* Photo + nom + identifiant de l'auteur en haut de chaque post
+     (8 déc. 2026, Steve) : la photo de profil de l'auteur s'affiche
+     à côté de son nom et de son identifiant, en haut du post — avant
+     le texte. Résolu à l'affichage depuis le profil enregistré dans
+     ce navigateur, donc changer sa photo met à jour tous ses posts.
+     Repli : initiale dans un cercle quand l'auteur n'a pas de photo
+     (autre identifiant, profil non enregistré ici). Un post peut
+     aussi porter authorPhoto / authorName (données serveur à venir) :
+     ces champs priment. */
+  function readStoredProfile(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === "object") ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function authorInfo(p) {
+    var handle = String((p && p.authorHandle) || "vous").replace(/^@/, "");
+    var key = handle.toLowerCase();
+    var name = (p && p.authorName) ? String(p.authorName) : "";
+    var displayHandle = "";
+    var photo = (p && p.authorPhoto) ? String(p.authorPhoto) : "";
+    if (key === "vous" || key === "") {
+      var mine = readStoredProfile("xchange-my-profile-v1");
+      if (mine) {
+        if (!name && mine.name) name = String(mine.name);
+        if (!photo && mine.photo) photo = String(mine.photo);
+        if (mine.handle) displayHandle = "@" + String(mine.handle).replace(/^@/, "");
+      }
+      if (!name) name = t("vous", "you");
+    } else if (key === "stevefame") {
+      var creator = readStoredProfile("xchange-creator-profile-v1");
+      if (creator) {
+        if (!name && creator.name) name = String(creator.name);
+        if (!photo && creator.photo) photo = String(creator.photo);
+        if (creator.handle) displayHandle = "@" + String(creator.handle).replace(/^@/, "");
+      }
+      if (!name) name = "Steve Fame";
+      if (!displayHandle) displayHandle = "@SteveFame";
+      if (!photo) photo = "assets/img/stevefame-profile.jpg";
+    } else {
+      if (!name) {
+        name = (typeof window !== "undefined" && window.XchanGeBadges && typeof window.XchanGeBadges.displayHandle === "function")
+          ? window.XchanGeBadges.displayHandle(handle) : "@" + handle;
+      }
+      displayHandle = "@" + handle;
+    }
+    var initial = (name || "?").replace(/^@/, "").charAt(0).toUpperCase() || "?";
+    return { name: name, handle: displayHandle, photo: photo, initial: initial };
+  }
+  function bylineHtml(p) {
+    var a = authorInfo(p);
+    var photoHtml = a.photo
+      ? "<img class='post-byline-photo' src='" + esc(a.photo) + "' alt=''>"
+      : "<span class='post-byline-photo post-byline-photo-fallback' aria-hidden='true'>" + esc(a.initial) + "</span>";
+    return "<div class='post-byline'>" + photoHtml +
+      "<span class='post-byline-names'><span class='post-byline-name'>" + esc(a.name) + "</span>" +
+      (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + "</span>" : "") + "</span></div>";
+  }
+
   function profileMediaHtml(p) {
     var media = Array.isArray(p.media) ? p.media : [];
     if (!media.length) return "";
@@ -457,10 +519,10 @@
     if (!Array.isArray(p.replies)) p.replies = [];
     var tr = (typeof window !== "undefined" && window.XchanGeAutoTranslate) || null;
     var trBtnLabel = t("Traduire", "Translate") + " (" + ((tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en")) === "en" ? "EN" : "FR") + ")";
-    art.innerHTML = "<div class='post-body'>" +
+    art.innerHTML = "<div class='post-body'>" + bylineHtml(p) +
       (p.text ? "<p class='post-text profile-post-text'>" + esc(p.text) + "</p>" : "") +
       profileBadgeHtml(p) + profileMediaHtml(p) + profileBarHtml(p) +
-      "<p class='post-author'>" + esc(t("vous", "you")) + "</p><time>" + esc(p.date || "") + "</time>" +
+      "<time>" + esc(p.date || "") + "</time>" +
       "<div class='post-translation' hidden></div>" +
       "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(typeof r === "string" ? r : (r && r.text) || "") + "</p>"; }).join("") + "</div></div>";
     /* Vote : un seul choix à la fois, clic = annuler (comme le fil). */

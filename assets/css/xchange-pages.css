@@ -228,6 +228,19 @@
 /* Le bouton flottant Ω OMEGA AI est masqué sur XchanGe : remplacé par Publier. */
 .omega-assistant-fab { display: none !important; }
 
+
+/* En-tête auteur du post (8 déc. 2026, Steve) : photo de profil de
+   l'auteur à côté de son nom et de son identifiant, en haut du post —
+   avant le texte. Photo ronde 44 px à bordure rouge ; repli = initiale
+   dans un cercle quand l'auteur n'a pas de photo. */
+.post-byline { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.post-byline-photo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #e10600; flex: 0 0 auto; }
+.post-byline-photo-fallback { display: inline-flex; align-items: center; justify-content: center; background: #1c1c1c; color: #fff; font-size: 20px; font-weight: 800; text-transform: uppercase; }
+.post-byline-names { display: flex; flex-direction: column; min-width: 0; }
+.post-byline-name { font-size: 16px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.post-byline-handle { font-size: 14px; color: #9a9a9a; line-height: 1.3; overflow-wrap: anywhere; }
+.post-badge-corner .post-byline { padding-right: 48px; }
+
 /* Texte du post : en gros caractères, en haut du post — modèle v4.1.0
    (8 déc. 2026, capture de Steve 6672_32_486u.png) : 28 px, gras, comme
    sur la capture, suivi du badge, puis de l'image pleine largeur. */

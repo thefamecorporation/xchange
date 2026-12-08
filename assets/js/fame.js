@@ -177,6 +177,67 @@
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function t(lang) { return document.documentElement.lang === "en" ? lang.en : lang.fr; }
 
+  /* Photo + nom + identifiant de l'auteur en haut de chaque post
+     (8 déc. 2026, Steve) : la photo de profil de l'auteur s'affiche
+     à côté de son nom et de son identifiant, en haut du post — avant
+     le texte. Résolu à l'affichage depuis le profil enregistré dans
+     ce navigateur, donc changer sa photo met à jour tous ses posts.
+     Repli : initiale dans un cercle quand l'auteur n'a pas de photo
+     (autre identifiant, profil non enregistré ici). Un post peut
+     aussi porter authorPhoto / authorName (données serveur à venir) :
+     ces champs priment. */
+  function readStoredProfile(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === "object") ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function authorInfo(p) {
+    var handle = String((p && p.authorHandle) || "vous").replace(/^@/, "");
+    var key = handle.toLowerCase();
+    var name = (p && p.authorName) ? String(p.authorName) : "";
+    var displayHandle = "";
+    var photo = (p && p.authorPhoto) ? String(p.authorPhoto) : "";
+    if (key === "vous" || key === "") {
+      var mine = readStoredProfile("xchange-my-profile-v1");
+      if (mine) {
+        if (!name && mine.name) name = String(mine.name);
+        if (!photo && mine.photo) photo = String(mine.photo);
+        if (mine.handle) displayHandle = "@" + String(mine.handle).replace(/^@/, "");
+      }
+      if (!name) name = t({ fr: "vous", en: "you" });
+    } else if (key === "stevefame") {
+      var creator = readStoredProfile("xchange-creator-profile-v1");
+      if (creator) {
+        if (!name && creator.name) name = String(creator.name);
+        if (!photo && creator.photo) photo = String(creator.photo);
+        if (creator.handle) displayHandle = "@" + String(creator.handle).replace(/^@/, "");
+      }
+      if (!name) name = "Steve Fame";
+      if (!displayHandle) displayHandle = "@SteveFame";
+      if (!photo) photo = "assets/img/stevefame-profile.jpg";
+    } else {
+      if (!name) {
+        name = (window.XchanGeBadges && typeof window.XchanGeBadges.displayHandle === "function")
+          ? window.XchanGeBadges.displayHandle(handle) : "@" + handle;
+      }
+      displayHandle = "@" + handle;
+    }
+    var initial = (name || "?").replace(/^@/, "").charAt(0).toUpperCase() || "?";
+    return { name: name, handle: displayHandle, photo: photo, initial: initial };
+  }
+  function bylineHtml(p) {
+    var a = authorInfo(p);
+    var photoHtml = a.photo
+      ? "<img class='post-byline-photo' src='" + esc(a.photo) + "' alt=''>"
+      : "<span class='post-byline-photo post-byline-photo-fallback' aria-hidden='true'>" + esc(a.initial) + "</span>";
+    return "<div class='post-byline'>" + photoHtml +
+      "<span class='post-byline-names'><span class='post-byline-name'>" + esc(a.name) + "</span>" +
+      (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + "</span>" : "") + "</span></div>";
+  }
+
   /* Algorithme du fil par badge (assets/js/xchange-feed-algorithm.js v1.0.0) :
      les publications locales sont celles de l'utilisateur de ce navigateur
      (auteur « vous ») : elles restent toujours visibles pour lui, et le
@@ -302,10 +363,6 @@
       if (Algo) {
         try { why = "<p class='post-algo-note'>" + esc(Algo.explainPost(algoPost(p), VIEWER, currentTab, Date.now()).text) + "</p>"; } catch (e) {}
       }
-      var author = p.authorHandle || "vous";
-      var authorLabel = author === "vous" ? t({ fr: "vous", en: "you" })
-        : (window.XchanGeBadges && typeof window.XchanGeBadges.displayHandle === "function"
-          ? window.XchanGeBadges.displayHandle(author) : "@" + author);
       // Traduction automatique du post : l'original reste toujours affiché,
       // la traduction s'ajoute en dessous, en option, sans jamais remplacer
       // l'original (règle de Steve).
@@ -360,7 +417,7 @@
         "<button type='button' data-menu-act='delete'>" + esc(t({ fr: "Effacer", en: "Delete" })) + "</button>" +
         "<button type='button' data-menu-act='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + "</button></div></div>";
       if (isStandard) art.classList.add("post-badge-corner");
-      art.innerHTML = "<div class='post-body'>" + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + barHtml + "<p class='post-author'>" + esc(authorLabel) + "</p><time>" + esc(p.date) + "</time>" + why +
+      art.innerHTML = "<div class='post-body'>" + bylineHtml(p) + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + barHtml + "<time>" + esc(p.date) + "</time>" + why +
         "<div class='post-translation' hidden></div>" +
         "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") + "</div></div>";
       art.querySelectorAll("[data-vote]").forEach(function (b) {
