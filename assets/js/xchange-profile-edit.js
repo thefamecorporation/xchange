@@ -30,7 +30,7 @@
    post du profil affiche son classement d'âge (18+, 16+, 13+, 8+,
    Tous âges) ; « Contester le classement d'âge » dans le menu •••
    propose un autre classement, modifié automatiquement selon la
-   majorité des contestations (algorithme, au moins 3 votes) ; les
+   pluralité des contestations (algorithme v1.4.2) ; les
    republications héritent du classement de leur source. La date de
    naissance au profil règle quels posts s'affichent dans le fil
    selon l'âge (note sous le champ) — elle n'est visible que par
@@ -981,7 +981,7 @@
      Chaque post affiche son classement (18+, 16+, 13+, 8+, Tous
      âges) ; les utilisateurs peuvent le contester dans le menu •••
      et proposer un autre classement, modifié automatiquement selon
-     la majorité des contestations (algorithme v1.4.0). L'âge du
+     la pluralité des contestations (algorithme v1.4.2). L'âge du
      lecteur est calculé depuis SA propre date de naissance (déjà
      au profil) — jamais celle d'un autre. */
   function profilePostAgeRating(p) {

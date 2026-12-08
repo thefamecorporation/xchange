@@ -32,6 +32,14 @@
  *   n'est choisi) — c'est xchange-publier.js qui l'impose, ici on ne
  *   fait que classer et filtrer.
  *
+ * v1.4.2 — RECLASSEMENT PAR PLURALITÉ (Steve, 8 déc. 2026) :
+ *   le classement effectif d'un post contesté est AUTOMATIQUEMENT
+ *   la catégorie qui a reçu le PLUS de votes des utilisateurs
+ *   (pluralité, pas de majorité stricte, pas de minimum de votes) :
+ *   si le plus de reclassements sont pour 18+, le post affiche 18+.
+ *   Sans vote de contestation, le choix de l'auteur reste. En cas
+ *   d'égalité en tête, le classement de l'auteur tranche.
+ *
  * v1.4.1 — CHOIX DES CATÉGORIES D'ÂGE DU FIL (Steve, 8 déc. 2026) :
  *   nouvelle section du menu « Âges du fil » : chaque utilisateur
  *   choisit les catégories d'âge (18+, 16+, 13+, 8+, Tous âges)
@@ -122,7 +130,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.4.1";
+  var VERSION = "1.4.2";
 
   /* Défilement infini par blocs de 25 (Steve, 8 déc. 2026) : bloc 1 =
      les 25 posts éligibles les plus récents, bloc 2 = les 25 suivants
@@ -274,17 +282,17 @@
      Chaque post peut être contesté : un utilisateur propose un autre
      classement d'âge, et le classement du post est modifié
      AUTOMATIQUEMENT selon les décisions des utilisateurs. Règle de
-     majorité : le classement effectif change quand une catégorie
-     réunit une MAJORITÉ STRICTE (> 50 %) des contestations, avec au
-     moins 3 contestations au total — une seule voix ne suffit pas à
-     reclasser un post à elle seule. Égalité ou moins de 3 votes : le
-     classement choisi par l'auteur reste. Les votes sont comptés
-     dans post.ageContests = { "18+": n, "16+": n, ... } ; un
-     navigateur ne vote qu'une fois par post (post.ageContestVote),
+     PLURALITÉ (v1.4.2) : le classement effectif est la catégorie qui
+     a reçu le PLUS de votes — pas de majorité stricte, pas de
+     minimum de votes. Dès qu'une catégorie mène, elle s'applique :
+     si le plus de reclassements sont pour 18+, le post affiche 18+.
+     Sans vote de contestation, le choix de l'auteur reste. En cas
+     d'égalité en tête, le classement de l'auteur tranche. Les votes
+     sont comptés dans post.ageContests = { "18+": n, "16+": n, ... } ;
+     un navigateur ne vote qu'une fois par post (post.ageContestVote),
      mais il peut changer son vote (l'ancien est retiré, le nouveau
      compté). Local seulement pour l'instant — le serveur (Kit1)
      devra agréger les votes de tous les utilisateurs. */
-  var AGE_CONTEST_MIN_VOTES = 3;
 
   function ageContestCounts(post) {
     var counts = { "all": 0, "8+": 0, "13+": 0, "16+": 0, "18+": 0 };
@@ -305,22 +313,27 @@
     return total;
   }
 
-  /* Classement décidé par les utilisateurs, ou null si aucune
-     majorité (moins de 3 votes, égalité, ou pas de majorité stricte). */
+  /* Classement décidé par les utilisateurs (pluralité), ou null si
+     aucun vote de contestation. Le plus voté gagne ; en cas d'égalité
+     en tête, le classement de l'auteur tranche. */
   function contestedAgeRating(post) {
     var counts = ageContestCounts(post);
     var total = ageContestTotal(post);
-    if (total < AGE_CONTEST_MIN_VOTES) return null;
-    var best = null, bestN = 0;
+    if (total === 0) return null;
+    var bestN = 0, tied = [];
     Object.keys(counts).forEach(function (k) {
-      if (counts[k] > bestN) { bestN = counts[k]; best = k; }
+      if (counts[k] > bestN) { bestN = counts[k]; tied = [k]; }
+      else if (counts[k] === bestN && bestN > 0) { tied.push(k); }
     });
-    if (best && bestN > total / 2) return best;
+    if (bestN === 0) return null;
+    /* Un seul vainqueur : il gagne. Égalité en tête : aucun
+       vainqueur — le classement de l'auteur reste. */
+    if (tied.length === 1) return tied[0];
     return null;
   }
 
   /* Classement effectif d'un post : celui décidé par les utilisateurs
-     quand il y a une majorité, sinon celui choisi par l'auteur. */
+     (pluralité des contestations), sinon celui choisi par l'auteur. */
   function effectiveAgeRating(post) {
     return contestedAgeRating(post) || postAgeRating(post);
   }
@@ -876,7 +889,6 @@
     normalizeAgeRatings: normalizeAgeRatings,
     viewerAllowedAgeRatings: viewerAllowedAgeRatings,
     isAgePreferred: isAgePreferred,
-    AGE_CONTEST_MIN_VOTES: AGE_CONTEST_MIN_VOTES,
     ageContestCounts: ageContestCounts,
     ageContestTotal: ageContestTotal,
     contestedAgeRating: contestedAgeRating,

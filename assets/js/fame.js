@@ -349,7 +349,7 @@
     }
     return (["all", "8+", "13+", "16+", "18+"].indexOf(String(raw)) !== -1) ? String(raw) : "all";
   }
-  /* Classement EFFECTIF (auteur, ou majorité des contestations). */
+  /* Classement EFFECTIF (auteur, ou pluralité des contestations). */
   function effectiveAgeRating(p) {
     if (Algo && typeof Algo.effectiveAgeRating === "function") {
       try { return Algo.effectiveAgeRating(p); } catch (e) {}
@@ -381,8 +381,8 @@
   }
   /* Ligne de contestation du classement (8 déc. 2026, Steve) : dans
      le menu •••, l'utilisateur propose un autre classement ; le
-     classement du post est modifié automatiquement selon la majorité
-     des contestations (algorithme, au moins 3 votes). */
+     classement du post est modifié automatiquement selon la pluralité
+     des contestations (algorithme v1.4.2 : le plus voté gagne). */
   function contestRowHtml(p) {
     var counts = {};
     if (Algo && typeof Algo.ageContestCounts === "function") {
@@ -404,7 +404,7 @@
       "<div class='post-contest-buttons'>" + buttons + "</div></div>";
   }
   /* Enregistre un vote de contestation (algorithme si chargé, sinon
-     comptage local avec la même règle de majorité). */
+     comptage local avec la même règle de pluralité). */
   function recordContest(p, rating) {
     if (Algo && typeof Algo.recordAgeContest === "function") {
       try { return Algo.recordAgeContest(p, rating, p.ageContestVote || ""); } catch (e) {}
@@ -668,7 +668,7 @@
           /* Contestation du classement d'âge (8 déc. 2026, Steve) :
              un clic sur une catégorie proposée enregistre le vote et
              re-rend le fil — le classement change automatiquement
-             quand une catégorie obtient la majorité des votes. */
+             quand une catégorie obtient le plus de votes. */
           var contestRating = e.target && e.target.getAttribute && e.target.getAttribute("data-contest-rating");
           if (contestRating) {
             var res = recordContest(p, contestRating);
