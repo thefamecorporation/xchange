@@ -28,6 +28,15 @@
      personne vivante en badge vert.
    - @SteveFame et les compagnies de Steve (The Fame Corporation, Fame
      Software, R3R Production, XchanGe, ...) sont réservés à Steve.
+   - @JanieClermont — BLOQUÉ, réservé à Janie Clermont (ordre de Steve,
+     8 déc. 2026) : badge DIAMANT GRATUIT À VIE à son inscription.
+     Steve confirmera lui-même que c'est bien elle après son
+     inscription — aucune remise sans cette confirmation de Steve.
+   - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
+     Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
+     est vérifiée par Steve lui-même, jamais par un tiers, jamais
+     automatiquement. Aucun identifiant bloqué n'est remis sans
+     vérification approuvée par le compte créateur de Steve.
    - VÉRIFICATION PRÉALABLE OBLIGATOIRE : aucun identifiant de célébrité
      ou de compagnie ne peut être attribué sans vérification préalable
      par XchanGe / Steve — vérification de l'identité réelle, puis
@@ -2387,6 +2396,16 @@
   var RESERVED_DISPLAY_2 = "@StevePronovost";
   var RESERVED_OWNER = "Steve";
 
+  // @JanieClermont — bloqué, réservé à Janie Clermont (ordre de Steve,
+  // 8 déc. 2026) : badge DIAMANT GRATUIT À VIE à son inscription.
+  // Steve confirmera lui-même que c'est bien elle après son inscription.
+  // Genre "diamond_free" : après vérification approuvée par Steve
+  // lui-même, l'identifiant est remis avec le badge diamant, gratuit
+  // à vie (jamais facturé, jamais expiré).
+  var JANIE_HANDLE = "janieclermont";
+  var JANIE_DISPLAY = "@JanieClermont";
+  var JANIE_NAME = "Janie Clermont";
+
   function normalize(handle) {
     if (!handle) return "";
     var s = String(handle).trim().replace(/^@/, "");
@@ -2447,6 +2466,8 @@
     var n = normalize(name);
     if (n && !BLOCKED[n]) { BLOCKED[n] = name; BLOCKED_KIND[n] = "politician"; }
   });
+  // @JanieClermont — enregistré comme "diamond_free" (voir JANIE_*).
+  if (!BLOCKED[JANIE_HANDLE]) { BLOCKED[JANIE_HANDLE] = JANIE_NAME; BLOCKED_KIND[JANIE_HANDLE] = "diamond_free"; }
   var BLOCKED_LIST = Object.keys(BLOCKED);
   var STEVE_COMPANIES_NORM = STEVE_COMPANIES.map(function (name) { return normalize(name); });
   var CLOSE_SUFFIXES = /^(official|officiel|real|vrai|the|fan|fans|x|tv|music|musique|fr|en|qc|ca|usa|[0-9]+)$/;
@@ -2557,14 +2578,21 @@
             "This handle is reserved for Steve (The Fame Corporation / Fame Software / R3R Production / XchanGe). It cannot be assigned, even after verification."), BLOCKED[blocked], { kind: kind, verificationRequired: false, verificationStatus: "not_applicable" });
         }
         // Identifiant vérifié et remis : la vérification préalable a été
-        // approuvée par XchanGe / Steve — badge or.
+        // approuvée par Steve lui-même — badge selon le genre :
+        // diamant gratuit à vie pour @JanieClermont, bleu organisation,
+        // vert historique, or pour les autres.
         if (verifStatus === "approved") {
-          var approvedBadge = kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold";
-          var approvedBadgeFr = kind === "organization" ? "badge bleu" : kind === "historical" ? "badge vert" : "badge or";
-          var approvedBadgeEn = kind === "organization" ? "blue badge" : kind === "historical" ? "green badge" : "gold badge";
+          var approvedBadge = kind === "diamond_free" ? "diamond" : kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold";
+          var approvedBadgeFr = kind === "diamond_free" ? "badge diamant gratuit à vie" : kind === "organization" ? "badge bleu" : kind === "historical" ? "badge vert" : "badge or";
+          var approvedBadgeEn = kind === "diamond_free" ? "free diamond badge for life" : kind === "organization" ? "blue badge" : kind === "historical" ? "green badge" : "gold badge";
           return result("ok", "verified_handover", msg(
-            "Identifiant vérifié et remis : " + BLOCKED[blocked] + " — identité réelle vérifiée par XchanGe / Steve, " + approvedBadgeFr + ".",
-            "Verified and handed over handle: " + BLOCKED[blocked] + " — real identity verified by XchanGe / Steve, " + approvedBadgeEn + "."), BLOCKED[blocked], { kind: kind, verificationStatus: "approved", badge: approvedBadge });
+            "Identifiant vérifié et remis : " + BLOCKED[blocked] + " — identité réelle vérifiée par Steve lui-même, " + approvedBadgeFr + ".",
+            "Verified and handed over handle: " + BLOCKED[blocked] + " — real identity verified by Steve himself, " + approvedBadgeEn + "."), BLOCKED[blocked], { kind: kind, verificationStatus: "approved", badge: approvedBadge });
+        }
+        if (kind === "diamond_free") {
+          return result("blocked", "janieclermont", msg(
+            "Cet identifiant est bloqué : il est réservé à Janie Clermont (" + BLOCKED[blocked] + "). À son inscription, Steve confirmera lui-même que c'est bien elle, puis l'identifiant lui sera remis avec le badge diamant gratuit à vie. Aucune remise sans la confirmation de Steve lui-même, point final.",
+            "This handle is blocked: it is reserved for Janie Clermont (" + BLOCKED[blocked] + "). When she signs up, Steve will confirm himself that it is really her, then the handle will be handed over to her with the free diamond badge for life. No handover without Steve's own confirmation, final."), BLOCKED[blocked], { kind: "diamond_free", verificationRequired: true, verificationStatus: verifStatus });
         }
         if (kind === "organization") {
           return result("blocked", "organization", msg(
@@ -2620,9 +2648,11 @@
 
   // --- Vérification préalable avant remise d'un identifiant ---
   // Flux : 1) demande (requestVerification) -> statut "pending".
-  // 2) XchanGe / Steve vérifie l'identité réelle (hors de ce module :
-  //    pièce d'identité, preuve officielle de la compagnie ou de
-  //    l'artiste, contact officiel). 3) Décision de Steve seulement
+  // 2) Steve vérifie LUI-MÊME l'identité réelle (ordre de Steve,
+  //    8 déc. 2026 : chaque identifiant bloqué est vérifié par Steve
+  //    lui-même, jamais par un tiers, jamais automatiquement — pièce
+  //    d'identité, preuve officielle de la compagnie ou de l'artiste,
+  //    contact officiel). 3) Décision de Steve seulement
   //    (approveVerification / rejectVerification, byOwner: true).
   // 4) Si approuvée : checkHandle() accepte l'identifiant avec le
   //    badge or ("verified_handover"). Sinon, l'identifiant reste
@@ -2723,13 +2753,13 @@
     var num = ("0000" + (list.length + 1)).slice(-4);
     var req = { id: "XG-VERIF-" + num + "-" + norm.slice(0, 8).toUpperCase(),
       handle: raw, normalized: norm, kind: kind, matchedName: matched,
-      status: "pending", badge: kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold",
+      status: "pending", badge: kind === "diamond_free" ? "diamond" : kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold",
       requestedAt: new Date().toISOString(), requestedBy: opts.requestedBy || null };
     list.push(req);
     saveVerifications(list);
     return vres(true, "pending", msg(
-      "Demande de vérification enregistrée (" + req.id + "). Pour la soumettre, écrivez à " + VERIFICATION_EMAIL + " en indiquant l'identifiant demandé, votre identité et ce numéro de demande. XchanGe / Steve vérifiera votre identité réelle avant de remettre l'identifiant avec le badge " + (kind === "organization" ? "bleu" : kind === "historical" ? "vert" : "or") + ". Aucune attribution n'est possible avant cette vérification.",
-      "Verification request recorded (" + req.id + "). To submit it, write to " + VERIFICATION_EMAIL + " stating the handle requested, your identity and this request number. XchanGe / Steve will verify your real identity before handing over the handle with the " + (kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold") + " badge. No assignment is possible before this verification."), req);
+      "Demande de vérification enregistrée (" + req.id + "). Pour la soumettre, écrivez à " + VERIFICATION_EMAIL + " en indiquant l'identifiant demandé, votre identité et ce numéro de demande. Steve vérifiera lui-même votre identité réelle avant de remettre l'identifiant avec le badge " + (kind === "diamond_free" ? "diamant gratuit à vie" : kind === "organization" ? "bleu" : kind === "historical" ? "vert" : "or") + ". Aucune attribution n'est possible avant cette vérification.",
+      "Verification request recorded (" + req.id + "). To submit it, write to " + VERIFICATION_EMAIL + " stating the handle requested, your identity and this request number. Steve will verify your real identity himself before handing over the handle with the " + (kind === "diamond_free" ? "free diamond badge for life" : kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold") + " badge. No assignment is possible before this verification."), req);
   }
 
   function decideVerification(id, decision, options) {
@@ -2756,8 +2786,8 @@
         list[i].decidedAt = new Date().toISOString();
         saveVerifications(list);
         if (list[i].status === "approved") {
-          var decidedBadgeFr = list[i].badge === "blue" ? "badge bleu" : list[i].badge === "green" ? "badge vert" : "badge or";
-          var decidedBadgeEn = list[i].badge === "blue" ? "blue badge" : list[i].badge === "green" ? "green badge" : "gold badge";
+          var decidedBadgeFr = list[i].badge === "diamond" ? "badge diamant gratuit à vie" : list[i].badge === "blue" ? "badge bleu" : list[i].badge === "green" ? "badge vert" : "badge or";
+          var decidedBadgeEn = list[i].badge === "diamond" ? "free diamond badge for life" : list[i].badge === "blue" ? "blue badge" : list[i].badge === "green" ? "green badge" : "gold badge";
           return dres(true, "approved", msg(
             "Identifiant vérifié et remis : " + list[i].matchedName + " (" + list[i].handle + ") — " + decidedBadgeFr + ".",
             "Handle verified and handed over: " + list[i].matchedName + " (" + list[i].handle + ") — " + decidedBadgeEn + "."), list[i]);
@@ -2799,6 +2829,9 @@
     RESERVED_HANDLE_2: RESERVED_HANDLE_2,
     RESERVED_DISPLAY_2: RESERVED_DISPLAY_2,
     RESERVED_OWNER: RESERVED_OWNER,
+    JANIE_HANDLE: JANIE_HANDLE,
+    JANIE_DISPLAY: JANIE_DISPLAY,
+    JANIE_NAME: JANIE_NAME,
     VERIFICATION_EMAIL: VERIFICATION_EMAIL,
     normalize: normalize,
     checkHandle: checkHandle,

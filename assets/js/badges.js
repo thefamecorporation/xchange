@@ -44,7 +44,9 @@
    les personnes et les compagnies soumettent leur demande par courriel
    à famesoftwaresupport@gmail.com ; le message de refus (handles-reserves.js,
    checkHandle) indique cette adresse. Aucun identifiant bloqué remis sans
-   vérification approuvée par le compte créateur de Steve.
+   vérification approuvée par le compte créateur de Steve — et Steve
+   vérifie LUI-MÊME chaque identifiant bloqué (ordre de Steve,
+   8 déc. 2026) : jamais par un tiers, jamais automatiquement.
    Comptes LOCAUX (démo) : les profils sont affichés, mais il n'existe
    pas encore de vrais comptes serveur. Aucun mot de passe, aucun
    secret, aucune information sensible dans ce fichier.
@@ -54,6 +56,14 @@
    gratuitement. Voir STEVE_PRODUCTS, isSteveProduct() et priceForHandle() :
    le prix public (BADGE_PRICES) s'applique aux autres comptes seulement. Voir STEVE_PRODUCTS, isSteveProduct() et priceForHandle() :
    le prix public (BADGE_PRICES) s'applique aux autres comptes seulement.
+   @JanieClermont — BADGE DIAMANT GRATUIT À VIE (8 déc. 2026, ordre de
+   Steve) : identifiant bloqué et réservé à Janie Clermont
+   (handles-reserves.js, genre "diamond_free"). À son inscription,
+   Steve confirmera lui-même que c'est bien elle, puis le badge
+   diamant lui est remis gratuitement, à vie — jamais facturé,
+   jamais expiré. Voir FREE_DIAMOND_FOREVER, isFreeDiamondForever()
+   et priceForHandle() : le diamant est à 0 $ pour elle, pour
+   toujours. Aucune remise sans la confirmation de Steve lui-même.
    Ce module NE déverrouille RIEN et NE contourne PAS la boîte de
    connexion obligatoire. Fond noir seulement (styles dans fame.css). */
 (function () {
@@ -225,9 +235,48 @@
 
   function isSteveProduct(handleOrName) { return !!getSteveProduct(handleOrName); }
 
+  // --- Badge diamant gratuit À VIE — @JanieClermont (8 déc. 2026) ---
+  // Ordre de Steve : identifiant bloqué et réservé à Janie Clermont ;
+  // à son inscription, Steve confirme lui-même que c'est bien elle,
+  // puis le badge diamant lui est remis gratuitement, à vie.
+  // Le badge ne s'applique qu'après vérification approuvée par Steve
+  // lui-même (XchanGeHandles.isVerifiedHandle) — jamais avant.
+  var FREE_DIAMOND_FOREVER = [
+    { handle: "janieclermont", display: "@JanieClermont", name: "Janie Clermont", badge: "diamond", badgeFree: true, freeForever: true,
+      noteFr: "Badge diamant gratuit à vie — Steve confirme lui-même l'identité après l'inscription.",
+      noteEn: "Free diamond badge for life — Steve confirms the identity himself after sign-up." }
+  ];
+
+  function getFreeDiamondForever(handleOrName) {
+    var norm = normalize(handleOrName);
+    if (!norm) return null;
+    for (var i = 0; i < FREE_DIAMOND_FOREVER.length; i++) {
+      if (FREE_DIAMOND_FOREVER[i].handle === norm ||
+          normalize(FREE_DIAMOND_FOREVER[i].name) === norm) return FREE_DIAMOND_FOREVER[i];
+    }
+    return null;
+  }
+
+  function isFreeDiamondForever(handleOrName) { return !!getFreeDiamondForever(handleOrName); }
+
+  // Vrai seulement après vérification approuvée par Steve lui-même.
+  function isFreeDiamondForeverVerified(handleOrName) {
+    if (!isFreeDiamondForever(handleOrName)) return false;
+    if (typeof window !== "undefined" && window.XchanGeHandles &&
+        typeof window.XchanGeHandles.isVerifiedHandle === "function") {
+      return window.XchanGeHandles.isVerifiedHandle(handleOrName);
+    }
+    return false;
+  }
+
   // Prix d'un badge pour un identifiant donné : 0 $ / Gratuit pour un
   // produit de Steve, prix public (BADGE_PRICES) pour les autres comptes.
   function priceForHandle(handle, badgeKey, period) {
+    if (isFreeDiamondForever(handle)) {
+      return { key: badgeKey, monthlyCad: 0, annualCad: 0, forSale: false, freeForLife: true,
+        noteFr: "Gratuit à vie — badge diamant offert à @JanieClermont (ordre de Steve, 8 déc. 2026), jamais facturé, jamais expiré.",
+        noteEn: "Free for life — diamond badge given to @JanieClermont (Steve's order, 8 Dec. 2026), never charged, never expires." };
+    }
     if (isSteveProduct(handle)) {
       return { key: badgeKey, monthlyCad: 0, annualCad: 0, forSale: false, freeForSteveProduct: true,
         noteFr: "Gratuit — produit de Steve (The Fame Corporation / Fame Software / R3R Production / XchanGe), badge diamant.",
@@ -237,6 +286,7 @@
   }
 
   function priceLabelForHandle(handle, badgeKey, period) {
+    if (isFreeDiamondForever(handle)) return lang() === "en" ? "Free for life" : "Gratuit à vie";
     if (isSteveProduct(handle)) return lang() === "en" ? "Free" : "Gratuit";
     return priceLabel(badgeKey, period);
   }
@@ -1215,6 +1265,7 @@
       return "diamond";
     }
     if (normalize(handle) === "stevefame") return "diamond";
+    if (isFreeDiamondForeverVerified(handle)) return "diamond";
     if (getSteveProduct(handle)) return "diamond";
     if (getCompanyByHandle(handle)) return "diamond";
     if (isWorldOrganizationAccount(handle)) return "blue";
@@ -1231,6 +1282,7 @@
     if (!name) return null;
     var norm = normalize(name);
     if (norm === "stevefame" || norm === "stevepronovost" || name === "Steve Fame") return "diamond";
+    if (isFreeDiamondForeverVerified(name)) return "diamond";
     if (getSteveProduct(name)) return "diamond";
     for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
       if (normalize(COMPANY_ACCOUNTS[i].name) === norm) return "diamond";
@@ -1532,6 +1584,10 @@
     STEVE_PRODUCTS: STEVE_PRODUCTS,
     getSteveProduct: getSteveProduct,
     isSteveProduct: isSteveProduct,
+    FREE_DIAMOND_FOREVER: FREE_DIAMOND_FOREVER,
+    getFreeDiamondForever: getFreeDiamondForever,
+    isFreeDiamondForever: isFreeDiamondForever,
+    isFreeDiamondForeverVerified: isFreeDiamondForeverVerified,
     priceForHandle: priceForHandle,
     priceLabelForHandle: priceLabelForHandle,
     COMPANY_ACCOUNTS: COMPANY_ACCOUNTS,
