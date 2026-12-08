@@ -793,3 +793,22 @@ body.xchange .drive-panel .drive-backups { margin-top: 8px; }
 /* --- Compression avant envoi (8 déc. 2026, Steve) --- */
 body.xchange .post-media-audio { width: 100%; margin: 8px 0; }
 body.xchange .composer-media-thumb audio { width: 120px; }
+
+/* --- Section « En chiffres » (8 déc. 2026, Steve) : compteurs réels,
+   locaux seulement. Cartes noires, rail rouge, chiffres blancs en gros. */
+body.xchange .chiffres-note { color: #c9c9c9; font-size: 14px; margin: 0 0 16px; }
+body.xchange .chiffres-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0 0 20px; }
+body.xchange .chiffre-card { background: #111; border: 1px solid #333; border-left: 3px solid #e10600; padding: 14px; margin: 0; }
+body.xchange .chiffre-card-total { border-left-width: 5px; }
+body.xchange .chiffre-num { font-size: 32px; font-weight: 800; color: #fff; margin: 0 0 4px; line-height: 1.1; }
+body.xchange .chiffre-label { color: #c9c9c9; font-size: 14px; margin: 0; }
+body.xchange .chiffre-sub { color: #8f8f8f; font-size: 12px; margin: 6px 0 0; }
+body.xchange .chiffres-table { width: 100%; border-collapse: collapse; margin: 0 0 12px; }
+body.xchange .chiffres-table th, body.xchange .chiffres-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #333; color: #fff; font-size: 15px; }
+body.xchange .chiffres-table th { color: #c9c9c9; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+body.xchange .chiffres-table tr.chiffres-today td { font-weight: 800; color: #fff; }
+body.xchange .chiffres-updated { color: #8f8f8f; font-size: 13px; }
+@media (max-width: 860px) {
+  body.xchange .chiffres-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  body.xchange .chiffre-num { font-size: 28px; }
+}
