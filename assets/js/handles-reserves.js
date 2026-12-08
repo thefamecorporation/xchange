@@ -91,6 +91,10 @@
      Royal Canadian Mounted Police, sigles et noms complets) :
      bloqués, badge bleu après vérification préalable approuvée
      par Steve lui-même. Total bloqué : 2 187 → 2 191.
+   - Même jour, 8 déc. 2026 : @RoyalFamily ajoutée
+     (CELEBRITY_NAMES) : bloquée, badge or après vérification
+     préalable approuvée par Steve lui-même. Total bloqué :
+     2 191 → 2 192.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -431,6 +435,10 @@
   "Prince William",
   "Kate Middleton",
   "Meghan Markle",
+  // @RoyalFamily — ordre de Steve, 8 déc. 2026 (même lot que les
+  // rappeurs US) : bloquée, badge or après vérification préalable
+  // approuvée par Steve lui-même.
+  "Royal Family",
   "Elvis Presley",
   "Marilyn Monroe",
   "Audrey Hepburn",
