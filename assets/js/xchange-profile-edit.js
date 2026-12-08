@@ -17,11 +17,12 @@
    @SteveFame) — le même formulaire sert aux deux.
    « Mes publications » : les posts du profil ont les MÊMES options que
    sur le fil (8 déc. 2026, Steve) — barre rouge v4.0.0 (J'aime /
-   Je n'aime pas / Triste / Fâché, Republier, Citer ; Traduction en
+   Je n'aime pas / Triste / Fâché, Republier ; Traduction en
    bouton texte rouge sous la barre, à droite ; pas de Commenter,
    pas de Copier / Partager), bouton du badge (Modifier / Effacer /
    Republier), texte en gros, médias, réponses. Même clé locale que
-   le fil.
+   le fil. Citer (❝) retiré du profil le 8 déc. 2026 (Steve : sert à
+   rien) — le fil garde Citer.
    v1.2.1 : liens des réseaux sociaux affichés un par ligne, espacés,
    sans « https:// » (www.facebook.com/…) — le href garde l'adresse
    complète. Sur les profils seulement (votre profil + carte créateur).
@@ -265,10 +266,11 @@
 
   /* « Mes publications » : les posts locaux de ce navigateur, sur le profil.
      Mêmes options que sur le fil (8 déc. 2026, Steve) : barre rouge
-     v4.0.0 (J'aime / Je n'aime pas / Triste / Fâché, Republier, Citer ;
+     v4.0.0 (J'aime / Je n'aime pas / Triste / Fâché, Republier ;
      Traduction en bouton texte rouge sous la barre, à droite ; pas de
      Commenter, pas de Copier / Partager), bouton du badge (Modifier /
      Effacer / Republier), texte en gros en haut, médias, réponses.
+     Citer retiré du profil le 8 déc. 2026 (Steve : sert à rien).
      Même clé locale que le fil : une modification ici se voit sur le fil. */
   var POSTS_KEY = "xchange-local-posts-v1";
 
@@ -295,10 +297,11 @@
   }
 
   /* Barre rouge des options v4.0.0 (8 déc. 2026, modèle de Steve) :
-     même que le fil — une seule ligne, rouge, en bas de l'image (ou
-     du texte sans média) : J'aime / Je n'aime pas / Triste / Fâché,
-     Republier, Citer. Traduction en bouton texte rouge sous la barre,
-     à droite. Pas de Commenter, pas de Copier / Partager. */
+     même que le fil, sauf Citer retiré (8 déc. 2026, Steve : sert à
+     rien) — une seule ligne, rouge, en bas de l'image (ou du texte
+     sans média) : J'aime / Je n'aime pas / Triste / Fâché, Republier.
+     Traduction en bouton texte rouge sous la barre, à droite.
+     Pas de Commenter, pas de Copier / Partager. */
   function profileBarHtml(p) {
     var vote = p.vote || (p.liked ? "like" : null);
     var tr = (typeof window !== "undefined" && window.XchanGeAutoTranslate) || null;
@@ -309,8 +312,7 @@
       "<button type='button' class='post-action-btn" + (vote === "dislike" ? " on" : "") + "' data-vote='dislike' aria-label='" + esc(t("Je n'aime pas", "Dislike")) + "' title='" + esc(t("Je n'aime pas", "Dislike")) + "'>👎</button>" +
       "<button type='button' class='post-action-btn" + (vote === "sad" ? " on" : "") + "' data-vote='sad' aria-label='" + esc(t("Triste", "Sad")) + "' title='" + esc(t("Triste", "Sad")) + "'>😢</button>" +
       "<button type='button' class='post-action-btn" + (vote === "angry" ? " on" : "") + "' data-vote='angry' aria-label='" + esc(t("Fâché", "Angry")) + "' title='" + esc(t("Fâché", "Angry")) + "'>😡</button>" +
-      "<button type='button' class='post-action-btn' data-act='repost' aria-label='" + esc(t("Republier", "Repost")) + "' title='" + esc(t("Republier", "Repost")) + "'>↻</button>" +
-      "<button type='button' class='post-action-btn' data-act='quote' aria-label='" + esc(t("Citer", "Quote")) + "' title='" + esc(t("Citer", "Quote")) + "'>❝</button></div>" +
+      "<button type='button' class='post-action-btn' data-act='repost' aria-label='" + esc(t("Republier", "Repost")) + "' title='" + esc(t("Republier", "Repost")) + "'>↻</button></div>" +
       "<button type='button' class='post-translate-link' data-act='translate' aria-label='" + esc(trBtnLabel) + "' title='" + esc(trBtnLabel) + "'>" + esc(trBtnLabel) + "</button>";
   }
 
@@ -370,15 +372,6 @@
     art.querySelector("[data-act='repost']").addEventListener("click", function () {
       var posts = loadPosts();
       posts.unshift(profileRepostCopy(p));
-      savePosts(posts); renderMyPosts();
-    });
-    art.querySelector("[data-act='quote']").addEventListener("click", function () {
-      var quote = "« " + (p.text || "") + " » — " + t("vous", "you");
-      if (typeof window !== "undefined" && window.XchanGePublier) {
-        try { document.dispatchEvent(new CustomEvent("xchange-quote", { detail: { quote: quote } })); return; } catch (e) {}
-      }
-      var posts = loadPosts();
-      posts.unshift({ text: quote, date: profilePostDate(), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: [] });
       savePosts(posts); renderMyPosts();
     });
     art.querySelector("[data-act='translate']").addEventListener("click", function () {

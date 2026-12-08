@@ -575,13 +575,20 @@ body.xchange .post .post-media-video {
 .story-composer-actions { display: flex; gap: 8px; }
 .story-composer-actions button { flex: 1; padding: 12px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 700; }
 .story-composer-actions [data-story-publish] { background: #e10600; color: #fff; }
-.profile-posts { padding: 8px 20px 20px; }
-.profile-posts h4 { font-size: 20px; margin: 8px 0 12px; }
-.profile-post-item {
-  padding: 12px 0;
-  border-top: 1px solid #1c1c1c;
-}
-.profile-post-item:first-of-type { border-top: 0; }
+/* Posts du profil en pleine largeur comme le fil (8 déc. 2026, Steve) :
+   avant, .profile-posts avait 20 px de marge de chaque côté et chaque
+   post n'était qu'une ligne séparée par un filet — les posts du profil
+   étaient donc plus étroits que ceux du fil. Maintenant la liste sort
+   de la marge (pleine largeur de la carte, comme #feed), et chaque post
+   est une vraie carte .post du fil (fond, bordure, coin coupé, rail
+   rouge à gauche, texte 20 px, image 100 %) — il ne reste que le titre
+   « Mes publications » et les notes alignés à 20 px comme le reste du
+   profil. */
+.profile-posts { padding: 8px 0 20px; }
+.profile-posts > h4 { font-size: 20px; margin: 8px 20px 12px; }
+.profile-posts > p { margin-left: 20px; margin-right: 20px; }
+#my-profile-posts-list { display: flex; flex-direction: column; gap: 14px; }
+.profile-post-item { margin: 0; }
 /* Texte des posts du profil : en gros comme sur le fil (20 px, 8 déc. 2026). */
 .profile-post-text { font-size: 20px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
 .profile-post-item time { color: #bbb; font-size: 14px; }
