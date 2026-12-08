@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XchanGe — Drapeau personnalisé du Québec (fleurdelisé), 8 déc. 2026, Steve.
+     Créé à partir de l'image envoyée par Steve (6694_42_d12u.jpg).
+     HONNÊTETÉ : ce n'est PAS un emoji Unicode officiel — Unicode ne
+     reconnaît pas le Québec (pas de code pays ISO 3166-1), donc aucun
+     emoji drapeau Unicode officiel n'existe pour le Québec. C'est un
+     drapeau personnalisé XchanGe, en SVG vectoriel, affiché à la place
+     de la fleur de lys ⚜ partout où le pays Québec s'affiche au profil.
+     Le JPG d'origine ne peut pas être poussé par l'API GitHub (binaires
+     refusés) : ce SVG texte est poussable et net à toutes les tailles. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" width="540" height="360" role="img" aria-label="Drapeau du Québec">
+  <defs>
+    <g id="fleur" fill="#ffffff">
+      <path d="M50 8 C60 22 62 38 50 54 C38 38 40 22 50 8 Z"/>
+      <path d="M47 46 C36 32 22 32 20 44 C18 56 30 64 42 58 C46 56 48 52 47 46 Z"/>
+      <path d="M53 46 C64 32 78 32 80 44 C82 56 70 64 58 58 C54 56 52 52 53 46 Z"/>
+      <rect x="35" y="60" width="30" height="10" rx="2"/>
+      <path d="M50 70 C46 80 43 90 42 102 L50 95 L58 102 C57 90 54 80 50 70 Z"/>
+    </g>
+  </defs>
+  <rect width="540" height="360" fill="#003da5"/>
+  <rect x="240" y="0" width="60" height="360" fill="#ffffff"/>
+  <rect x="0" y="150" width="540" height="60" fill="#ffffff"/>
+  <use href="#fleur" transform="translate(90,36) scale(0.9)"/>
+  <use href="#fleur" transform="translate(360,36) scale(0.9)"/>
+  <use href="#fleur" transform="translate(90,216) scale(0.9)"/>
+  <use href="#fleur" transform="translate(360,216) scale(0.9)"/>
+</svg>

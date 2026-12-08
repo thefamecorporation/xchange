@@ -1,5 +1,5 @@
 /* ==========================================================================
-   XchanGe — Édition du profil v1.3.0 (8 déc. 2026)
+   XchanGe — Édition du profil v1.3.1 (8 déc. 2026)
    Steve peut modifier TOUTES les informations de son profil :
    photo de couverture, photo, nom, identifiant, biographie, ville
    actuelle, pays, date de naissance, numéro de téléphone, site Web et liens
@@ -15,14 +15,15 @@
    celui de son propre profil (profil local seulement).
    Deux portées : "mine" (carte « Votre profil ») et "creator" (carte
    @SteveFame) — le même formulaire sert aux deux.
-   v1.3.0 (8 déc. 2026, Steve) : champ Pays — liste déroulante de pays
-   (noms FR/EN, drapeau par emoji régional, Québec en tête de liste
-   avec son fleur de lys ⚜, le Québec n'ayant pas d'emoji drapeau
-   Unicode). Le drapeau + le nom du pays s'affichent sur la page
-   personnelle seulement (carte profil, sous le nom / identifiant /
-   badge, et dans la liste des infos) — jamais dans le fil, jamais
-   sur les posts. Le champ est créé par ce module si profils.html ne
-   le contient pas encore, pour ne pas toucher au HTML partagé.
+   v1.3.1 (8 déc. 2026, Steve) : drapeau personnalisé du Québec —
+   l'image envoyée par Steve devient un drapeau XchanGe en SVG
+   (assets/img/flag-quebec.svg), affiché à la place de la fleur de
+   lys ⚜ partout où le pays Québec s'affiche au profil. Ce n'est PAS
+   un emoji Unicode officiel : Unicode ne reconnaît pas le Québec
+   (pas de code pays ISO 3166-1), donc aucun emoji drapeau Unicode
+   officiel n'existe pour le Québec. Le JPG d'origine ne peut pas
+   être poussé par l'API GitHub (binaires refusés) : ce SVG texte
+   est poussable et net à toutes les tailles.
    Sauvegarde locale seulement (localStorage, ce navigateur) — comme les
    publications, le backend serveur qui synchronisera les profils est à
    venir (Kit1). L'identifiant est vérifié avec XchanGeHandles.checkHandle
@@ -61,8 +62,10 @@
 
   /* Pays (8 déc. 2026, Steve) : [code ISO 3166-1 alpha-2, nom français,
      nom anglais]. Le Québec n'est pas un pays mais Steve l'a demandé
-     dans la liste : code « QC », drapeau fleur de lys ⚜ (aucun emoji
-     drapeau Unicode n'existe pour le Québec). Le pays est stocké par
+     dans la liste : code « QC », drapeau personnalisé XchanGe en SVG
+     (assets/img/flag-quebec.svg, fleurdelisé créé à partir de l'image
+     envoyée par Steve) — aucun emoji drapeau Unicode n'existe pour le
+     Québec, Unicode ne le reconnaissant pas. Le pays est stocké par
      son code : l'affichage suit la langue courante (FR/EN). */
   var COUNTRIES = [
     ["QC", "Québec", "Quebec"],
@@ -271,7 +274,9 @@
     return null;
   }
   /* Drapeau : emoji régional pour les codes ISO (CA → 🇨🇦), fleur de
-     lys ⚜ pour le Québec (QC), rien pour un code inconnu. */
+     lys ⚜ pour le Québec (QC) en version texte seulement, rien pour
+     un code inconnu. La version affichée au profil utilise
+     flagHtmlForCountry (image SVG pour le Québec). */
   function flagForCountry(code) {
     var c = String(code == null ? "" : code).trim().toUpperCase();
     if (c === "QC") return "⚜";
@@ -279,16 +284,41 @@
     return String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65,
       0x1F1E6 + c.charCodeAt(1) - 65);
   }
+  /* Drapeau personnalisé du Québec (8 déc. 2026, Steve) : le fleurdelisé
+     en SVG (assets/img/flag-quebec.svg), créé à partir de l'image
+     envoyée par Steve. Ce n'est PAS un emoji Unicode officiel —
+     Unicode ne reconnaît pas le Québec, donc aucun emoji drapeau
+     Unicode officiel n'existe pour lui. Pour les autres pays, l'emoji
+     régional ; rien pour un code inconnu. Retourne du HTML (balise
+     <img> pour le Québec), à insérer avec innerHTML. */
+  var FLAG_QUEBEC_URL = "assets/img/flag-quebec.svg";
+  function flagHtmlForCountry(code) {
+    var c = String(code == null ? "" : code).trim().toUpperCase();
+    if (c === "QC") return "<img class=\"profile-country-flag-img\" src=\"" +
+      FLAG_QUEBEC_URL + "\" alt=\"Drapeau du Québec\">";
+    return flagForCountry(c);
+  }
   function countryName(code, lang) {
     var e = countryEntry(code);
     if (!e) return "";
     return lang === "en" ? e.en : e.fr;
   }
-  /* « 🇨🇦 Canada » / « ⚜ Québec » — vide si aucun pays choisi. */
+  /* « 🇨🇦 Canada » / « ⚜ Québec » — vide si aucun pays choisi.
+     Version texte seulement (tests, listes) ; l'affichage au profil
+     utilise countryDisplayHtml. */
   function countryDisplay(code, lang) {
     var name = countryName(code, lang);
     if (!name) return "";
     var flag = flagForCountry(code);
+    return flag ? flag + " " + name : name;
+  }
+  /* « 🇨🇦 Canada » / « [drapeau SVG] Québec » — vide si aucun pays
+     choisi. Version HTML pour l'affichage au profil (innerHTML) : le
+     Québec y montre son drapeau personnalisé, pas la fleur de lys. */
+  function countryDisplayHtml(code, lang) {
+    var name = countryName(code, lang);
+    if (!name) return "";
+    var flag = flagHtmlForCountry(code);
     return flag ? flag + " " + name : name;
   }
 
@@ -457,7 +487,9 @@
     var s = document.createElement("style");
     s.id = "xchange-country-style";
     s.textContent = ".profile-country{margin:.2rem 0 0;font-size:1rem;line-height:1.4}" +
-      ".profile-country-flag{font-size:1.3rem;margin-right:.35rem}";
+      ".profile-country-flag{font-size:1.3rem;margin-right:.35rem}" +
+      ".profile-country-flag-img{width:1.5em;height:1em;vertical-align:-.12em;margin-right:.35rem;" +
+      "border:1px solid rgba(255,255,255,.3);border-radius:2px}";
     head.appendChild(s);
   }
   function countryIds(prefix) {
@@ -497,12 +529,12 @@
   function renderCountry(prefix, code) {
     var els = ensureCountryElements(prefix);
     if (!els) return;
-    var display = countryDisplay(code, lang());
+    var display = countryDisplayHtml(code, lang());
     if (els.line) {
-      els.line.textContent = display;
+      els.line.innerHTML = display;
       els.line.hidden = !display;
     }
-    if (els.info) els.info.textContent = display;
+    if (els.info) els.info.innerHTML = display;
   }
 
   /* Remplit la carte « Votre profil » avec le profil enregistré. */
@@ -1258,9 +1290,13 @@
       validateProfile: validateProfile, validUrl: validUrl, validPhone: validPhone,
       normalizeHandle: normalizeHandle, COUNTRIES: COUNTRIES,
       countryEntry: countryEntry, flagForCountry: flagForCountry,
-      countryName: countryName, countryDisplay: countryDisplay };
+      flagHtmlForCountry: flagHtmlForCountry, FLAG_QUEBEC_URL: FLAG_QUEBEC_URL,
+      countryName: countryName, countryDisplay: countryDisplay,
+      countryDisplayHtml: countryDisplayHtml };
   }
   if (typeof window !== "undefined") window.XchanGeProfileEdit = { validateProfile: validateProfile,
     COUNTRIES: COUNTRIES, countryEntry: countryEntry, flagForCountry: flagForCountry,
-    countryName: countryName, countryDisplay: countryDisplay };
+    flagHtmlForCountry: flagHtmlForCountry, FLAG_QUEBEC_URL: FLAG_QUEBEC_URL,
+    countryName: countryName, countryDisplay: countryDisplay,
+    countryDisplayHtml: countryDisplayHtml };
 })();
