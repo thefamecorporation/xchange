@@ -686,8 +686,18 @@
   // refuse tout identifiant qui ne figure pas dans HISTORICAL_PERSON_NAMES
   // (handles-reserves.js), liste qui ne contient que des personnes
   // décédées — aucune personne vivante ne peut donc recevoir le badge vert.
-  // Ces 3 comptes sont les comptes historiques de XchanGe ; ils ne
+  // Ces 15 comptes sont les comptes historiques de XchanGe ; ils ne
   // peuvent pas être pris par un autre utilisateur (identifiants bloqués).
+  // Description du Petit Robert : chaque compte porte les champs
+  // descriptionRobertFr / descriptionRobertEn (VIDES pour l'instant) et
+  // robertRef (référence bibliographique). Le texte intégral du Petit
+  // Robert des noms propres n'est pas consultable librement en ligne
+  // (ouvrage imprimé ; édition numérique par abonnement ; exemplaire
+  // Internet Archive en prêt contrôlé, compte requis) : les descriptions
+  // exactes du dictionnaire seront copiées quand Steve fournira l'ouvrage
+  // ou un accès. Rien n'est inventé, rien n'est attribué à tort au Robert :
+  // les biographies actuelles viennent de Wikipedia / Britannica (sources
+  // citées dans chaque compte).
   var HISTORICAL_ACCOUNTS_KEY = "xchange-historical-accounts-v1";
   var HISTORICAL_ACCOUNTS_SEED = [
     { handle: "@AlbertEinstein", normalizedHandle: "alberteinstein", name: "Albert Einstein",
@@ -705,6 +715,9 @@
       bioEn: "German-born theoretical physicist, author of the theory of relativity. In 1905, his 'miracle year', he published four landmark papers (photoelectric effect, Brownian motion, special relativity, mass-energy equivalence). 1921 Nobel Prize in Physics for the photoelectric effect.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Einstein_1921_by_F_Schmutzer_-_restoration.jpg",
       photoCredit: "Portrait 1921 par Ferdinand Schmutzer, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Albert_Einstein", "https://www.britannica.com/biography/Albert-Einstein", "https://www.nobelprize.org/prizes/physics/1921/einstein/questions-and-answers/"] },
     { handle: "@NicolasTesla", normalizedHandle: "nicolastesla", name: "Nikola Tesla",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -721,6 +734,9 @@
       bioEn: "Serbian-American inventor and engineer, known for his contributions to the modern alternating current (AC) electricity supply system. His AC induction motor and polyphase patents, licensed by Westinghouse in 1888, became the cornerstone of the polyphase system. He invented the Tesla coil in 1891. The SI unit of magnetic flux density, the tesla, was named in his honour in 1960.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/7/79/Tesla_circa_1890.jpeg",
       photoCredit: "Portrait vers 1890, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Nikola_Tesla", "https://www.britannica.com/biography/Nikola-Tesla"] },
     { handle: "@NapoleonBonaparte", normalizedHandle: "napoleonbonaparte", name: "Napoleon Bonaparte",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -737,6 +753,9 @@
       bioEn: "French general and statesman, key figure of the French Revolution. First Consul from 1799 to 1804, he crowned himself Emperor of the French in December 1804. He reformed education, promulgated the Civil Code (Napoleonic Code, 1804) and led the Napoleonic Wars. Abdicated in 1814, returned in 1815 (Hundred Days), then exiled to Saint Helena, where he died in 1821.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/5/50/Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg",
       photoCredit: "Jacques-Louis David, L'Empereur Napoléon dans son cabinet aux Tuileries (1812), domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Napoleon", "https://www.britannica.com/biography/Napoleon-I"] },
     { handle: "@CharlesDeGaulle", normalizedHandle: "charlesdegaulle", name: "Charles de Gaulle",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -753,6 +772,9 @@
       bioEn: "French general and statesman, he led Free France against Nazi Germany and the Vichy regime during World War II, then chaired the Provisional Government from 1944 to 1946. Recalled in 1958, he founded the Fifth Republic and became its first president, serving from 1959 to 1969.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/9/9d/De_Gaulle-OWI_%28cropped%29_%28c%29%282%29.jpg",
       photoCredit: "Portrait 1942, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Charles_de_Gaulle", "https://www.britannica.com/biography/Charles-de-Gaulle"] },
     { handle: "@MargaretThatcher", normalizedHandle: "margaretthatcher", name: "Margaret Thatcher",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -769,6 +791,9 @@
       bioEn: "British stateswoman, Prime Minister of the United Kingdom from 1979 to 1990 and Leader of the Conservative Party from 1975 to 1990. She was the first woman to hold the office and the longest-serving British prime minister of the 20th century. Her policies, known as Thatcherism, transformed the British economy.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/3/3d/Margaret_Thatcher_stock_portrait_%28cropped%29.jpg",
       photoCredit: "Portrait officiel, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Margaret_Thatcher", "https://www.britannica.com/biography/Margaret-Thatcher"] },
     { handle: "@JohnAMacdonald", normalizedHandle: "johnamacdonald", name: "John A. Macdonald",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -785,6 +810,9 @@
       bioEn: "First prime minister of Canada, serving from 1867 to 1873 and from 1878 until his death in 1891. He was the dominant figure of Canadian Confederation, led the building of the Canadian Pacific Railway and defined the National Policy.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/7/71/John_A_Macdonald_%28ca._1875%29.jpg",
       photoCredit: "Portrait vers 1875, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/John_A._Macdonald", "https://www.britannica.com/biography/John-A-Macdonald"] },
     { handle: "@SamuelMorse", normalizedHandle: "samuelmorse", name: "Samuel Morse",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -801,6 +829,9 @@
       bioEn: "American inventor and painter. After establishing his reputation as a portrait painter, Morse, in his middle age, contributed to the invention of a single-wire telegraph system. He was a co-developer and the namesake of Morse code in 1837 and helped to develop the commercial use of telegraphy.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/e/ef/Samuel_Morse.jpg",
       photoCredit: "Portrait, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Samuel_Morse", "https://www.britannica.com/biography/Samuel-F-B-Morse"] },
     { handle: "@AlanTuring", normalizedHandle: "alanturing", name: "Alan Turing",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -817,6 +848,9 @@
       bioEn: "English mathematician and logician widely regarded as the father of theoretical computer science. He formalised the concepts of algorithm and computation with the Turing machine, and his contributions to cryptanalysis helped the Allies decipher messages encrypted by the German Enigma machine.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/c/ce/Alan_turing_header.jpg",
       photoCredit: "Portrait, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Alan_Turing", "https://www.britannica.com/biography/Alan-Turing"] },
     { handle: "@AdaLovelace", normalizedHandle: "adalovelace", name: "Ada Lovelace",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -833,6 +867,9 @@
       bioEn: "English mathematician and writer chiefly known for work on Charles Babbage's proposed mechanical general-purpose computer, the Analytical Engine. She was the first to recognise the machine had applications beyond pure calculation and is often considered the first computer programmer.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/4/4c/Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped.png",
       photoCredit: "Daguerréotype par Antoine Claudet, 1843, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Ada_Lovelace", "https://www.britannica.com/biography/Ada-Lovelace"] },
     { handle: "@LouisXIV", normalizedHandle: "louisxiv", name: "Louis XIV",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -849,6 +886,9 @@
       bioEn: "Louis XIV, known as the 'Sun King', was King of France from 14 May 1643 until his death in 1715. He is the longest-reigning monarch in history, reigning for 72 years. He made Versailles the centre of power, embodied absolute monarchy and marked a golden age of French culture in Europe.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/5/5f/Louis_XIV_of_France.jpg",
       photoCredit: "Portrait par Hyacinthe Rigaud, 1701, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Louis_XIV", "https://www.britannica.com/biography/Louis-XIV"] },
     { handle: "@QueenVictoria", normalizedHandle: "queenvictoria", name: "Queen Victoria",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -865,6 +905,9 @@
       bioEn: "Queen of the United Kingdom of Great Britain and Ireland from 20 June 1837 until her death in 1901. Her reign of 63 years constituted the Victorian era, a period of industrial, political, scientific and military change marked by a great expansion of the British Empire.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Queen_Victoria_by_Bassano.jpg",
       photoCredit: "Portrait par Alexander Bassano, 1882, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Queen_Victoria", "https://www.britannica.com/biography/Victoria-queen-of-United-Kingdom"] },
     { handle: "@ElizabethII", normalizedHandle: "elizabethii", name: "Elizabeth II",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -881,6 +924,9 @@
       bioEn: "Queen of the United Kingdom and other Commonwealth realms from 6 February 1952 until her death in 2022. Her reign of 70 years and 214 days is the longest of any British monarch and the longest of any queen regnant in history.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/1/11/Queen_Elizabeth_II_official_portrait_for_1959_tour_%28retouched%29_%28cropped%29_%283-to-4_aspect_ratio%29.jpg",
       photoCredit: "Portrait officiel de la tournée de 1959, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Elizabeth_II", "https://www.britannica.com/biography/Elizabeth-II"] },
     { handle: "@Charlemagne", normalizedHandle: "charlemagne", name: "Charlemagne",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -897,6 +943,9 @@
       bioEn: "King of the Franks from 768, King of the Lombards from 774, and Emperor from 800, Charlemagne united most of Western and Central Europe. He was the first recognised emperor to rule from the west after the fall of the Western Roman Empire, and his reign marked the Carolingian Renaissance.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/f/fb/Charlemagne_denier_Mayence_812_814.jpg",
       photoCredit: "Denier de Charlemagne, Mayence, 812-814 (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Charlemagne", "https://www.britannica.com/biography/Charlemagne"] },
     { handle: "@CatherineTheGreat", normalizedHandle: "catherinethegreat", name: "Catherine the Great",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -913,6 +962,9 @@
       bioEn: "Catherine II, known as Catherine the Great, was Empress of Russia from 9 July 1762 until her death in 1796. Her reign of over 34 years saw an era of prosperity during the Enlightenment in which many new cities, universities and theatres were established, and the Russian Empire expanded greatly.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/7/72/Catherine_II_after_Roslin%2C_Rokotov_%281780s%2C_Kunsthistorisches_Museum%29.jpg",
       photoCredit: "Portrait d'après Alexander Roslin, années 1780, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Catherine_the_Great", "https://www.britannica.com/biography/Catherine-II"] },
     { handle: "@NicolausCopernicus", normalizedHandle: "nicolauscopernicus", name: "Nicolaus Copernicus",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -929,6 +981,9 @@
       bioEn: "Renaissance polymath who formulated a model of the universe that placed the Sun rather than Earth at its center. The publication of Copernicus's model in his book De revolutionibus orbium coelestium, just before his death in 1543, was a major event in the history of science, triggering the Copernican Revolution.",
       photo: "https://upload.wikimedia.org/wikipedia/commons/e/e2/Nikolaus_Kopernikus_MOT.jpg",
       photoCredit: "Portrait, domaine public (Wikimedia Commons).",
+      descriptionRobertFr: "",
+      descriptionRobertEn: "",
+      robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
       sources: ["https://en.wikipedia.org/wiki/Nicolaus_Copernicus", "https://www.britannica.com/biography/Nicolaus-Copernicus"] }
   ];
   var HISTORICAL_ACCOUNTS = HISTORICAL_ACCOUNTS_SEED.slice();
