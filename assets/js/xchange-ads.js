@@ -7,7 +7,7 @@
      chaque carte pointe vers le portail du produit, et chaque carte porte
      le lien « R3R Production » vers https://thefamecorporation.github.io/r3rproduction/
    - ORGANIQUE SEULEMENT (décision de Steve, 6 déc. 2026) : aucune publicité
-     payante, aucun paiement, aucune publicité Meta payante, aucun suivi,
+     payante, aucun paiement, aucune publicité payante, aucun suivi,
      aucun envoi au serveur. Les cartes défilent dans le fil XchanGe, en
      local, dans ce navigateur seulement.
    - Rotation automatique : une publicité chaque minute pile

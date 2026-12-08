@@ -148,7 +148,7 @@
         "version-auto": "Date de version relue (fame-version.js : version.json, sinon document.lastModified) — aucune date inventée.",
         "auto-sync": "Synchronisation FameSync relue (site-data.json des 16 sites) : les portails se mettent à jour depuis les données, section vide si l'information manque.",
         "connecteur-statut": "Statut des connecteurs relu dans le registre des 300 (6/300 calibrés) — à confirmer en direct.",
-        "publicite-meta": "Publicité Meta préparée (concept, langue, visuel) : organique seulement pour l'instant, rien lancé, rien dépensé sans décision de Steve.",
+        "publicites-preparees": "Publicité préparée (concept, langue, visuel) : organique seulement pour l'instant, rien lancé, rien dépensé sans décision de Steve.",
         "publicite-xchange": "Publicité XchanGe préparée (produit, slogan FR/EN, image) : rotation automatique, une par minute.",
         "pochette-album": "Pochette préparée : logo Parental Advisory à 15 %, sans cacher les textes — à vérifier visuellement.",
         "lecteur-45tours": "Lecteur 45 tours vérifié : pochette en cercle sur le vinyle, change à chaque chanson.",

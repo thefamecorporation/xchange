@@ -55,7 +55,7 @@
     "creation-combinee":   { site: "omega-ai", mode: "serveur", route: "/api/omega/generate (image+song+video)", description: "Créer MP3 + JPG + MP4 en même temps : 3 sous-tâches, une par format" },
     "mastering-audio":     { site: "omega-ai", mode: "serveur", route: "/api/omega/master", description: "Hyper-mastering d'un fichier audio existant" },
     /* --- Contenu, publications, vérifications --- */
-    "publication-sociale": { site: "relay",    mode: "local",  description: "Diffuser une publication organique (Facebook, Instagram, Threads)" },
+    "publication-sociale": { site: "relay",    mode: "local",  description: "Diffuser une publication organique" },
     "contenu-label":       { site: "r3rproduction", mode: "local", description: "Contenu du label : sortie, catalogue MP3 collectif" },
     "catalogue-logiciels": { site: "famesoftware", mode: "local", description: "Présenter les 6 applications, leurs prix et leurs versions" },
     "vitrine-groupe":      { site: "thefamecorporation", mode: "local", description: "Vision, feuille de route et présentation du groupe" },
@@ -91,7 +91,7 @@
     "ordre-trading":       { site: "marketpulse", mode: "serveur", route: "serveur NDAX (session Steve + limites)", description: "Ordre de trading réel (max 10 $ par ordre, 5 ordres/jour, retraits interdits)" },
     "paiement-mp3":        { site: "r3rproduction", mode: "serveur", route: "PayPal MP3 — aucun parcours branché", description: "Paiement d'un MP3 (grille 0,50 $ / 1,79 $ / 4,20 $ CA)" },
     "paiement-abonnement": { site: "business-ultimum", mode: "serveur", route: "aucun parcours de paiement branché", description: "Paiement d'un abonnement (Business Ultimum, WB1, badges XchanGe)" },
-    "publicite-meta":      { site: "relay",    mode: "local",  description: "Publicités Meta (3 concepts ; organique seulement pour l'instant, rien lancé, rien dépensé)" },
+    "publicites-preparees": { site: "relay",    mode: "local",  description: "Publicités préparées (3 concepts ; organique seulement pour l'instant, rien lancé, rien dépensé)" },
     /* --- Système : connecteurs, versions, auto-sync --- */
     "connecteur-statut":   { site: "famesoftware", mode: "local", description: "Registre des 300 connecteurs : statut, latence, lien" },
     "app-connect":         { site: "famesoftware", mode: "serveur", route: "App Connect — à venir, n'existe pas", description: "App Connect : couche de liaison / tableau de bord central des 300 connecteurs" },
@@ -185,7 +185,7 @@
     [/booking|concert|show|spectacle/i, "booking-artiste"],
     [/pin|session|connexion|connecte|appareil de confiance/i, "connexion-compte"],
     [/paiement|payer|abonnement/i, "paiement-abonnement"],
-    [/publicit|ads\b/i, "publicite-meta"],
+    [/publicit|ads\b/i, "publicites-preparees"],
     [/connecteur/i, "connecteur-statut"],
     [/paroles/i, "paroles-titres"],
     [/pochette/i, "pochette-album"],
