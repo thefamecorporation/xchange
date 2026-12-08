@@ -802,6 +802,14 @@ body.xchange .exchange-strip .ticker-logo {
   height: 22px; width: 22px; object-fit: contain; flex-shrink: 0;
   background: #fff; border-radius: 50%; padding: 2px; margin: 0 4px;
 }
+/* Québec dans le bandeau (8 déc. 2026, Steve) : drapeau fleurdelisé
+   (assets/img/flag-quebec.svg, drapeau personnalisé XchanGe — pas un
+   emoji Unicode, il n'en existe pas pour le Québec), à la hauteur du
+   texte du bandeau, devant « Le Québec est un Pays dans XchanGe ». */
+body.xchange .exchange-strip .ticker-flag-quebec {
+  height: 20px; width: auto; flex-shrink: 0; margin: 0 8px 0 0;
+  border-radius: 2px; vertical-align: middle;
+}
 
 /* --- Stockage R2 + Google Drive (8 déc. 2026, Steve) --- */
 body.xchange .publish-sheet-storage {

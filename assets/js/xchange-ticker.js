@@ -1,10 +1,14 @@
-/* XchanGe — Bandeau défilant : bienvenue, scores sports, cotes boursières
-   (8 déc. 2026, Steve).
-   Le bandeau (.exchange-strip) alterne 3 segments, 30 s chacun :
+/* XchanGe — Bandeau défilant : bienvenue, Québec, scores sports,
+   cotes boursières (8 déc. 2026, Steve).
+   Le bandeau (.exchange-strip) alterne 4 segments, 30 s chacun :
      1. « Welcome to everyone on XchanGe ...!!!! » (texte déjà dans la page)
-     2. Scores sports du jour — matchs en cours et terminés seulement
+     2. « Le Québec est un Pays dans XchanGe » (8 déc. 2026, Steve) —
+        avec le drapeau du Québec (assets/img/flag-quebec.svg, drapeau
+        personnalisé XchanGe — pas un emoji Unicode, il n'en existe pas
+        pour le Québec). Segment toujours présent, sans donnée externe.
+     3. Scores sports du jour — matchs en cours et terminés seulement
         (NFL, NBA, WNBA, NHL, MLB, CFL, Soccer, WHL)
-     3. Cotes boursières mondiales (Dow, S&P 500, Nasdaq, TSX, FTSE 100,
+     4. Cotes boursières mondiales (Dow, S&P 500, Nasdaq, TSX, FTSE 100,
         DAX, CAC 40, Nikkei 225)
    Scores : « Logo score vs Logo score » — logo de l'équipe, son score,
    « vs », logo de l'autre équipe, son score. Aucun nom d'équipe en texte.
@@ -26,6 +30,12 @@
   "use strict";
 
   var WELCOME = "Welcome to everyone on XchanGe ...!!!!";
+  /* Québec (8 déc. 2026, Steve) : « Le Québec est un Pays dans XchanGe »
+     avec le drapeau du Québec. Le drapeau est le SVG personnalisé
+     XchanGe (assets/img/flag-quebec.svg) — pas un emoji Unicode, il
+     n'en existe pas pour le Québec (pas de code pays ISO 3166-1). */
+  var QUEBEC_TEXT = "Le Québec est un Pays dans XchanGe";
+  var QUEBEC_FLAG_URL = "assets/img/flag-quebec.svg";
   var SEGMENT_MS = 30000; /* 30 s par segment */
   var REFRESH_MS = 60 * 1000; /* auto-mise à jour en temps réel : 60 s,
     sans recharger la page (8 déc. 2026, Steve) — les données sont
@@ -228,6 +238,12 @@
     return padSegment(WELCOME);
   }
 
+  function buildQuebecHtml() {
+    return padSegment("<img class=\"ticker-flag-quebec\" src=\"" +
+      esc(QUEBEC_FLAG_URL) + "\" alt=\"Drapeau du Québec\" loading=\"lazy\"> " +
+      esc(QUEBEC_TEXT));
+  }
+
   /* --- Chargement des données --- */
 
   var cache = { sports: [], quotes: [], ts: 0 };
@@ -298,6 +314,9 @@
 
   function segments() {
     var list = [{ id: "welcome", html: welcomeHtml || buildWelcomeHtml() }];
+    /* Québec : toujours présent, sans donnée externe — il apparaît à
+       chaque rotation, même si Sports et Bourse sont sautés (panne). */
+    list.push({ id: "quebec", html: buildQuebecHtml() });
     if (cache.sports.length) list.push({ id: "sports", html: buildSportsHtml(cache.sports) });
     if (cache.quotes.length) list.push({ id: "quotes", html: buildQuotesHtml(cache.quotes) });
     return list;
@@ -358,7 +377,9 @@
       _parseEspn: parseEspn, _parseSofa: parseSofa, _parseStooq: parseStooq,
       _formatGame: formatGame, _formatQuote: formatQuote,
       _buildSportsHtml: buildSportsHtml, _buildQuotesHtml: buildQuotesHtml,
-      _todayKey: todayKey, _cache: cache, WELCOME: WELCOME
+      _buildQuebecHtml: buildQuebecHtml,
+      _todayKey: todayKey, _cache: cache, WELCOME: WELCOME,
+      QUEBEC_TEXT: QUEBEC_TEXT, QUEBEC_FLAG_URL: QUEBEC_FLAG_URL
     };
   }
 })();
