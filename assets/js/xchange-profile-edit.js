@@ -1,11 +1,28 @@
 /* ==========================================================================
-   XchanGe — Édition du profil v1.2.2 (8 déc. 2026, capture de Steve)
+   XchanGe — Édition du profil v1.3.0 (8 déc. 2026)
    Steve peut modifier TOUTES les informations de son profil :
    photo de couverture, photo, nom, identifiant, biographie, ville
-   actuelle, date de naissance, numéro de téléphone, site Web et liens
+   actuelle, pays, date de naissance, numéro de téléphone, site Web et liens
    vers d'autres réseaux sociaux. L'affichage du profil (couverture,
    photo ronde, nom, infos, publications) est dans profils.html +
    xchange-pages.css. Les champs vides restent vides : rien n'est inventé.
+   Sauvegarde locale seulement (localStorage, ce navigateur) — comme les
+   publications, le backend serveur qui synchronisera les profils est à
+   venir (Kit1). L'identifiant est vérifié avec XchanGeHandles.checkHandle
+   quand le module est chargé : un identifiant bloqué ou réservé à un
+   autre est refusé, avec le message du module. Exception : @SteveFame /
+   @StevePronovost, réservés à Steve, acceptés ici car cet éditeur est
+   celui de son propre profil (profil local seulement).
+   Deux portées : "mine" (carte « Votre profil ») et "creator" (carte
+   @SteveFame) — le même formulaire sert aux deux.
+   v1.3.0 (8 déc. 2026, Steve) : champ Pays — liste déroulante de pays
+   (noms FR/EN, drapeau par emoji régional, Québec en tête de liste
+   avec son fleur de lys ⚜, le Québec n'ayant pas d'emoji drapeau
+   Unicode). Le drapeau + le nom du pays s'affichent sur la page
+   personnelle seulement (carte profil, sous le nom / identifiant /
+   badge, et dans la liste des infos) — jamais dans le fil, jamais
+   sur les posts. Le champ est créé par ce module si profils.html ne
+   le contient pas encore, pour ne pas toucher au HTML partagé.
    Sauvegarde locale seulement (localStorage, ce navigateur) — comme les
    publications, le backend serveur qui synchronisera les profils est à
    venir (Kit1). L'identifiant est vérifié avec XchanGeHandles.checkHandle
@@ -35,11 +52,244 @@
   var MAX_PHOTO_BYTES = 2 * 1024 * 1024;
   var MAX_PHOTO_PX = 320;
 
-  var FIELDS = ["name", "handle", "bio", "photo", "cover", "city", "birthdate", "phone", "website"];
+  var FIELDS = ["name", "handle", "bio", "photo", "cover", "city", "country", "birthdate", "phone", "website"];
 
   function blankProfile() {
-    return { name: "", handle: "", bio: "", photo: "", cover: "", city: "", birthdate: "",
+    return { name: "", handle: "", bio: "", photo: "", cover: "", city: "", country: "", birthdate: "",
       phone: "", website: "", social: ["", "", ""] };
+  }
+
+  /* Pays (8 déc. 2026, Steve) : [code ISO 3166-1 alpha-2, nom français,
+     nom anglais]. Le Québec n'est pas un pays mais Steve l'a demandé
+     dans la liste : code « QC », drapeau fleur de lys ⚜ (aucun emoji
+     drapeau Unicode n'existe pour le Québec). Le pays est stocké par
+     son code : l'affichage suit la langue courante (FR/EN). */
+  var COUNTRIES = [
+    ["QC", "Québec", "Quebec"],
+    ["AF", "Afghanistan", "Afghanistan"],
+    ["ZA", "Afrique du Sud", "South Africa"],
+    ["AL", "Albanie", "Albania"],
+    ["DZ", "Algérie", "Algeria"],
+    ["DE", "Allemagne", "Germany"],
+    ["AD", "Andorre", "Andorra"],
+    ["AO", "Angola", "Angola"],
+    ["AG", "Antigua-et-Barbuda", "Antigua and Barbuda"],
+    ["SA", "Arabie saoudite", "Saudi Arabia"],
+    ["AR", "Argentine", "Argentina"],
+    ["AM", "Arménie", "Armenia"],
+    ["AU", "Australie", "Australia"],
+    ["AT", "Autriche", "Austria"],
+    ["AZ", "Azerbaïdjan", "Azerbaijan"],
+    ["BS", "Bahamas", "Bahamas"],
+    ["BH", "Bahreïn", "Bahrain"],
+    ["BD", "Bangladesh", "Bangladesh"],
+    ["BB", "Barbade", "Barbados"],
+    ["BE", "Belgique", "Belgium"],
+    ["BZ", "Belize", "Belize"],
+    ["BJ", "Bénin", "Benin"],
+    ["BT", "Bhoutan", "Bhutan"],
+    ["BY", "Biélorussie", "Belarus"],
+    ["BO", "Bolivie", "Bolivia"],
+    ["BA", "Bosnie-Herzégovine", "Bosnia and Herzegovina"],
+    ["BW", "Botswana", "Botswana"],
+    ["BR", "Brésil", "Brazil"],
+    ["BN", "Brunéi", "Brunei"],
+    ["BG", "Bulgarie", "Bulgaria"],
+    ["BF", "Burkina Faso", "Burkina Faso"],
+    ["BI", "Burundi", "Burundi"],
+    ["KH", "Cambodge", "Cambodia"],
+    ["CM", "Cameroun", "Cameroon"],
+    ["CA", "Canada", "Canada"],
+    ["CV", "Cap-Vert", "Cabo Verde"],
+    ["CF", "République centrafricaine", "Central African Republic"],
+    ["CL", "Chili", "Chile"],
+    ["CN", "Chine", "China"],
+    ["CY", "Chypre", "Cyprus"],
+    ["CO", "Colombie", "Colombia"],
+    ["KM", "Comores", "Comoros"],
+    ["CG", "République du Congo", "Republic of the Congo"],
+    ["CD", "République démocratique du Congo", "Democratic Republic of the Congo"],
+    ["KR", "Corée du Sud", "South Korea"],
+    ["KP", "Corée du Nord", "North Korea"],
+    ["CR", "Costa Rica", "Costa Rica"],
+    ["CI", "Côte d’Ivoire", "Côte d'Ivoire"],
+    ["HR", "Croatie", "Croatia"],
+    ["CU", "Cuba", "Cuba"],
+    ["DK", "Danemark", "Denmark"],
+    ["DJ", "Djibouti", "Djibouti"],
+    ["DM", "Dominique", "Dominica"],
+    ["EG", "Égypte", "Egypt"],
+    ["AE", "Émirats arabes unis", "United Arab Emirates"],
+    ["EC", "Équateur", "Ecuador"],
+    ["ER", "Érythrée", "Eritrea"],
+    ["ES", "Espagne", "Spain"],
+    ["EE", "Estonie", "Estonia"],
+    ["US", "États-Unis", "United States"],
+    ["ET", "Éthiopie", "Ethiopia"],
+    ["FJ", "Fidji", "Fiji"],
+    ["FI", "Finlande", "Finland"],
+    ["FR", "France", "France"],
+    ["GA", "Gabon", "Gabon"],
+    ["GM", "Gambie", "Gambia"],
+    ["GE", "Géorgie", "Georgia"],
+    ["GH", "Ghana", "Ghana"],
+    ["GR", "Grèce", "Greece"],
+    ["GD", "Grenade", "Grenada"],
+    ["GT", "Guatemala", "Guatemala"],
+    ["GN", "Guinée", "Guinea"],
+    ["GQ", "Guinée équatoriale", "Equatorial Guinea"],
+    ["GW", "Guinée-Bissau", "Guinea-Bissau"],
+    ["GY", "Guyana", "Guyana"],
+    ["HT", "Haïti", "Haiti"],
+    ["HN", "Honduras", "Honduras"],
+    ["HU", "Hongrie", "Hungary"],
+    ["IN", "Inde", "India"],
+    ["ID", "Indonésie", "Indonesia"],
+    ["IQ", "Irak", "Iraq"],
+    ["IR", "Iran", "Iran"],
+    ["IE", "Irlande", "Ireland"],
+    ["IS", "Islande", "Iceland"],
+    ["IL", "Israël", "Israel"],
+    ["IT", "Italie", "Italy"],
+    ["JM", "Jamaïque", "Jamaica"],
+    ["JP", "Japon", "Japan"],
+    ["JO", "Jordanie", "Jordan"],
+    ["KZ", "Kazakhstan", "Kazakhstan"],
+    ["KE", "Kenya", "Kenya"],
+    ["KG", "Kirghizistan", "Kyrgyzstan"],
+    ["KI", "Kiribati", "Kiribati"],
+    ["KW", "Koweït", "Kuwait"],
+    ["LA", "Laos", "Laos"],
+    ["LS", "Lesotho", "Lesotho"],
+    ["LV", "Lettonie", "Latvia"],
+    ["LB", "Liban", "Lebanon"],
+    ["LR", "Libéria", "Liberia"],
+    ["LY", "Libye", "Libya"],
+    ["LI", "Liechtenstein", "Liechtenstein"],
+    ["LT", "Lituanie", "Lithuania"],
+    ["LU", "Luxembourg", "Luxembourg"],
+    ["MK", "Macédoine du Nord", "North Macedonia"],
+    ["MG", "Madagascar", "Madagascar"],
+    ["MY", "Malaisie", "Malaysia"],
+    ["MW", "Malawi", "Malawi"],
+    ["MV", "Maldives", "Maldives"],
+    ["ML", "Mali", "Mali"],
+    ["MT", "Malte", "Malta"],
+    ["MA", "Maroc", "Morocco"],
+    ["MH", "Îles Marshall", "Marshall Islands"],
+    ["MU", "Maurice", "Mauritius"],
+    ["MR", "Mauritanie", "Mauritania"],
+    ["MX", "Mexique", "Mexico"],
+    ["FM", "Micronésie", "Micronesia"],
+    ["MD", "Moldavie", "Moldova"],
+    ["MC", "Monaco", "Monaco"],
+    ["MN", "Mongolie", "Mongolia"],
+    ["ME", "Monténégro", "Montenegro"],
+    ["MZ", "Mozambique", "Mozambique"],
+    ["MM", "Myanmar", "Myanmar"],
+    ["NA", "Namibie", "Namibia"],
+    ["NR", "Nauru", "Nauru"],
+    ["NP", "Népal", "Nepal"],
+    ["NI", "Nicaragua", "Nicaragua"],
+    ["NE", "Niger", "Niger"],
+    ["NG", "Nigéria", "Nigeria"],
+    ["NO", "Norvège", "Norway"],
+    ["NZ", "Nouvelle-Zélande", "New Zealand"],
+    ["OM", "Oman", "Oman"],
+    ["UG", "Ouganda", "Uganda"],
+    ["UZ", "Ouzbékistan", "Uzbekistan"],
+    ["PK", "Pakistan", "Pakistan"],
+    ["PW", "Palaos", "Palau"],
+    ["PA", "Panama", "Panama"],
+    ["PG", "Papouasie-Nouvelle-Guinée", "Papua New Guinea"],
+    ["PY", "Paraguay", "Paraguay"],
+    ["NL", "Pays-Bas", "Netherlands"],
+    ["PE", "Pérou", "Peru"],
+    ["PH", "Philippines", "Philippines"],
+    ["PL", "Pologne", "Poland"],
+    ["PT", "Portugal", "Portugal"],
+    ["QA", "Qatar", "Qatar"],
+    ["DO", "République dominicaine", "Dominican Republic"],
+    ["CZ", "Tchéquie", "Czechia"],
+    ["RO", "Roumanie", "Romania"],
+    ["GB", "Royaume-Uni", "United Kingdom"],
+    ["RU", "Russie", "Russia"],
+    ["RW", "Rwanda", "Rwanda"],
+    ["KN", "Saint-Christophe-et-Niévès", "Saint Kitts and Nevis"],
+    ["LC", "Sainte-Lucie", "Saint Lucia"],
+    ["SM", "Saint-Marin", "San Marino"],
+    ["VC", "Saint-Vincent-et-les-Grenadines", "Saint Vincent and the Grenadines"],
+    ["SB", "Îles Salomon", "Solomon Islands"],
+    ["SV", "Salvador", "El Salvador"],
+    ["WS", "Samoa", "Samoa"],
+    ["ST", "Sao Tomé-et-Principe", "São Tomé and Príncipe"],
+    ["SN", "Sénégal", "Senegal"],
+    ["RS", "Serbie", "Serbia"],
+    ["SC", "Seychelles", "Seychelles"],
+    ["SL", "Sierra Leone", "Sierra Leone"],
+    ["SG", "Singapour", "Singapore"],
+    ["SK", "Slovaquie", "Slovakia"],
+    ["SI", "Slovénie", "Slovenia"],
+    ["SO", "Somalie", "Somalia"],
+    ["SD", "Soudan", "Sudan"],
+    ["SS", "Soudan du Sud", "South Sudan"],
+    ["LK", "Sri Lanka", "Sri Lanka"],
+    ["SE", "Suède", "Sweden"],
+    ["CH", "Suisse", "Switzerland"],
+    ["SR", "Suriname", "Suriname"],
+    ["SZ", "Eswatini", "Eswatini"],
+    ["SY", "Syrie", "Syria"],
+    ["TJ", "Tadjikistan", "Tajikistan"],
+    ["TZ", "Tanzanie", "Tanzania"],
+    ["TD", "Tchad", "Chad"],
+    ["TH", "Thaïlande", "Thailand"],
+    ["TL", "Timor-Leste", "Timor-Leste"],
+    ["TG", "Togo", "Togo"],
+    ["TO", "Tonga", "Tonga"],
+    ["TT", "Trinité-et-Tobago", "Trinidad and Tobago"],
+    ["TN", "Tunisie", "Tunisia"],
+    ["TM", "Turkménistan", "Turkmenistan"],
+    ["TR", "Turquie", "Türkiye"],
+    ["TV", "Tuvalu", "Tuvalu"],
+    ["UA", "Ukraine", "Ukraine"],
+    ["UY", "Uruguay", "Uruguay"],
+    ["VU", "Vanuatu", "Vanuatu"],
+    ["VA", "Vatican", "Vatican City"],
+    ["VE", "Venezuela", "Venezuela"],
+    ["VN", "Vietnam", "Vietnam"],
+    ["YE", "Yémen", "Yemen"],
+    ["ZM", "Zambie", "Zambia"],
+    ["ZW", "Zimbabwe", "Zimbabwe"]
+  ];
+
+  function countryEntry(code) {
+    var c = String(code == null ? "" : code).trim().toUpperCase();
+    if (!c) return null;
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      if (COUNTRIES[i][0] === c) return { code: COUNTRIES[i][0], fr: COUNTRIES[i][1], en: COUNTRIES[i][2] };
+    }
+    return null;
+  }
+  /* Drapeau : emoji régional pour les codes ISO (CA → 🇨🇦), fleur de
+     lys ⚜ pour le Québec (QC), rien pour un code inconnu. */
+  function flagForCountry(code) {
+    var c = String(code == null ? "" : code).trim().toUpperCase();
+    if (c === "QC") return "⚜";
+    if (!/^[A-Z]{2}$/.test(c) || !countryEntry(c)) return "";
+    return String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65,
+      0x1F1E6 + c.charCodeAt(1) - 65);
+  }
+  function countryName(code, lang) {
+    var e = countryEntry(code);
+    if (!e) return "";
+    return lang === "en" ? e.en : e.fr;
+  }
+  /* « 🇨🇦 Canada » / « ⚜ Québec » — vide si aucun pays choisi. */
+  function countryDisplay(code, lang) {
+    var name = countryName(code, lang);
+    if (!name) return "";
+    var flag = flagForCountry(code);
+    return flag ? flag + " " + name : name;
   }
 
   function load(key) {
@@ -118,6 +368,7 @@
     if (p.name && p.name.length > 60) errors.name = "Nom trop long : 60 caractères maximum.";
     if (p.bio && p.bio.length > 280) errors.bio = "Biographie trop longue : 280 caractères maximum.";
     if (p.city && p.city.length > 60) errors.city = "Ville trop longue : 60 caractères maximum.";
+    if (p.country && !countryEntry(p.country)) errors.country = "Pays invalide : choisissez un pays dans la liste.";
     if (p.birthdate && !/^\d{4}-\d{2}-\d{2}$/.test(p.birthdate)) errors.birthdate = "Date de naissance invalide.";
     if (!validPhone(p.phone)) errors.phone = "Numéro de téléphone invalide.";
     if (!validUrl(p.website)) errors.website = "Site Web invalide : commencez par https://.";
@@ -190,6 +441,70 @@
     slot.innerHTML = handle ? badgePillHtml(badgeForHandle(handle)) : "";
   }
 
+  /* Pays sur la page personnelle seulement (8 déc. 2026, Steve) :
+     drapeau + nom sous le nom / identifiant / badge (ligne
+     .profile-country, dans le bloc identité) et dans la liste des
+     infos (ligne « Pays » après « Ville actuelle »). Jamais dans le
+     fil, jamais sur les posts : bylineHtml n'y touche pas.
+     Les éléments sont créés par ce module s'ils n'existent pas dans
+     profils.html — le HTML partagé n'est pas touché. Sans pays choisi,
+     la ligne d'identité est cachée et la case infos reste vide. */
+  function ensureCountryStyle() {
+    if (typeof document === "undefined") return;
+    if (document.getElementById("xchange-country-style")) return;
+    var head = document.head;
+    if (!head) return;
+    var s = document.createElement("style");
+    s.id = "xchange-country-style";
+    s.textContent = ".profile-country{margin:.2rem 0 0;font-size:1rem;line-height:1.4}" +
+      ".profile-country-flag{font-size:1.3rem;margin-right:.35rem}";
+    head.appendChild(s);
+  }
+  function countryIds(prefix) {
+    if (prefix === "creator") return { line: "creator-country", badge: "creator-badge",
+      city: "creator-city", info: "creator-country-info" };
+    return { line: "my-profile-country", badge: "my-profile-badge",
+      city: "my-profile-city", info: "my-profile-country-info" };
+  }
+  function ensureCountryElements(prefix) {
+    if (typeof document === "undefined") return null;
+    ensureCountryStyle();
+    var ids = countryIds(prefix);
+    var line = document.getElementById(ids.line);
+    if (!line) {
+      var badge = document.getElementById(ids.badge);
+      if (!badge || !badge.parentNode) return null;
+      line = document.createElement("p");
+      line.className = "profile-country";
+      line.id = ids.line;
+      badge.after(line);
+    }
+    var info = document.getElementById(ids.info);
+    if (!info) {
+      var cityDd = document.getElementById(ids.city);
+      if (!cityDd || !cityDd.parentNode) return { line: line, info: null };
+      var dt = document.createElement("dt");
+      dt.setAttribute("data-fr", "Pays");
+      dt.setAttribute("data-en", "Country");
+      dt.textContent = t("Pays", "Country");
+      info = document.createElement("dd");
+      info.id = ids.info;
+      cityDd.after(dt);
+      dt.after(info);
+    }
+    return { line: line, info: info };
+  }
+  function renderCountry(prefix, code) {
+    var els = ensureCountryElements(prefix);
+    if (!els) return;
+    var display = countryDisplay(code, lang());
+    if (els.line) {
+      els.line.textContent = display;
+      els.line.hidden = !display;
+    }
+    if (els.info) els.info.textContent = display;
+  }
+
   /* Remplit la carte « Votre profil » avec le profil enregistré. */
   function renderMyProfile(p) {
     var card = document.getElementById("my-profile-card");
@@ -207,6 +522,7 @@
     renderBadgeSlot("my-profile-badge", p.handle);
     set("my-profile-bio", p.bio);
     set("my-profile-city", p.city);
+    renderCountry("my", p.country);
     set("my-profile-birthdate", p.birthdate);
     set("my-profile-phone", p.phone);
     var cover = document.getElementById("my-profile-cover");
@@ -258,6 +574,7 @@
     }
     var city = document.getElementById("creator-city");
     if (city) city.textContent = p.city || "";
+    renderCountry("creator", p.country);
     var phone = document.getElementById("creator-phone");
     if (phone) phone.textContent = p.phone || "";
     var cover = document.getElementById("creator-cover");
@@ -681,6 +998,7 @@
     set("coverUrl", p.cover && p.cover.indexOf("data:") !== 0 ? p.cover : "");
     set("city", p.city); set("birthdate", p.birthdate); set("phone", p.phone);
     set("website", p.website);
+    set("country", p.country);
     ["social0", "social1", "social2"].forEach(function (n, i) { set(n, (p.social || [])[i]); });
     var preview = form.querySelector("[data-photo-preview]");
     if (preview) { preview.src = p.photo || ""; preview.hidden = !p.photo; }
@@ -694,15 +1012,90 @@
     p.name = val("name"); p.handle = normalizeHandle(val("handle")); p.bio = val("bio");
     p.photo = val("photoUrl"); p.cover = val("coverUrl");
     p.city = val("city"); p.birthdate = val("birthdate");
+    p.country = val("country");
     p.phone = val("phone"); p.website = val("website");
     p.social = [val("social0"), val("social1"), val("social2")];
     return p;
+  }
+
+  /* Champ Pays du formulaire (8 déc. 2026, Steve) : liste déroulante
+     créée par ce module si profils.html ne la contient pas encore —
+     insérée après la rangée Ville / Date de naissance, options
+     reconstruites dans la langue courante (FR/EN), Québec en tête de
+     liste, puis pays triés par nom dans la langue courante. La valeur
+     choisie est conservée quand on change de langue. */
+  function populateCountrySelect(form) {
+    var sel = form.querySelector('[name="country"]');
+    if (!sel) return;
+    var current = "";
+    try { current = sel.value || ""; } catch (e) { current = ""; }
+    sel.innerHTML = "";
+    var ph = document.createElement("option");
+    ph.value = "";
+    ph.textContent = t("Choisir un pays…", "Choose a country…");
+    sel.appendChild(ph);
+    var list = COUNTRIES.slice();
+    var pinned = list.shift(); /* Québec en tête de liste */
+    list.sort(function (a, b) {
+      var an = lang() === "en" ? a[2] : a[1];
+      var bn = lang() === "en" ? b[2] : b[1];
+      return an.localeCompare(bn);
+    });
+    [pinned].concat(list).forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c[0];
+      o.textContent = (lang() === "en" ? c[2] : c[1]);
+      sel.appendChild(o);
+    });
+    if (current && countryEntry(current)) {
+      try { sel.value = current; } catch (e) {}
+    }
+  }
+  function ensureCountryField(form) {
+    if (form.querySelector('[name="country"]')) { populateCountrySelect(form); return; }
+    var row = document.createElement("div");
+    row.className = "profile-edit-row";
+    var cell = document.createElement("div");
+    var label = document.createElement("label");
+    label.setAttribute("for", "pe-country");
+    label.setAttribute("data-fr", "Pays");
+    label.setAttribute("data-en", "Country");
+    label.textContent = t("Pays", "Country");
+    var sel = document.createElement("select");
+    sel.id = "pe-country";
+    sel.setAttribute("name", "country");
+    sel.setAttribute("autocomplete", "country-name");
+    cell.appendChild(label);
+    cell.appendChild(sel);
+    row.appendChild(cell);
+    var cityInput = form.querySelector('[name="city"]');
+    var cityRow = cityInput && cityInput.parentNode && cityInput.parentNode.parentNode;
+    if (cityRow && cityRow.parentNode && cityRow.parentNode.insertBefore) {
+      cityRow.parentNode.insertBefore(row, cityRow.nextSibling || null);
+    } else {
+      var status = document.getElementById("profile-edit-status");
+      if (status && status.parentNode) status.parentNode.insertBefore(row, status);
+      else form.appendChild(row);
+    }
+    populateCountrySelect(form);
   }
 
   function init() {
     if (typeof document === "undefined") return;
     var form = document.getElementById("profile-edit-form");
     if (!form) return; /* pas sur profils.html : rien à faire */
+    ensureCountryField(form);
+    /* Bascule FR/EN : options du pays et drapeaux affichés suivent la
+       langue — la valeur choisie est conservée. */
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("fame-lang-changed", function () {
+        populateCountrySelect(form);
+        var mine = load(KEY);
+        if (mine) renderMyProfile(mine);
+        var creator = load(CREATOR_KEY);
+        if (creator) renderCreatorOverrides(creator);
+      });
+    }
     var status = document.getElementById("profile-edit-status");
     var scope = "mine";
     var say = function (msg, isError) {
@@ -729,6 +1122,7 @@
 
     function openEditor(which) {
       scope = which;
+      populateCountrySelect(form);
       var title = document.getElementById("profile-edit-title");
       if (title) title.textContent = which === "creator"
         ? t("Modifier le profil de Steve Fame", "Edit Steve Fame's profile")
@@ -855,7 +1249,11 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { blankProfile: blankProfile, validateHandle: validateHandle,
       validateProfile: validateProfile, validUrl: validUrl, validPhone: validPhone,
-      normalizeHandle: normalizeHandle };
+      normalizeHandle: normalizeHandle, COUNTRIES: COUNTRIES,
+      countryEntry: countryEntry, flagForCountry: flagForCountry,
+      countryName: countryName, countryDisplay: countryDisplay };
   }
-  if (typeof window !== "undefined") window.XchanGeProfileEdit = { validateProfile: validateProfile };
+  if (typeof window !== "undefined") window.XchanGeProfileEdit = { validateProfile: validateProfile,
+    COUNTRIES: COUNTRIES, countryEntry: countryEntry, flagForCountry: flagForCountry,
+    countryName: countryName, countryDisplay: countryDisplay };
 })();
