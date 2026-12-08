@@ -95,6 +95,12 @@
      (CELEBRITY_NAMES) : bloquée, badge or après vérification
      préalable approuvée par Steve lui-même. Total bloqué :
      2 191 → 2 192.
+   - Même jour, 8 déc. 2026 : @ThaSteveFame, ajouté par Steve
+     dans le même lot, était DÉJÀ réservé — tout identifiant
+     contenant « stevefame » est une variante proche de @SteveFame
+     (réservé au créateur), statut « reserved », code
+     « reserved_stevefame ». Aucun ajout nécessaire ; @SteveFame
+     lui-même n'a pas été touché. Total bloqué inchangé : 2 192.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
