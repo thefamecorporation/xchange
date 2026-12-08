@@ -69,6 +69,21 @@
       liked: false, reposted: false, replies: [],
       counts: { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0, views: 0 },
       media: media || [] };
+    /* Switch (8 déc. 2026) : la publication part du compte actif —
+       le compte principal publie comme « vous », une page liée publie
+       sous son propre identifiant, nom, photo et badge. */
+    try {
+      if (typeof window !== "undefined" && window.XchanGeSwitch &&
+          typeof window.XchanGeSwitch.authorForPost === "function") {
+        var a = window.XchanGeSwitch.authorForPost();
+        if (a && a.authorHandle && a.authorHandle !== "vous") {
+          post.authorHandle = a.authorHandle;
+          post.authorName = a.authorName || "";
+          post.authorPhoto = a.authorPhoto || "";
+          post.badge = a.badge || "white";
+        }
+      }
+    } catch (e) {}
     /* Citation pure publiée telle quelle : on la lie à sa source pour
        qu'elle suive ses modifications (version unique). Si l'utilisateur
        a retouché le texte, pas de lien : c'est son propre post. */
