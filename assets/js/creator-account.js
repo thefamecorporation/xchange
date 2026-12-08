@@ -1,13 +1,18 @@
 /* XchanGe — Compte créateur de Steve : @SteveFame.
    Badge créateur : DIAMANT — un cercle couleur diamant avec « XG »
-   dedans, suivi du libellé « Créateur — Diamant », visible à côté de
-   son nom partout où il apparaît, SAUF sur le profil et sur les
-   posts : depuis le 8 déc. 2026 (Steve), aucun badge Créateur à côté
-   du nom ni de l'identifiant sur le profil — nom en gros, identifiant
-   à côté, bio en dessous — et aucun badge Créateur à côté du nom ni
-   de l'identifiant dans l'en-tête auteur des posts et des publicités.
-   Sur chaque post, le badge n'apparaît qu'une seule fois, sous le
-   texte du post (le bouton du badge Modifier / Effacer / Republier).
+   dedans, suivi du libellé « Créateur — Diamant », visible relié à
+   son IDENTIFIANT seulement, partout où il apparaît (8 déc. 2026,
+   Steve, capture 6692_41_arjd.jpg) : jamais après le nom « Steve
+   Fame ». SAUF sur le profil et sur les posts : depuis le 8 déc.
+   2026 (Steve), aucun badge Créateur à côté du nom ni de
+   l'identifiant sur le profil — nom en gros, identifiant à côté,
+   bio en dessous — et aucun badge Créateur injecté dans l'en-tête
+   auteur des posts et des publicités (la pastille y est rendue
+   après l'identifiant par fame.js / xchange-profile-edit.js /
+   xchange-ads.js).
+   Sur chaque post, le badge apparaît après l'identifiant dans
+   l'en-tête, et comme bouton du badge sous le texte (Modifier /
+   Effacer / Republier).
    Compte LOCAL (démo) : le profil est affiché, mais il n'existe pas
    encore de vrai compte serveur. Aucun mot de passe, aucun secret,
    aucune information sensible dans ce fichier.
@@ -100,12 +105,16 @@
     return CREATOR_ACCOUNT;
   }
 
-  // Ajoute le badge diamant à côté du nom de Steve partout où il
-  // apparaît dans la page (mentions hors posts), sauf sur le profil
-  // et sauf dans les posts et les publicités (8 déc. 2026, Steve) :
-  // sur chaque post, le badge n'apparaît qu'une seule fois, sous le
-  // texte (le bouton du badge) — jamais à côté du nom ni de
-  // l'identifiant dans l'en-tête auteur, ni dans le texte du post.
+  // Ajoute le badge diamant relié à l'identifiant de Steve
+  // (@SteveFame) partout où il apparaît dans la page (mentions hors
+  // posts), sauf sur le profil et sauf dans les posts et les
+  // publicités (8 déc. 2026, Steve) : la pastille n'est JAMAIS mise
+  // après le nom « Steve Fame » — seulement après l'identifiant
+  // @SteveFame, quand c'est la dernière mention de Steve dans le
+  // nœud de texte (capture 6692_41_arjd.jpg). Dans l'en-tête auteur
+  // des posts et des publicités, la pastille est rendue après
+  // l'identifiant par fame.js / xchange-profile-edit.js /
+  // xchange-ads.js, jamais injectée ici.
   function addDiamondBadges(root) {
     if (typeof document === "undefined" || !root) return 0;
     var added = 0;
@@ -115,7 +124,13 @@
     while ((node = walker.nextNode())) texts.push(node);
     texts.forEach(function (textNode) {
       var text = textNode.nodeValue || "";
-      if (text.indexOf("@SteveFame") === -1 && text.indexOf("Steve Fame") === -1) return;
+      /* Badge relié à l'identifiant seulement : on n'injecte que si
+         la dernière mention de Steve dans ce nœud est son
+         identifiant @SteveFame — un nom seul (« Steve Fame ») ou un
+         nom qui suit l'identifiant ne reçoit aucune pastille. */
+      var lastHandle = text.lastIndexOf("@SteveFame");
+      var lastName = text.lastIndexOf("Steve Fame");
+      if (lastHandle === -1 || lastHandle < lastName) return;
       var parent = textNode.parentNode;
       if (!parent || parent.closest("[data-badge-added]")) return;
       /* Profil (8 déc. 2026, Steve) : aucun badge Créateur à côté du
@@ -190,7 +205,7 @@
       }).join(" ⇄ ");
       card.appendChild(p);
     }
-    // 4) Badge diamant à côté de son nom partout dans la carte.
+    // 4) Badge diamant relié à son identifiant partout dans la carte.
     addDiamondBadges(card);
   }
 
@@ -212,9 +227,9 @@
     document.addEventListener("DOMContentLoaded", function () {
       seedLocalProfile();
       renderCreatorCard();
-      // Badge diamant aussi à côté de son nom ailleurs sur la page
-      // (mentions hors posts et hors publicités), sans toucher à la
-      // boîte de connexion ni aux en-têtes auteur des posts.
+      // Badge diamant aussi relié à son identifiant ailleurs sur la
+      // page (mentions hors posts et hors publicités), sans toucher à
+      // la boîte de connexion ni aux en-têtes auteur des posts.
       addDiamondBadges(document.body);
     });
   }

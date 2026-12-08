@@ -228,6 +228,30 @@
     var initial = (name || "?").replace(/^@/, "").charAt(0).toUpperCase() || "?";
     return { name: name, handle: displayHandle, photo: photo, initial: initial };
   }
+  /* Pastille du badge après l'identifiant seulement (8 déc. 2026,
+     Steve, capture 6692_41_arjd.jpg) : jamais après le nom. Le
+     badge Standard (blanc) n'a pas de pastille dans l'en-tête, comme
+     sous le texte (bouton •••). Sans badge dans le post, le badge de
+     l'identifiant est relu dans badges.js quand il est chargé. */
+  function bylineBadgePill(p, a) {
+    var badge = (p && p.badge) || "";
+    if ((!badge || badge === "white") && a && a.handle &&
+        typeof window !== "undefined" && window.XchanGeBadges &&
+        typeof window.XchanGeBadges.getBadgeForHandle === "function") {
+      try { badge = window.XchanGeBadges.getBadgeForHandle(a.handle) || ""; } catch (e) { badge = ""; }
+    }
+    if (!badge || badge === "white") return "";
+    var pill = "";
+    if (typeof window !== "undefined" && window.XchanGeBadges &&
+        typeof window.XchanGeBadges.badgeHTML === "function") {
+      try { pill = window.XchanGeBadges.badgeHTML(badge); } catch (e) { pill = ""; }
+    }
+    if (!pill) {
+      var label = { diamond: t({ fr: "Diamant", en: "Diamond" }), gold: t({ fr: "Or", en: "Gold" }), silver: t({ fr: "Argent", en: "Silver" }), blue: t({ fr: "Bleu", en: "Blue" }), green: t({ fr: "Vert", en: "Green" }), white: t({ fr: "Standard", en: "Standard" }) }[badge] || badge;
+      pill = "<span class='badge badge-" + esc(badge) + "'><span class='badge-xg'>XG</span><span class='badge-label'>" + esc(label) + "</span></span>";
+    }
+    return pill;
+  }
   function bylineHtml(p) {
     var a = authorInfo(p);
     var photoHtml = a.photo
@@ -235,7 +259,7 @@
       : "<span class='post-byline-photo post-byline-photo-fallback' aria-hidden='true'>" + esc(a.initial) + "</span>";
     return "<div class='post-byline'>" + photoHtml +
       "<span class='post-byline-names'><span class='post-byline-name'>" + esc(a.name) + "</span>" +
-      (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + "</span>" : "") + "</span></div>";
+      (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + bylineBadgePill(p, a) + "</span>" : "") + "</span></div>";
   }
 
   /* Algorithme du fil par badge (assets/js/xchange-feed-algorithm.js v1.0.0) :

@@ -641,13 +641,15 @@
       /* Identité de l'expéditeur (Steve, 8 déc. 2026) : comme tous les
          messages, le message de bienvenue affiche la photo, le nom,
          l'identifiant et le badge de l'expéditeur — ici XchanGe, badge
-         Diamant (produit de Fame Software, diamant gratuit). */
+         Diamant (produit de Fame Software, diamant gratuit). La
+         pastille est reliée à l'identifiant seulement (8 déc. 2026,
+         Steve, capture 6692_41_arjd.jpg) : dans l'identifiant,
+         jamais après le nom. */
       var byline = el("div", "e2ee-byline");
       byline.innerHTML =
         '<img class="e2ee-byline-photo" src="assets/img/xchange-logo.webp" alt="XchanGe" onerror="this.style.display=\'none\'">' +
         '<span class="e2ee-byline-names"><span class="e2ee-byline-name">XchanGe</span>' +
-        '<span class="e2ee-byline-handle">@XchanGe</span></span>' +
-        '<span class="e2ee-badge-pill"><span class="e2ee-badge-xg">XG</span> Diamant</span>';
+        '<span class="e2ee-byline-handle">@XchanGe<span class="e2ee-badge-pill"><span class="e2ee-badge-xg">XG</span> Diamant</span></span></span>';
       thread.appendChild(byline);
       var box = el("div", "e2ee-messages");
       var bubble = el("div", "e2ee-bubble e2ee-bubble-them");

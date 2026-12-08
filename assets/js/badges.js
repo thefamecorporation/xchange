@@ -28,9 +28,11 @@
    autre usage (le rouge reste la couleur de la marque XchanGe / Fame
    dans l'interface, mais il n'est plus un badge).
    - Tous les autres comptes standards / ordinaires = badge BLANC (○).
-   Le badge s'affiche sur le profil du compte et à côté de son nom
-   partout où il apparaît sur XchanGe : un CERCLE à la couleur du badge
-   avec « XG » dedans, suivi du libellé (bilingue FR/EN). Le cercle est
+   Le badge s'affiche sur le profil du compte et relié à son
+   IDENTIFIANT seulement, partout où il apparaît sur XchanGe
+   (8 déc. 2026, Steve, capture 6692_41_arjd.jpg) : jamais après le
+   nom. Un CERCLE à la couleur du badge avec « XG » dedans, suivi
+   du libellé (bilingue FR/EN). Le cercle est
    un <span class="badge-xg">, le libellé un <span class="badge-label"> :
    la bascule FR/EN ne touche que le libellé, jamais le cercle.
    Note : les identifiants de célébrités sont bloqués pour les autres,
@@ -1256,113 +1258,107 @@
     return null;
   }
 
-  // Ajoute le badge (diamant, or, bleu, argent ou blanc) à côté
-  // du nom / de l'identifiant partout où il apparaît dans la page.
+  // Ajoute le badge (diamant, or, bleu, argent ou blanc) à côté de
+  // l'IDENTIFIANT seulement, partout où il apparaît dans la page
+  // (8 déc. 2026, Steve, capture 6692_41_arjd.jpg) : jamais après
+  // le nom. La pastille est insérée après le nœud de texte qui
+  // mentionne l'identifiant — donc seulement quand la DERNIÈRE
+  // mention d'un compte dans ce nœud est un identifiant (@xxx) :
+  // un nom seul (« Steve Fame », « XchanGe », « The Fame
+  // Corporation »…) ne reçoit plus de pastille, et une mention
+  // d'identifiant suivie d'un nom non plus (la pastille tomberait
+  // après le nom). Les en-têtes auteur des posts et des publicités
+  // (.post, .xchange-ad-card) sont sautées : leur pastille est
+  // rendue par fame.js / xchange-profile-edit.js / xchange-ads.js,
+  // après l'identifiant, jamais après le nom. Les cartes de profil
+  // gardent leur emplacement dédié sous l'identifiant.
   function addBadges(root) {
     if (typeof document === "undefined" || !root) return 0;
     var added = 0;
+    /* Comptes connus, dans l'ordre de priorité d'avant (produits de
+       Steve, compagnies, organisations mondiales, gouvernements,
+       personnes historiques, célébrités, utilisateurs vérifiés,
+       comptes standards) : en cas de mentions multiples dans le
+       même nœud de texte, c'est la DERNIÈRE mention qui décide. */
+    var accounts = [];
+    function pushAccounts(list, badgeKey) {
+      if (!list) return;
+      for (var i = 0; i < list.length; i++) {
+        var acc = list[i];
+        if (!acc) continue;
+        var handle = "";
+        if (acc.normalizedHandle) handle = "@" + acc.normalizedHandle;
+        else if (acc.handle) handle = acc.handle;
+        else if (acc.display) handle = acc.display;
+        if (handle && handle.charAt(0) !== "@") handle = "@" + handle;
+        accounts.push({ handleLower: String(handle).toLowerCase(),
+          name: acc.name || "", badge: badgeKey });
+      }
+    }
+    pushAccounts(STEVE_PRODUCTS, "diamond");
+    pushAccounts(COMPANY_ACCOUNTS, "diamond");
+    pushAccounts(WORLD_ORGANIZATION_ACCOUNTS, "blue");
+    pushAccounts(GOVERNMENT_ACCOUNTS, "blue");
+    pushAccounts(HISTORICAL_ACCOUNTS, "green");
+    pushAccounts(VERIFIED_CELEBRITIES, "gold");
+    pushAccounts(VERIFIED_USERS, "silver");
+    pushAccounts(STANDARD_ACCOUNTS, "white");
     var walker = document.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */, null);
     var texts = [];
     var node;
     while ((node = walker.nextNode())) texts.push(node);
     texts.forEach(function (textNode) {
       var text = textNode.nodeValue || "";
+      var parent0 = textNode.parentNode;
+      if (!parent0) return;
       /* Profil (8 déc. 2026, Steve) : aucun badge à côté du nom ni de
          l'identifiant sur le profil — ni dans l'en-tête, ni dans les
          infos. Le badge reste sur les posts et les mentions. */
-      var parent0 = textNode.parentNode;
-      if (parent0 && parent0.closest && parent0.closest(".profile-hero-card")) return;
-      var badgeKey = null;
-      if (text.indexOf("@SteveFame") !== -1 || text.indexOf("Steve Fame") !== -1) {
-        badgeKey = "diamond";
-      } else {
-        for (var sp = 0; sp < STEVE_PRODUCTS.length; sp++) {
-          var prod = STEVE_PRODUCTS[sp];
-          if (text.toLowerCase().indexOf("@" + prod.handle) !== -1 || text.indexOf(prod.name) !== -1) {
-            badgeKey = "diamond";
-            break;
+      if (parent0.closest && parent0.closest(".profile-hero-card")) return;
+      /* Posts et publicités (8 déc. 2026, Steve) : leur pastille est
+         rendue par le module qui rend l'en-tête auteur, après
+         l'identifiant — jamais après le nom, jamais dans le texte. */
+      if (parent0.closest && (parent0.closest(".post") || parent0.closest(".xchange-ad-card"))) return;
+      var lower = text.toLowerCase();
+      var lastHandle = null; /* { index, badge } : dernière mention @xxx */
+      var lastNameIndex = -1; /* dernière mention d'un nom seul */
+      for (var i = 0; i < accounts.length; i++) {
+        var acc = accounts[i];
+        if (acc.handleLower && acc.handleLower.length > 1) {
+          var hi = lower.lastIndexOf(acc.handleLower);
+          if (hi !== -1 && (lastHandle === null || hi >= lastHandle.index)) {
+            lastHandle = { index: hi, badge: acc.badge };
           }
         }
-        if (badgeKey) {
-          // produit Steve trouvé : on saute la recherche des autres badges
-        } else {
-        for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
-          var c = COMPANY_ACCOUNTS[i];
-          if (text.indexOf(c.handle) !== -1 || text.indexOf(c.name) !== -1) {
-            badgeKey = "diamond";
-            break;
-          }
-        }
-        if (!badgeKey) {
-          for (var w = 0; w < WORLD_ORGANIZATION_ACCOUNTS.length; w++) {
-            var orgAcc = WORLD_ORGANIZATION_ACCOUNTS[w];
-            if (text.indexOf(orgAcc.handle) !== -1 ||
-                (orgAcc.name && text.indexOf(orgAcc.name) !== -1)) {
-              badgeKey = "blue";
-              break;
+        if (acc.name) {
+          /* Un nom collé à un « @ » fait partie de l'identifiant
+             (« @XchanGe » n'est pas une mention du nom « XchanGe »). */
+          var from = 0;
+          while (true) {
+            var ni = text.indexOf(acc.name, from);
+            if (ni === -1) break;
+            if (ni === 0 || text.charAt(ni - 1) !== "@") {
+              if (ni > lastNameIndex) lastNameIndex = ni;
             }
+            from = ni + acc.name.length;
           }
-        }
-        if (!badgeKey) {
-          for (var h = 0; h < GOVERNMENT_ACCOUNTS.length; h++) {
-            var gov = GOVERNMENT_ACCOUNTS[h];
-            if (text.indexOf(gov.handle) !== -1 ||
-                (gov.name && text.indexOf(gov.name) !== -1)) {
-              badgeKey = "blue";
-              break;
-            }
-          }
-        }
-        if (!badgeKey) {
-          for (var hh = 0; hh < HISTORICAL_ACCOUNTS.length; hh++) {
-            var hist = HISTORICAL_ACCOUNTS[hh];
-            if (text.indexOf(hist.handle) !== -1 ||
-                (hist.name && text.indexOf(hist.name) !== -1)) {
-              badgeKey = "green";
-              break;
-            }
-          }
-        }
-        if (!badgeKey) {
-          for (var j = 0; j < VERIFIED_CELEBRITIES.length; j++) {
-            var celeb = VERIFIED_CELEBRITIES[j];
-            if (text.indexOf(celeb.handle) !== -1 ||
-                (celeb.name && text.indexOf(celeb.name) !== -1)) {
-              badgeKey = "gold";
-              break;
-            }
-          }
-        }
-        if (!badgeKey) {
-          for (var k = 0; k < VERIFIED_USERS.length; k++) {
-            var user = VERIFIED_USERS[k];
-            if (text.indexOf(user.handle) !== -1 ||
-                (user.name && text.indexOf(user.name) !== -1)) {
-              badgeKey = "silver";
-              break;
-            }
-          }
-        }
-        if (!badgeKey) {
-          for (var u = 0; u < STANDARD_ACCOUNTS.length; u++) {
-            var acc = STANDARD_ACCOUNTS[u];
-            if (text.indexOf(acc.handle) !== -1 ||
-                (acc.name && text.indexOf(acc.name) !== -1)) {
-              badgeKey = "white";
-              break;
-            }
-          }
-        }
         }
       }
-      if (!badgeKey) return;
+      if (!lastHandle) return;
+      /* La pastille tombe après le nœud de texte : elle n'est reliée
+         à l'identifiant que si aucune mention de nom ne le suit
+         dans ce nœud. */
+      if (lastNameIndex !== -1 && lastNameIndex > lastHandle.index) return;
+      var badgeKey = lastHandle.badge;
       var parent = textNode.parentNode;
       if (!parent) return;
       var cls = BADGES[badgeKey].cssClass;
       if (parent.querySelector && parent.querySelector("." + cls)) return;
       var span = document.createElement("span");
       span.innerHTML = badgeHTML(badgeKey);
-      var badge = span.firstChild;
+      /* firstChild en navigateur ; repli childNodes[0] (mini-DOM de
+         test, sans firstChild) — même résultat dans les deux cas. */
+      var badge = span.firstChild || (span.childNodes && span.childNodes[0]);
       if (badge) {
         parent.insertBefore(badge, textNode.nextSibling);
         added++;

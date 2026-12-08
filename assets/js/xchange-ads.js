@@ -729,9 +729,20 @@
     var photoHtml = a.photo
       ? "<img class='post-byline-photo' src='" + esc(a.photo) + "' alt=''>"
       : "<span class='post-byline-photo post-byline-photo-fallback' aria-hidden='true'>" + esc(a.initial) + "</span>";
+    /* Pastille du badge après l'identifiant seulement (8 déc. 2026,
+       Steve, capture 6692_41_arjd.jpg) : jamais après le nom. */
+    var badgePill = "";
+    if (ad.badge && ad.badge !== "white") {
+      badgePill = badgeHTML(ad.badge);
+      if (!badgePill) {
+        var labels = { diamond: "Diamant", gold: "Or", silver: "Argent", blue: "Bleu", green: "Vert" };
+        var label = labels[ad.badge] || ad.badge;
+        badgePill = "<span class='badge badge-" + esc(ad.badge) + "'><span class='badge-xg'>XG</span><span class='badge-label'>" + esc(label) + "</span></span>";
+      }
+    }
     return "<div class='post-byline'>" + photoHtml +
       "<span class='post-byline-names'><span class='post-byline-name'>" + esc(a.name) + "</span>" +
-      (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + "</span>" : "") + "</span></div>";
+      (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + badgePill + "</span>" : "") + "</span></div>";
   }
 
   function esc(s) {
