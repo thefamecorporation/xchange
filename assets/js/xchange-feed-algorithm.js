@@ -1,0 +1,456 @@
+/* XchanGe — Algorithme du fil d'actualité par badge v1.0.0 (7 déc. 2026).
+ *
+ * Modèle AUTO-STRUCTURÉ : le fil se reconstruit seul à chaque affichage,
+ * à partir d'une seule table de règles (BADGE_REACH). Aucune curation
+ * manuelle, aucune liste de comptes à maintenir : chaque compte hérite
+ * automatiquement des règles de son badge, et changer la table change
+ * tous les fils d'un coup. Le badge d'un compte est LU, jamais accordé
+ * ici : il vient de assets/js/badges.js (XchanGeBadges.getBadgeForHandle)
+ * en démo locale, et devra venir du serveur (GET /api/xchange/badges)
+ * quand le backend (Kit1) livrera les routes /api/xchange/* — aujourd'hui
+ * en 404. Ce module ne déverrouille rien, ne contourne pas la boîte de
+ * connexion obligatoire, ne touche ni aux prix ni aux paiements (aucun
+ * paiement branché, grille à valider par Steve).
+ *
+ * RÈGLES DE PORTÉE PAR BADGE (décidées par Steve, 7 déc. 2026) :
+ *   Diamant ◆ (@SteveFame, créateur) : PARTOUT. Tous les fils, tous les
+ *     utilisateurs, abonnés ou non — Pour vous, Abonnements, Tendances.
+ *   Or ★ (compagnies + célébrités vérifiées) : LARGE. Tous leurs abonnés,
+ *     plus Pour vous et Tendances pour tout le monde (découverte).
+ *   Bleu ⬢ (gouvernements) : LARGE INSTITUTIONNEL. Tous leurs abonnés +
+ *     Pour vous pour tout le monde ; Tendances seulement si le post est
+ *     déjà très partagé (engagement >= 10).
+ *   Argent ✦ (utilisateurs vérifiés) : ABONNÉS + DÉCOUVERTE LIMITÉE.
+ *     Tous leurs abonnés ; Pour vous pour les non-abonnés seulement si
+ *     le post est récent (< 24 h) ou déjà un peu partagé (engagement >= 5).
+ *   Blanc ○ (comptes standards) : ABONNÉS SEULEMENT. Leurs abonnés
+ *     uniquement (Pour vous, Abonnements, profil). Percée possible :
+ *     un post blanc entre dans Pour vous pour tout le monde seulement
+ *     s'il explose (engagement >= 20) — le mérite, pas le badge.
+ *
+ * SCORE (déterministe, pas de hasard, pas de boîte noire) :
+ *   score = poids du badge + engagement x 2 + fraîcheur (0 à 20)
+ *           + 15 si le lecteur suit l'auteur + 5 si c'est son propre post
+ *   engagement = likes x 2 + reposts x 3 + réponses x 1,5
+ *   fraîcheur = 20 x (48 h - âge) / 48 h, 0 après 48 h
+ *   Tendances : vitesse = engagement / âge en heures (min. 1 h) x poids/50.
+ * Un argent très partagé peut donc dépasser un or silencieux : le badge
+ * ouvre la porte, l'engagement fait le reste.
+ *
+ * ANTI-SPAM / ANTI-NOYADE (auto-structuré, appliqué après le tri) :
+ *   - Max 3 posts diamant et max 2 posts par autre auteur dans le top 10.
+ *   - Jamais 3 posts d'affilée du même auteur (on intercale le suivant).
+ *   - Même texte, même auteur, moins de 24 h : on ne garde que le plus récent.
+ *   - Posts de plus de 7 jours : hors Pour vous et Tendances (restent
+ *     visibles dans Abonnements et sur le profil de l'auteur).
+ *
+ * FORME DES DONNÉES :
+ *   post = { id, authorHandle, badge?, text, createdAt (ms ou ISO),
+ *            likes?, reposts?, replies? (nombre ou tableau) }
+ *   viewer = { handle?, following?: [identifiants], isCreator?: bool }
+ *   tab = "pour-vous" | "abonnements" | "tendances"
+ * Exposé via window.XchanGeFeedAlgorithm (navigateur) et module.exports (Node).
+ */
+(function () {
+  "use strict";
+
+  var VERSION = "1.0.0";
+
+  /* --- Table des règles : UNE seule source de vérité --- */
+  var BADGE_REACH = {
+    diamond: {
+      key: "diamond", symbol: "◆",
+      labelFr: "Créateur — Diamant", labelEn: "Creator — Diamond",
+      weight: 100, boost: 3, maxPerTop10: 3,
+      discovery: "everywhere",
+      reachFr: "Partout : tous les fils, tous les utilisateurs, abonnés ou non.",
+      reachEn: "Everywhere: every feed, every user, followers or not.",
+      followers: true, nonFollowers: true,
+      pourVous: true, abonnements: true, tendances: true,
+      discoveryNeedsEngagement: 0, discoveryMaxAgeHours: null
+    },
+    gold: {
+      key: "gold", symbol: "★",
+      labelFr: "Vérifié — Or", labelEn: "Verified — Gold",
+      weight: 70, boost: 2, maxPerTop10: 2,
+      discovery: "broad",
+      reachFr: "Large : tous leurs abonnés, plus Pour vous et Tendances pour tout le monde.",
+      reachEn: "Broad: all their followers, plus For you and Trending for everyone.",
+      followers: true, nonFollowers: true,
+      pourVous: true, abonnements: true, tendances: true,
+      discoveryNeedsEngagement: 0, discoveryMaxAgeHours: null
+    },
+    blue: {
+      key: "blue", symbol: "⬢",
+      labelFr: "Gouvernement — Bleu", labelEn: "Government — Blue",
+      weight: 60, boost: 2, maxPerTop10: 2,
+      discovery: "institutional",
+      reachFr: "Large institutionnel : tous leurs abonnés + Pour vous pour tout le monde ; Tendances seulement si très partagé.",
+      reachEn: "Broad institutional: all their followers + For you for everyone; Trending only if widely shared.",
+      followers: true, nonFollowers: true,
+      pourVous: true, abonnements: true, tendances: false,
+      discoveryNeedsEngagement: 0, discoveryMaxAgeHours: null,
+      tendancesNeedsEngagement: 10
+    },
+    silver: {
+      key: "silver", symbol: "✦",
+      labelFr: "Vérifié — Argent", labelEn: "Verified — Silver",
+      weight: 40, boost: 1, maxPerTop10: 2,
+      discovery: "limited",
+      reachFr: "Abonnés + découverte limitée : Pour vous pour les non-abonnés seulement si récent (< 24 h) ou partagé (engagement >= 5).",
+      reachEn: "Followers + limited discovery: For you for non-followers only if recent (< 24 h) or shared (engagement >= 5).",
+      followers: true, nonFollowers: false,
+      pourVous: true, abonnements: true, tendances: true,
+      discoveryNeedsEngagement: 5, discoveryMaxAgeHours: 24,
+      tendancesNeedsEngagement: 5
+    },
+    white: {
+      key: "white", symbol: "○",
+      labelFr: "Standard", labelEn: "Standard",
+      weight: 10, boost: 1, maxPerTop10: 2,
+      discovery: "followers-only",
+      reachFr: "Abonnés seulement. Percée dans Pour vous pour tout le monde seulement si le post explose (engagement >= 20).",
+      reachEn: "Followers only. Breakout into For you for everyone only if the post takes off (engagement >= 20).",
+      followers: true, nonFollowers: false,
+      pourVous: true, abonnements: true, tendances: true,
+      discoveryNeedsEngagement: 20, discoveryMaxAgeHours: null,
+      tendancesNeedsEngagement: 20
+    }
+  };
+
+  var BREAKOUT_ENGAGEMENT = 20;   /* seuil de percée d'un post blanc */
+  var MAX_AGE_DAYS_DISCOVERY = 7; /* hors Pour vous / Tendances après 7 jours */
+  var MAX_CONSECUTIVE_SAME_AUTHOR = 2;
+
+  var VALID_BADGES = ["diamond", "gold", "blue", "silver", "white"];
+  var VALID_TABS = ["pour-vous", "abonnements", "tendances"];
+
+  function normalizeHandle(handle) {
+    if (!handle) return "";
+    return String(handle).trim().replace(/^@/, "").toLowerCase();
+  }
+
+  /* Badge d'un post : celui du post s'il est valide, sinon celui résolu
+     pour l'identifiant (badges.js en démo, serveur à venir), sinon blanc. */
+  function getBadge(post) {
+    if (post && VALID_BADGES.indexOf(post.badge) !== -1) return post.badge;
+    var handle = post && (post.authorHandle || post.author || post.handle);
+    if (typeof window !== "undefined" && window.XchanGeBadges &&
+        typeof window.XchanGeBadges.getBadgeForHandle === "function") {
+      try {
+        var b = window.XchanGeBadges.getBadgeForHandle(handle);
+        if (VALID_BADGES.indexOf(b) !== -1) return b;
+      } catch (e) { /* résolution indisponible : on retombe sur blanc */ }
+    }
+    return "white";
+  }
+
+  function replyCount(post) {
+    if (!post) return 0;
+    if (Array.isArray(post.replies)) return post.replies.length;
+    return Number(post.replies) || 0;
+  }
+
+  function engagement(post) {
+    if (!post) return 0;
+    return (Number(post.likes) || 0) * 2 +
+      (Number(post.reposts) || 0) * 3 +
+      replyCount(post) * 1.5;
+  }
+
+  function createdMs(post) {
+    if (!post || post.createdAt === undefined || post.createdAt === null) return 0;
+    var ms = (typeof post.createdAt === "number")
+      ? post.createdAt
+      : Date.parse(post.createdAt);
+    return isNaN(ms) ? 0 : ms;
+  }
+
+  function ageHours(post, now) {
+    var age = (now - createdMs(post)) / 3600000;
+    return age < 0 ? 0 : age;
+  }
+
+  function isFollowing(viewer, authorHandle) {
+    if (!viewer || !Array.isArray(viewer.following)) return false;
+    var norm = normalizeHandle(authorHandle);
+    for (var i = 0; i < viewer.following.length; i++) {
+      if (normalizeHandle(viewer.following[i]) === norm) return true;
+    }
+    return false;
+  }
+
+  function isOwnPost(post, viewer) {
+    if (!viewer || !viewer.handle || !post) return false;
+    return normalizeHandle(viewer.handle) === normalizeHandle(post.authorHandle || post.author || post.handle);
+  }
+
+  /* Score déterministe d'un post pour un lecteur donné. */
+  function scorePost(post, viewer, now) {
+    now = now || Date.now();
+    var badge = getBadge(post);
+    var rule = BADGE_REACH[badge];
+    var eng = engagement(post);
+    var age = ageHours(post, now);
+    var freshness = age >= 48 ? 0 : 20 * (48 - age) / 48;
+    var score = rule.weight + eng * 2 + freshness;
+    if (isFollowing(viewer, post.authorHandle || post.author || post.handle)) score += 15;
+    if (isOwnPost(post, viewer)) score += 5;
+    var velocity = eng / Math.max(1, age);
+    var trend = velocity * (rule.weight / 50);
+    return { badge: badge, score: score, trend: trend, engagement: eng, ageHours: age, freshness: freshness };
+  }
+
+  /* Portée d'un post pour un lecteur : où il a le droit d'apparaître. */
+  function audienceFor(post, viewer, now) {
+    now = now || Date.now();
+    var badge = getBadge(post);
+    var rule = BADGE_REACH[badge];
+    var eng = engagement(post);
+    var age = ageHours(post, now);
+    var following = isFollowing(viewer, post.authorHandle || post.author || post.handle);
+    var own = isOwnPost(post, viewer);
+    var reasons = [];
+
+    /* Ses propres posts : toujours visibles pour leur auteur. */
+    if (own) {
+      return { badge: badge, pourVous: true, abonnements: true, tendances: true,
+        reason: "own", reasonFr: "Votre propre publication.",
+        reasonEn: "Your own post." };
+    }
+
+    /* Abonnements : suivi, ou diamant (partout, même sans abonnement). */
+    var inAbonnements = following || badge === "diamond";
+
+    /* Pour vous : suivi, ou découverte selon le badge. */
+    var inPourVous = false;
+    var discovery = false;
+    if (following) { inPourVous = true; reasons.push("following"); }
+    else if (rule.nonFollowers) { inPourVous = true; discovery = true; reasons.push("discovery-" + rule.discovery); }
+    else if (rule.discoveryNeedsEngagement > 0 && eng >= rule.discoveryNeedsEngagement) {
+      inPourVous = true; discovery = true; reasons.push("breakout");
+    } else if (rule.discoveryMaxAgeHours !== null && age <= rule.discoveryMaxAgeHours) {
+      inPourVous = true; discovery = true; reasons.push("recent");
+    }
+
+    /* Tendances : vitesse d'engagement + porte du badge. */
+    var trendNeed = rule.tendancesNeedsEngagement || 0;
+    var inTendances = false;
+    if (rule.tendances && eng >= trendNeed) inTendances = true;
+    else if (!rule.tendances && eng >= trendNeed && trendNeed > 0) inTendances = true;
+    if (badge === "blue" && eng < 10) inTendances = false;
+    if (badge === "diamond" || badge === "gold") inTendances = true;
+
+    return { badge: badge, pourVous: inPourVous, abonnements: inAbonnements,
+      tendances: inTendances, discovery: discovery,
+      reason: reasons.join("+") || "followers-only",
+      reasonFr: following ? "Vous suivez cet auteur."
+        : discovery ? "Découverte — badge " + rule.labelFr + "."
+        : "Abonnés seulement — badge " + rule.labelFr + ".",
+      reasonEn: following ? "You follow this author."
+        : discovery ? "Discovery — " + rule.labelEn + " badge."
+        : "Followers only — " + rule.labelEn + " badge." };
+  }
+
+  function eligible(post, viewer, tab, now) {
+    if (VALID_TABS.indexOf(tab) === -1) tab = "pour-vous";
+    now = now || Date.now();
+    /* Vieux posts : hors découverte, jamais hors Abonnements / profil. */
+    if ((tab === "pour-vous" || tab === "tendances") &&
+        ageHours(post, now) > MAX_AGE_DAYS_DISCOVERY * 24 &&
+        !isOwnPost(post, viewer)) return false;
+    var aud = audienceFor(post, viewer, now);
+    if (tab === "pour-vous") return aud.pourVous;
+    if (tab === "abonnements") return aud.abonnements;
+    if (tab === "tendances") return aud.tendances && engagement(post) > 0;
+    return false;
+  }
+
+  /* Explication lisible : pourquoi ce post apparaît dans ce fil. */
+  function explainPost(post, viewer, tab, now) {
+    now = now || Date.now();
+    var s = scorePost(post, viewer, now);
+    var aud = audienceFor(post, viewer, now);
+    var langEn = false;
+    try { langEn = typeof document !== "undefined" && document.documentElement && document.documentElement.lang === "en"; } catch (e) {}
+    var badgeLabel = langEn ? BADGE_REACH[s.badge].labelEn : BADGE_REACH[s.badge].labelFr;
+    var why = langEn ? aud.reasonEn : aud.reasonFr;
+    var text = (langEn ? "Shown because: " : "Affiché parce que : ") + why +
+      " — " + badgeLabel + " · score " + Math.round(s.score) +
+      " · engagement " + s.engagement;
+    return { badge: s.badge, score: s.score, trend: s.trend, engagement: s.engagement, text: text };
+  }
+
+  /* Déduplication : même auteur + même texte à moins de 24 h -> plus récent. */
+  function dedupe(posts, now) {
+    now = now || Date.now();
+    var seen = {};
+    var out = [];
+    var sorted = posts.slice().sort(function (a, b) { return createdMs(b) - createdMs(a); });
+    sorted.forEach(function (p) {
+      var key = normalizeHandle(p.authorHandle || p.author || p.handle) + "||" + String(p.text || "").trim().toLowerCase();
+      if (seen[key] && (now - createdMs(p)) < 24 * 3600000) return;
+      seen[key] = true;
+      out.push(p);
+    });
+    return out;
+  }
+
+  /* Anti-noyade : plafonds par auteur dans le top 10 + jamais 3 d'affilée. */
+  /* Plafond top 10 : on remplit la fenêtre des 10 premiers avec le reste
+     du fil AVANT les posts différés — sinon un diamant différé remonterait
+     dans le top 10 qu'on vient de dégager. */
+  function interleaveHeap(list) {
+    var byAuthor = {};
+    var authorOrder = [];
+    list.forEach(function (p) {
+      var a = normalizeHandle(p.authorHandle || p.author || p.handle);
+      if (!byAuthor[a]) { byAuthor[a] = []; authorOrder.push(a); }
+      byAuthor[a].push(p);
+    });
+    var out = [];
+    var runAuthor = "";
+    var runCount = 0;
+    var remaining = list.length;
+    while (remaining > 0) {
+      var best = null;
+      var bestCount = -1;
+      for (var k = 0; k < authorOrder.length; k++) {
+        var a = authorOrder[k];
+        var q = byAuthor[a];
+        if (!q.length) continue;
+        if (a === runAuthor && runCount >= MAX_CONSECUTIVE_SAME_AUTHOR) continue;
+        if (q.length > bestCount) { best = a; bestCount = q.length; }
+      }
+      if (best === null) best = authorOrder.filter(function (a) { return byAuthor[a].length; })[0];
+      var next = byAuthor[best].shift();
+      remaining--;
+      if (best === runAuthor) runCount++;
+      else { runAuthor = best; runCount = 1; }
+      out.push(next);
+    }
+    return out;
+  }
+
+  function applyAntiSpam(ranked, now) {
+    var top = ranked.slice(0, 10);
+    var rest = ranked.slice(10);
+    var counts = {};
+    var kept = [];
+    var deferred = [];
+    top.forEach(function (p) {
+      var badge = getBadge(p);
+      var max = BADGE_REACH[badge].maxPerTop10;
+      var author = normalizeHandle(p.authorHandle || p.author || p.handle);
+      counts[author] = counts[author] || 0;
+      if (counts[author] < max) { counts[author]++; kept.push(p); }
+      else deferred.push(p);
+    });
+    /* 1) Entrelacement global (jamais 3 d'affilée du même auteur).
+       2) Réparation du plafond top 10 : un auteur en trop dans les 10
+       premiers est échangé avec le premier post d'un autre auteur situé
+       au-delà de la 10e place. S'il n'y a pas de candidat au-delà
+       (fil trop court), le plafond ne peut pas être respecté — on garde
+       l'ordre entrelacé tel quel, c'est inévitable. */
+    var ordered = interleaveHeap(kept.concat(rest, deferred));
+    for (var pass = 0; pass < 20; pass++) {
+      var seen = {};
+      var excessIdx = -1;
+      for (var i = 0; i < Math.min(10, ordered.length); i++) {
+        var a = normalizeHandle(ordered[i].authorHandle || ordered[i].author || ordered[i].handle);
+        seen[a] = (seen[a] || 0) + 1;
+        if (seen[a] > BADGE_REACH[getBadge(ordered[i])].maxPerTop10) { excessIdx = i; break; }
+      }
+      if (excessIdx === -1) break;
+      var excessAuthor = normalizeHandle(ordered[excessIdx].authorHandle || ordered[excessIdx].author || ordered[excessIdx].handle);
+      var swapIdx = -1;
+      for (var j = 10; j < ordered.length; j++) {
+        var aj = normalizeHandle(ordered[j].authorHandle || ordered[j].author || ordered[j].handle);
+        if (aj !== excessAuthor) { swapIdx = j; break; }
+      }
+      if (swapIdx === -1) break;
+      var tmp = ordered[excessIdx];
+      ordered[excessIdx] = ordered[swapIdx];
+      ordered[swapIdx] = tmp;
+    }
+    return ordered;
+  }
+
+  /* Fil classé pour un onglet et un lecteur. Auto-structuré : tout découle
+     de BADGE_REACH + engagement + fraîcheur, sans curation manuelle. */
+  function rankFeed(posts, viewer, tab, now, limit) {
+    if (!Array.isArray(posts)) return [];
+    if (VALID_TABS.indexOf(tab) === -1) tab = "pour-vous";
+    now = now || Date.now();
+    var clean = dedupe(posts, now);
+    var scored = [];
+    clean.forEach(function (p) {
+      if (!eligible(p, viewer, tab, now)) return;
+      var s = scorePost(p, viewer, now);
+      scored.push({ post: p, score: s.score, trend: s.trend, created: createdMs(p) });
+    });
+    scored.sort(function (a, b) {
+      var by = tab === "tendances" ? (b.trend - a.trend) : (b.score - a.score);
+      if (by !== 0) return by;
+      return b.created - a.created;
+    });
+    var ranked = scored.map(function (x) { return x.post; });
+    if (tab !== "tendances") ranked = applyAntiSpam(ranked, now);
+    if (limit) ranked = ranked.slice(0, limit);
+    return ranked;
+  }
+
+  /* Raccourci : portée d'un post pour TOUT le monde (vue créateur / admin). */
+  function reachSummary(post, now) {
+    now = now || Date.now();
+    var badge = getBadge(post);
+    var rule = BADGE_REACH[badge];
+    var eng = engagement(post);
+    var age = ageHours(post, now);
+    var discovery = rule.nonFollowers ||
+      (rule.discoveryNeedsEngagement > 0 && eng >= rule.discoveryNeedsEngagement) ||
+      (rule.discoveryMaxAgeHours !== null && age <= rule.discoveryMaxAgeHours);
+    return {
+      badge: badge,
+      followers: true,
+      nonFollowersDiscovery: discovery,
+      pourVous: true,
+      tendances: (badge === "diamond" || badge === "gold") ? true : eng >= (rule.tendancesNeedsEngagement || 0),
+      reachFr: rule.reachFr, reachEn: rule.reachEn
+    };
+  }
+
+  var api = {
+    VERSION: VERSION,
+    BADGE_REACH: BADGE_REACH,
+    BREAKOUT_ENGAGEMENT: BREAKOUT_ENGAGEMENT,
+    MAX_AGE_DAYS_DISCOVERY: MAX_AGE_DAYS_DISCOVERY,
+    getBadge: getBadge,
+    engagement: engagement,
+    ageHours: ageHours,
+    scorePost: scorePost,
+    audienceFor: audienceFor,
+    eligible: eligible,
+    explainPost: explainPost,
+    dedupe: dedupe,
+    applyAntiSpam: applyAntiSpam,
+    rankFeed: rankFeed,
+    reachSummary: reachSummary,
+    normalizeHandle: normalizeHandle
+  };
+
+  if (typeof window !== "undefined") window.XchanGeFeedAlgorithm = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+  /* Branchement automatique au fil local (fame.js) : quand la page est
+     chargée, on expose l'algorithme ; fame.js l'utilise dans render()
+     s'il est présent, sinon il garde son tri chronologique. */
+  if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", function () {
+      try {
+        var note = document.getElementById("feed-algorithm-note");
+        if (note) note.hidden = false;
+      } catch (e) {}
+    });
+  }
+})();

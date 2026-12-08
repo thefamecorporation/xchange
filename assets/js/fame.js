@@ -59,9 +59,33 @@
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function t(lang) { return document.documentElement.lang === "en" ? lang.en : lang.fr; }
 
+  /* Algorithme du fil par badge (assets/js/xchange-feed-algorithm.js v1.0.0) :
+     les publications locales sont celles de l'utilisateur de ce navigateur
+     (auteur « vous ») : elles restent toujours visibles pour lui, et le
+     fil est classé par l'algorithme quand il est chargé, sinon par date. */
+  var Algo = (typeof window !== "undefined") ? window.XchanGeFeedAlgorithm : null;
+  var VIEWER = { handle: "vous", following: [] };
+  var currentTab = "pour-vous";
+  function algoPost(p) {
+    return { id: p.id || p.text, authorHandle: p.authorHandle || "vous",
+      badge: p.badge || "white", text: p.text, createdAt: p.createdAt || p.date,
+      likes: p.liked ? 1 : 0, reposts: p.reposted ? 1 : 0, replies: p.replies || [] };
+  }
+  function rankShown(shown) {
+    if (!Algo) return shown;
+    try {
+      var ranked = Algo.rankFeed(shown.map(algoPost), VIEWER, currentTab, Date.now());
+      var byText = {};
+      ranked.forEach(function (rp) { byText[rp.text] = rp; });
+      return shown.filter(function (p) { return byText[p.text]; })
+        .sort(function (a, b) { return ranked.indexOf(byText[a.text]) - ranked.indexOf(byText[b.text]); });
+    } catch (e) { return shown; }
+  }
+
   function render(filter) {
     feed.innerHTML = "";
     var shown = posts.filter(function (p) { return !filter || p.text.toLowerCase().indexOf(filter.toLowerCase()) !== -1; });
+    shown = rankShown(shown);
     if (!shown.length) {
       var empty = document.createElement("p");
       empty.className = "empty-state";
@@ -72,7 +96,11 @@
     shown.forEach(function (p) {
       var art = document.createElement("article");
       art.className = "post";
-      art.innerHTML = "<p>" + esc(p.text) + "</p><time>" + esc(p.date) + "</time>" +
+      var why = "";
+      if (Algo) {
+        try { why = "<p class='post-algo-note'>" + esc(Algo.explainPost(algoPost(p), VIEWER, currentTab, Date.now()).text) + "</p>"; } catch (e) {}
+      }
+      art.innerHTML = "<p>" + esc(p.text) + "</p><time>" + esc(p.date) + "</time>" + why +
         "<div class='post-actions'>" +
         "<button type='button' data-act='like' class='" + (p.liked ? "on" : "") + "'>♥ " + (p.liked ? 1 : 0) + "</button>" +
         "<button type='button' data-act='repost' class='" + (p.reposted ? "on" : "") + "'>↻ " + (p.reposted ? 1 : 0) + "</button>" +
@@ -103,7 +131,7 @@
     e.preventDefault();
     var text = textarea.value.trim();
     if (!text) return;
-    posts.unshift({ text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), liked: false, reposted: false, replies: [] });
+    posts.unshift({ text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [] });
     textarea.value = ""; count.textContent = "0";
     save(); render(currentFilter);
   });
@@ -117,6 +145,7 @@
     b.addEventListener("click", function () {
       document.querySelectorAll("[data-feed-tab]").forEach(function (x) { x.classList.remove("active"); });
       b.classList.add("active");
+      currentTab = b.getAttribute("data-feed-tab") || "pour-vous";
       render(currentFilter);
     });
   });
