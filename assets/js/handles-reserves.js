@@ -41,6 +41,13 @@
      nécessaire pour eux. @IvankaTrump ajoutée (POLITICIAN_NAMES) :
      bloquée, badge or après vérification préalable approuvée par
      Steve lui-même. Total bloqué : 2 164 → 2 165.
+   - Même jour, 8 déc. 2026 : @KimKardashian et @KylieJenner étaient
+     DÉJÀ bloqués (CELEBRITY_NAMES) — aucun ajout nécessaire pour
+     eux. Ajoutés : @KrisJenner, @KourtneyKardashian,
+     @KhloeKardashian, @KUWTK, @CaitlynJenner et @RobKardashian
+     (CELEBRITY_NAMES) : bloqués, badge or après vérification
+     préalable approuvée par Steve lui-même.
+     Total bloqué : 2 165 → 2 171.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -274,6 +281,18 @@
   "Kim Kardashian",
   "Kylie Jenner",
   "Kendall Jenner",
+  // Famille Kardashian-Jenner — ordre de Steve, 8 déc. 2026 :
+  // @KimKardashian et @KylieJenner étaient déjà bloqués ci-dessus.
+  // Ajoutés : @KrisJenner, @KourtneyKardashian, @KhloeKardashian,
+  // @KUWTK (émission Keeping Up With The Kardashians), @CaitlynJenner
+  // et @RobKardashian — bloqués, badge or après vérification
+  // préalable approuvée par Steve lui-même. Total : 2 165 → 2 171.
+  "Kris Jenner",
+  "Kourtney Kardashian",
+  "Khloe Kardashian",
+  "KUWTK",
+  "Caitlyn Jenner",
+  "Rob Kardashian",
   "Oprah Winfrey",
   "Ellen DeGeneres",
   "Jimmy Fallon",
