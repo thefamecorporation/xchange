@@ -295,9 +295,15 @@
     return "<div class='post-embeds'>" +
       list.map(embedHtml).join("") + "</div>";
   }
-  /* Texte du post en HTML sûr : le texte est échappé, seuls les liens
-     YouTube / Spotify valides deviennent des liens cliquables (nouvel
-     onglet) — les autres liens restent du texte brut, comme avant. */
+  /* Texte du post en HTML sûr (v1.2.0, 8 déc. 2026, Steve : TOUS
+     les liens postés doivent s'ouvrir — pas seulement YouTube /
+     Spotify) : le texte est échappé, et TOUS les liens http(s)
+     valides deviennent des liens cliquables. Les liens YouTube /
+     Spotify gardent leur lecteur embarqué ; les autres liens portent
+     data-external-link (la visionneuse de xchange-link-previews.js
+     les ouvre dans XchanGe quand c'est possible) et affichent une
+     carte d'aperçu sous le post. Les URI spotify:… restent
+     cliquables comme avant. */
   function renderPostText(text) {
     var raw = String(text == null ? "" : text);
     var re = /(https?:\/\/[^\s<>"']+|spotify:[a-z]+:[A-Za-z0-9]+)/gi;
@@ -306,11 +312,12 @@
     var m;
     while ((m = re.exec(raw)) !== null) {
       var e = parseEmbedUrl(m[0]);
-      if (!e) continue;
-      html += esc(raw.slice(last, m.index));
       var url = trimUrl(m[0]);
-      html += "<a class='post-link' href='" + esc(url) +
-        "' target='_blank' rel='noopener noreferrer'>" + esc(url) + "</a>";
+      if (!e && !/^https?:\/\//i.test(url)) continue;
+      html += esc(raw.slice(last, m.index));
+      var extra = e ? "" : " data-external-link";
+      html += "<a class='post-link' href='" + esc(url) + "'" + extra +
+        " target='_blank' rel='noopener noreferrer'>" + esc(url) + "</a>";
       last = m.index + m[0].length;
     }
     html += esc(raw.slice(last));
@@ -318,7 +325,7 @@
   }
 
   var api = {
-    version: "1.1.0",
+    version: "1.2.0",
     maxEmbedsPerPost: MAX_EMBEDS_PER_POST,
     parseYouTubeUrl: parseYouTubeUrl,
     parseSpotifyUrl: parseSpotifyUrl,

@@ -973,8 +973,16 @@
     if (E && typeof E.embedsHtmlForPost === "function") {
       try { embeds = E.embedsHtmlForPost(p); } catch (e) { embeds = ""; }
     }
-    if (!imgs && !embeds) return "";
-    return (imgs ? "<div class='post-media'>" + imgs + "</div>" : "") + embeds;
+    /* Aperçus de liens (8 déc. 2026, Steve) : chaque lien du post
+       (hors YouTube / Spotify) affiche une carte d'aperçu — image,
+       titre, contenu — et s'ouvre dans XchanGe quand c'est possible. */
+    var previews = "";
+    var LP = (typeof window !== "undefined") ? window.XchanGeLinkPreviews : null;
+    if (LP && typeof LP.previewsHtmlForPost === "function") {
+      try { previews = LP.previewsHtmlForPost(p); } catch (e) { previews = ""; }
+    }
+    if (!imgs && !embeds && !previews) return "";
+    return (imgs ? "<div class='post-media'>" + imgs + "</div>" : "") + embeds + previews;
   }
 
   /* Barre rouge des options v4.0.0 (8 déc. 2026, modèle de Steve) :
@@ -1337,7 +1345,14 @@
         p.counts.views = (p.counts.views || 0) + 1;
         __viewsAdded = true;
       }
-      list.appendChild(renderProfilePost(p, i));
+      var art2 = renderProfilePost(p, i);
+      list.appendChild(art2);
+      /* Aperçus de liens (8 déc. 2026, Steve) : remplir les cartes
+         d'aperçu de ce post. */
+      try {
+        var LP3 = (typeof window !== "undefined") ? window.XchanGeLinkPreviews : null;
+        if (LP3 && typeof LP3.enhanceAll === "function") LP3.enhanceAll(art2);
+      } catch (e) {}
     });
     if (__viewsAdded) { __viewsAdded = false; savePosts(posts); }
   }

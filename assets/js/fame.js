@@ -491,8 +491,16 @@
     if (E && typeof E.embedsHtmlForPost === "function") {
       try { embeds = E.embedsHtmlForPost(p); } catch (e) { embeds = ""; }
     }
-    if (!imgs && !embeds) return "";
-    return (imgs ? "<div class='post-media'>" + imgs + "</div>" : "") + embeds;
+    /* Aperçus de liens (8 déc. 2026, Steve) : chaque lien du post
+       (hors YouTube / Spotify) affiche une carte d'aperçu — image,
+       titre, contenu — et s'ouvre dans XchanGe quand c'est possible. */
+    var previews = "";
+    var LP = (typeof window !== "undefined") ? window.XchanGeLinkPreviews : null;
+    if (LP && typeof LP.previewsHtmlForPost === "function") {
+      try { previews = LP.previewsHtmlForPost(p); } catch (e) { previews = ""; }
+    }
+    if (!imgs && !embeds && !previews) return "";
+    return (imgs ? "<div class='post-media'>" + imgs + "</div>" : "") + embeds + previews;
   }
   /* Statistiques du post (8 déc. 2026, Steve) : affichées sous la
      barre rouge — J'aime, Je n'aime pas, Triste, Fâché, Republier. */
@@ -776,6 +784,12 @@
         });
       }
       feed.appendChild(art);
+      /* Aperçus de liens (8 déc. 2026, Steve) : remplir les cartes
+         d'aperçu de ce post (métadonnées du lien, image, contenu). */
+      try {
+        var LP2 = (typeof window !== "undefined") ? window.XchanGeLinkPreviews : null;
+        if (LP2 && typeof LP2.enhanceAll === "function") LP2.enhanceAll(art);
+      } catch (e) {}
       /* All in one fil (8 déc. 2026) : une publicité tous les 5 posts,
          dans le même flux que les posts des utilisateurs — un seul fil
          pour tout, pas de section séparée. */
