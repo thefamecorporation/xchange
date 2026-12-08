@@ -1,11 +1,13 @@
 /* ==========================================================================
-   XchanGe — Navigation mobile v1.1.2 (8 déc. 2026)
-   v1.1.2 : l'onglet Tarifs est remplacé par un onglet Stories (◉) dans
+   XchanGe — Navigation mobile v1.1.3 (8 déc. 2026)
+   v1.1.3 : ordre de la barre — Fil, Profil, Stories, Menu — en texte
+   seul, sans icônes (Steve). Le Fil est le premier onglet (l'appli
+   ouvre sur le fil), Profil deuxième, Stories troisième, Menu dernier.
+   v1.1.2 : l'onglet Tarifs est remplacé par un onglet Stories dans
    la barre du bas — Tarifs reste accessible via le bouton Menu ; plus
    de suivi de la section tarifs-badges (l'onglet n'existe plus).
    v1.1.1 : la page Accueil n'existe plus (l'appli ouvre sur le fil) —
-   la petite maison est remplacée par une icône Profil (profils.html),
-   premier onglet de la barre.
+   la petite maison est remplacée par une icône Profil (profils.html).
    Barre d'onglets en bas + feuille menu. Aucune dépendance, aucun
    appel réseau, aucune donnée envoyée. Fonctionne avec ou sans
    fame.js (la bascule FR/EN de fame.js traduit les libellés via

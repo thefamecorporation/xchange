@@ -534,6 +534,29 @@ body.xchange .post .post-media-video {
    sa propre ligne, espacé des autres — jamais collés. Le texte affiché
    est sans « https:// » (displayUrl dans xchange-profile-edit.js). */
 #my-profile-social .profile-social-link, #creator-social .profile-social-link { display: block; margin: 8px 0; }
+/* Stories plein écran v1.0.0 (8 déc. 2026, Steve) : la story s'ouvre en
+   plein écran (fond noir, média adapté, texte en gros), dans l'ordre de
+   l'algorithme du fil (badge + follows + engagement + fraîcheur). */
+.story-item { width: 84px; height: 120px; padding: 0; background: var(--bg-2, #111); color: #fff; border: 2px solid #e10600; border-radius: 12px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; }
+.story-item-thumb { flex: 1; min-height: 0; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; }
+.story-item-author { font-size: 11px; font-weight: 700; padding: 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story-viewer { position: fixed; inset: 0; z-index: 10000; background: #000; color: #fff; display: flex; flex-direction: column; }
+.story-viewer-progress { height: 4px; background: rgba(255,255,255,.25); }
+.story-viewer-progress span { display: block; height: 100%; background: #e10600; }
+.story-viewer-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+.story-viewer-author { font-size: 18px; font-weight: 800; }
+.story-viewer-close { background: none; border: 0; color: #fff; font-size: 32px; cursor: pointer; line-height: 1; }
+.story-viewer-media { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.story-viewer-media img, .story-viewer-media video { width: 100%; height: 100%; object-fit: contain; }
+.story-viewer-text { font-size: 20px; font-weight: 700; text-align: center; padding: 16px 20px 24px; margin: 0; }
+.story-viewer-prev, .story-viewer-next { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,.5); border: 0; color: #fff; font-size: 40px; cursor: pointer; padding: 8px 14px; }
+.story-viewer-prev { left: 8px; }
+.story-viewer-next { right: 8px; }
+.story-composer { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.story-composer textarea { width: 100%; min-height: 64px; background: #111; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 10px; font-size: 16px; }
+.story-composer-actions { display: flex; gap: 8px; }
+.story-composer-actions button { flex: 1; padding: 12px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 700; }
+.story-composer-actions [data-story-publish] { background: #e10600; color: #fff; }
 .profile-posts { padding: 8px 20px 20px; }
 .profile-posts h4 { font-size: 20px; margin: 8px 0 12px; }
 .profile-post-item {
