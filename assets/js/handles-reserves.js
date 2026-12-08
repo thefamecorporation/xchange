@@ -36,6 +36,11 @@
      @Survivor, @FameGeneratorCompany, @FameMotor et @FameTeck sont
      bloqués (artistes rap québécois et compagnies Fame) : badge or
      après vérification préalable approuvée par Steve lui-même.
+   - Même jour, 8 déc. 2026 : @ElonMusk et @DonaldTrump étaient DÉJÀ
+     bloqués (CELEBRITY_NAMES / POLITICIAN_NAMES) — aucun ajout
+     nécessaire pour eux. @IvankaTrump ajoutée (POLITICIAN_NAMES) :
+     bloquée, badge or après vérification préalable approuvée par
+     Steve lui-même. Total bloqué : 2 164 → 2 165.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -2027,7 +2032,12 @@
   "Emmanuel Macron",
   "Justin Trudeau",
   "Vladimir Poutine",
-  "Volodymyr Zelensky"
+  "Volodymyr Zelensky",
+  // @IvankaTrump — ordre de Steve, 8 déc. 2026 : bloquée, badge or
+  // après vérification préalable approuvée par Steve lui-même.
+  // (@ElonMusk et @DonaldTrump étaient déjà bloqués, voir
+  // CELEBRITY_NAMES / POLITICIAN_NAMES — aucun ajout pour eux.)
+  "Ivanka Trump"
 ];
 
   // Personnes historiques DÉCÉDÉES uniquement (ordre de Steve, 7 déc. 2026) :
