@@ -275,6 +275,11 @@
       likes: p.liked ? 1 : 0, reposts: p.reposted ? 1 : 0, replies: p.replies || [] };
   }
   function rankShown(shown) {
+    /* Défilement infini par blocs de 25 (Steve, 8 déc. 2026) : le
+       premier bloc est les 25 posts les plus récents, classés par
+       l'algorithme des badges ; le scroll charge ensuite les 25
+       suivants plus anciens, ainsi de suite. rankFeed renvoie le
+       pool classé par blocs ; l'affichage découpe par shownCount. */
     if (!Algo) return shown;
     try {
       var ranked = Algo.rankFeed(shown.map(algoPost), VIEWER, currentTab, Date.now());
@@ -312,19 +317,21 @@
       "<span class='post-stat' data-stat='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + " <b>" + countNum(c.repost) + "</b></span>" +
       "<span class='post-stat' data-stat='views'>👁 " + esc(t({ fr: "Vues", en: "Views" })) + " <b>" + countNum(c.views) + "</b></span></p>";
   }
-  /* Défilement infini (8 déc. 2026, règle du 8 déc. 2026 : aucun doublon) :
-     25 posts par bloc, en blocs successifs, tant qu'il reste des posts
-     non encore affichés. Chaque post n'apparaît qu'une seule fois par
-     lecture (une lecture = un chargement de la page) : quand le pool
-     local (ce navigateur, sans serveur) est épuisé, le fil s'arrête —
-     note « Vous avez tout vu » — et ne montre plus rien. Aucun post
-     inventé, aucun doublon, aucune régénération. */
+  /* Défilement infini par blocs de 25 (8 déc. 2026, règle de Steve) :
+     le premier bloc affiché est les 25 posts les plus récents,
+     classés par l'algorithme des badges ; quand on scroll down, le
+     bloc suivant charge les 25 suivants plus anciens, puis les 25
+     suivants, ainsi de suite. Chaque post n'apparaît qu'une seule
+     fois par lecture (une lecture = un chargement de la page) : quand
+     le pool local (ce navigateur, sans serveur) est épuisé, le fil
+     s'arrête — note « Vous avez tout vu » — et ne montre plus rien.
+     Aucun post inventé, aucun doublon, aucune régénération. */
   var PAGE_SIZE = 25;
   var shownCount = PAGE_SIZE;
   var feedObserver = null;
   function displayPosts(ranked) {
-    /* Les premiers shownCount posts du pool, dans l'ordre : un post ne
-       peut pas réapparaître dans la même lecture. */
+    /* Les premiers shownCount posts du pool classé, dans l'ordre : un
+       post ne peut pas réapparaître dans la même lecture. */
     return ranked.slice(0, shownCount);
   }
   function loadMore() {
@@ -577,7 +584,7 @@
     if (visible.length < shown.length) {
       /* Il reste des posts non affichés : sentinelle du défilement
          infini — dès qu'elle entre dans la fenêtre, le bloc suivant
-         de 25 posts s'affiche. */
+         de 25 posts plus anciens s'affiche. */
       var sentinel = document.createElement("div");
       sentinel.className = "feed-sentinel";
       sentinel.setAttribute("aria-hidden", "true");

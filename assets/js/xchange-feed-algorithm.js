@@ -1,4 +1,19 @@
-/* XchanGe — Algorithme du fil d'actualité par badge v1.1.0 (8 déc. 2026).
+/* XchanGe — Algorithme du fil d'actualité par badge v1.3.0 (8 déc. 2026).
+ *
+ * v1.3.0 — DÉFILEMENT INFINI PAR BLOCS DE 25 (Steve, 8 déc. 2026) :
+ *   le fil affiche d'abord les 25 posts les plus récents, classés
+ *   par l'algorithme des badges ; quand on scroll down, il charge
+ *   les 25 suivants plus anciens, puis les 25 suivants, ainsi de
+ *   suite, sans doublon. rankFeed découpe donc les posts éligibles
+ *   (les plus récents d'abord) en blocs de 25 (FEED_LIMIT) et classe
+ *   chaque bloc par score (poids du badge + engagement + fraîcheur) :
+ *   le badge décide de l'ordre DANS chaque bloc, la récence décide
+ *   de l'ordre DES blocs — un vieux post, même diamant, ne chasse
+ *   plus les posts récents du premier bloc. Sans limite explicite,
+ *   rankFeed renvoie tous les blocs ; une limite explicite (nombre)
+ *   plafonne le total renvoyé ; 0 ou Infinity = sans plafond.
+ *   (v1.2.0 plafonnait le fil à 25 au total : remplacée par cette
+ *   règle sur précision de Steve.)
  *
  * v1.1.0 — NOUVEAUX UTILISATEURS, PREMIER MOIS GRATUIT (Steve, 8 déc. 2026) :
  *   pendant le premier mois après son inscription (30 jours), les posts
@@ -75,7 +90,13 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.1.0";
+  var VERSION = "1.3.0";
+
+  /* Défilement infini par blocs de 25 (Steve, 8 déc. 2026) : bloc 1 =
+     les 25 posts éligibles les plus récents, bloc 2 = les 25 suivants
+     plus anciens, ainsi de suite. Taille d'un bloc du fil. */
+  var FEED_LIMIT = 25;
+  var FEED_BLOCK_SIZE = 25;
 
   /* Nouveaux utilisateurs (Steve, 8 déc. 2026) : visibilité maximale
      gratuite pendant le premier mois après l'inscription. */
@@ -500,25 +521,41 @@
   }
 
   /* Fil classé pour un onglet et un lecteur. Auto-structuré : tout découle
-     de BADGE_REACH + engagement + fraîcheur, sans curation manuelle. */
+     de BADGE_REACH + engagement + fraîcheur, sans curation manuelle.
+     Blocs de 25 (Steve, 8 déc. 2026) : les posts éligibles sont triés
+     du plus récent au plus ancien, découpés en blocs de 25, et chaque
+     bloc est classé par score — le badge ordonne chaque bloc, la
+     récence ordonne les blocs. Sans limite explicite, tous les blocs
+     sont renvoyés ; une limite (nombre) plafonne le total ; 0 ou
+     Infinity = sans plafond (les stories l'utilisent). */
   function rankFeed(posts, viewer, tab, now, limit) {
     if (!Array.isArray(posts)) return [];
     if (VALID_TABS.indexOf(tab) === -1) tab = "pour-vous";
     now = now || Date.now();
     var clean = dedupe(posts, now);
-    var scored = [];
+    var eligiblePosts = [];
     clean.forEach(function (p) {
-      if (!eligible(p, viewer, tab, now)) return;
-      var s = scorePost(p, viewer, now);
-      scored.push({ post: p, score: s.score, trend: s.trend, created: createdMs(p) });
+      if (eligible(p, viewer, tab, now)) eligiblePosts.push(p);
     });
-    scored.sort(function (a, b) {
-      var by = tab === "tendances" ? (b.trend - a.trend) : (b.score - a.score);
-      if (by !== 0) return by;
-      return b.created - a.created;
-    });
-    var ranked = scored.map(function (x) { return x.post; });
-    if (tab !== "tendances") ranked = applyAntiSpam(ranked, now);
+    /* Les plus récents d'abord, puis découpe en blocs de 25. */
+    eligiblePosts.sort(function (a, b) { return createdMs(b) - createdMs(a); });
+    var ranked = [];
+    for (var start = 0; start < eligiblePosts.length; start += FEED_BLOCK_SIZE) {
+      var block = eligiblePosts.slice(start, start + FEED_BLOCK_SIZE);
+      var scored = [];
+      block.forEach(function (p) {
+        var s = scorePost(p, viewer, now);
+        scored.push({ post: p, score: s.score, trend: s.trend, created: createdMs(p) });
+      });
+      scored.sort(function (a, b) {
+        var by = tab === "tendances" ? (b.trend - a.trend) : (b.score - a.score);
+        if (by !== 0) return by;
+        return b.created - a.created;
+      });
+      var rankedBlock = scored.map(function (x) { return x.post; });
+      if (tab !== "tendances") rankedBlock = applyAntiSpam(rankedBlock, now);
+      ranked = ranked.concat(rankedBlock);
+    }
     if (limit) ranked = ranked.slice(0, limit);
     return ranked;
   }
@@ -549,6 +586,8 @@
 
   var api = {
     VERSION: VERSION,
+    FEED_LIMIT: FEED_LIMIT,
+    FEED_BLOCK_SIZE: FEED_BLOCK_SIZE,
     BADGE_REACH: BADGE_REACH,
     BREAKOUT_ENGAGEMENT: BREAKOUT_ENGAGEMENT,
     MAX_AGE_DAYS_DISCOVERY: MAX_AGE_DAYS_DISCOVERY,
