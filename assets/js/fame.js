@@ -198,22 +198,25 @@
       var trBtnLabel = t({ fr: "Traduire", en: "Translate" }) + " (" + (target === "en" ? "EN" : "FR") + ")";
       var badge = p.badge || "white";
       var vote = p.vote || (p.liked ? "like" : null);
-      /* Barre horizontale des options (8 déc. 2026) : une seule ligne,
-         rouge, en bas de l'image — ou du texte s'il n'y a aucune image
-         ni vidéo (CSS .post-actions-bar). Un symbole par option, tous
-         les boutons de la même taille (44 px de haut, largeur égale).
-         Les libellés passent en aria-label / title — l'écran ne montre
-         que le symbole. */
+      /* Barre rouge des options v4.0.0 (8 déc. 2026, modèle de Steve) :
+         une seule ligne, rouge, en bas de l'image — ou du texte s'il
+         n'y a aucune image ni vidéo (CSS .post-actions-bar). Un symbole
+         par option, tous les boutons de la même taille (44 px de haut,
+         largeur égale) : J'aime / Je n'aime pas / Triste / Fâché,
+         Repost, Citer. Traduction : bouton texte rouge sous la barre,
+         à droite (CSS .post-translate-link). Pas de bouton Commenter,
+         pas de Copier / Partager. Modifier reste dans le menu du badge
+         (Modifier / Effacer / Republier). Les libellés passent en
+         aria-label / title — l'écran ne montre que le symbole. */
       var barHtml =
         "<div class='post-actions-bar' role='group' aria-label='" + esc(t({ fr: "Actions du post", en: "Post actions" })) + "'>" +
         "<button type='button' class='post-action-btn" + (vote === "like" ? " on" : "") + "' data-vote='like' aria-label='" + esc(t({ fr: "J'aime", en: "Like" })) + "' title='" + esc(t({ fr: "J'aime", en: "Like" })) + "'>👍</button>" +
         "<button type='button' class='post-action-btn" + (vote === "dislike" ? " on" : "") + "' data-vote='dislike' aria-label='" + esc(t({ fr: "Je n'aime pas", en: "Dislike" })) + "' title='" + esc(t({ fr: "Je n'aime pas", en: "Dislike" })) + "'>👎</button>" +
-        "<button type='button' class='post-action-btn" + (vote === "neutral" ? " on" : "") + "' data-vote='neutral' aria-label='" + esc(t({ fr: "Neutre", en: "Neutral" })) + "' title='" + esc(t({ fr: "Neutre", en: "Neutral" })) + "'>😐</button>" +
-        "<button type='button' class='post-action-btn' data-act='reply' aria-label='" + esc(t({ fr: "Commenter", en: "Comment" })) + "' title='" + esc(t({ fr: "Commenter", en: "Comment" })) + "'>💬<span class='post-action-count'>" + p.replies.length + "</span></button>" +
+        "<button type='button' class='post-action-btn" + (vote === "sad" ? " on" : "") + "' data-vote='sad' aria-label='" + esc(t({ fr: "Triste", en: "Sad" })) + "' title='" + esc(t({ fr: "Triste", en: "Sad" })) + "'>😢</button>" +
+        "<button type='button' class='post-action-btn" + (vote === "angry" ? " on" : "") + "' data-vote='angry' aria-label='" + esc(t({ fr: "Fâché", en: "Angry" })) + "' title='" + esc(t({ fr: "Fâché", en: "Angry" })) + "'>😡</button>" +
         "<button type='button' class='post-action-btn' data-act='repost' aria-label='" + esc(t({ fr: "Republier", en: "Repost" })) + "' title='" + esc(t({ fr: "Republier", en: "Repost" })) + "'>↻</button>" +
-        "<button type='button' class='post-action-btn' data-act='quote' aria-label='" + esc(t({ fr: "Citer", en: "Quote" })) + "' title='" + esc(t({ fr: "Citer", en: "Quote" })) + "'>❝</button>" +
-        "<button type='button' class='post-action-btn' data-act='share' aria-label='" + esc(t({ fr: "Partager", en: "Share" })) + "' title='" + esc(t({ fr: "Partager", en: "Share" })) + "'>↗</button>" +
-        "<button type='button' class='post-action-btn' data-act='translate' aria-label='" + esc(trBtnLabel) + "' title='" + esc(trBtnLabel) + "'>🌐</button></div>";
+        "<button type='button' class='post-action-btn' data-act='quote' aria-label='" + esc(t({ fr: "Citer", en: "Quote" })) + "' title='" + esc(t({ fr: "Citer", en: "Quote" })) + "'>❝</button></div>" +
+        "<button type='button' class='post-translate-link' data-act='translate' aria-label='" + esc(trBtnLabel) + "' title='" + esc(trBtnLabel) + "'>" + esc(trBtnLabel) + "</button>";
       /* Bouton du badge sous le texte (8 déc. 2026) : la pastille du
          badge de l'auteur ouvre Modifier / Effacer / Republier.
          L'icône XG en haut à droite du post est retirée. */
@@ -232,8 +235,7 @@
         "<button type='button' data-menu-act='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + "</button></div></div>";
       art.innerHTML = "<div class='post-body'>" + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + barHtml + "<p class='post-author'>" + esc(authorLabel) + "</p><time>" + esc(p.date) + "</time>" + why +
         "<div class='post-translation' hidden></div>" +
-        "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") +
-        "<form class='reply-form'><input maxlength='280' placeholder='" + esc(t({ fr: "Répondre…", en: "Reply…" })) + "'><button type='submit' class='btn'>OK</button></form></div></div>";
+        "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") + "</div></div>";
       art.querySelectorAll("[data-vote]").forEach(function (b) {
         b.addEventListener("click", function () {
           var v = b.getAttribute("data-vote");
@@ -253,10 +255,6 @@
         }
         posts.unshift({ text: quote, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: [] });
         save(); render(currentFilter);
-      });
-      art.querySelector("[data-act='reply']").addEventListener("click", function () { var i = art.querySelector(".reply-form input"); if (i) i.focus(); });
-      art.querySelector("[data-act='share']").addEventListener("click", function () {
-        if (navigator.clipboard) navigator.clipboard.writeText(p.text).catch(function () {});
       });
       art.querySelector("[data-act='translate']").addEventListener("click", function () {
         var box = art.querySelector(".post-translation");
@@ -346,11 +344,6 @@
           }
         });
       }
-      art.querySelector(".reply-form").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var input = art.querySelector(".reply-form input");
-        if (input.value.trim()) { p.replies.push(input.value.trim()); save(); render(currentFilter); }
-      });
       feed.appendChild(art);
       /* All in one fil (8 déc. 2026) : une publicité tous les 5 posts,
          dans le même flux que les posts des utilisateurs — un seul fil

@@ -357,12 +357,16 @@ body.xchange .post .post-media-video {
 }
 
 /* ==========================================================================
-   XchanGe — Barre horizontale des options + bouton du badge v3.0.0 (8 déc. 2026)
+   XchanGe — Barre rouge des options + bouton du badge v4.0.0 (8 déc. 2026,
+   modèle de Steve, capture 6661_28_9x67.png)
    Une seule ligne horizontale ROUGE par post, en bas de l'image — ou du
    texte s'il n'y a aucune image ni vidéo : un symbole par option, tous
-   les boutons de la même taille (44 px de haut, largeur égale). Le bouton
-   du badge, sous le texte en haut du post, ouvre Modifier / Effacer /
-   Republier. L'icône XG en haut à droite du post est retirée.
+   les boutons de la même taille (44 px de haut, largeur égale) : J'aime /
+   Je n'aime pas / Triste / Fâché, Republier, Citer. Traduction : bouton
+   texte rouge sous la barre, à droite (.post-translate-link). Pas de
+   bouton Commenter, pas de Copier / Partager. Le bouton du badge, sous
+   le texte en haut du post, ouvre Modifier / Effacer / Republier.
+   L'icône XG en haut à droite du post est retirée.
    ========================================================================== */
 
 /* Barre horizontale des options (8 déc. 2026) : une seule ligne, ROUGE,
@@ -395,23 +399,21 @@ body.xchange .post .post-media-video {
 .post-action-btn:first-child { border-left: 0; }
 .post-action-btn:active, .post-action-btn:focus { background: rgba(0,0,0,.25); outline: none; }
 .post-action-btn.on { background: rgba(0,0,0,.35); }
-/* Nombre de réponses sur le bouton Commenter : pastille blanche sur
-   fond rouge (lisible), à l'intérieur du bouton. */
-.post-action-count {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 9px;
-  background: #fff;
+/* Traduction (v4.0.0) : bouton texte ROUGE sous la barre, à droite —
+   pas dans la barre rouge, pas d'icône globe. */
+.post-translate-link {
+  display: block;
+  margin: 0 0 12px auto;
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
   color: #e10600;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 18px;
-  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+  cursor: pointer;
 }
+.post-translate-link.on { text-decoration: underline; }
 
 /* Bouton du badge sous le texte : la pastille du badge ouvre le menu. */
 .post-badge-wrap { position: relative; display: inline-block; margin: 0 0 12px; }
