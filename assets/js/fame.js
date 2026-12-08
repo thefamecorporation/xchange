@@ -194,6 +194,31 @@
       return (parsed && typeof parsed === "object") ? parsed : null;
     } catch (e) { return null; }
   }
+  /* Page de profil d'un identifiant (8 déc. 2026, Steve : photo de
+     profil cliquable partout sur XchanGe) : mêmes règles que
+     XchanGeProfileEdit.profilePageUrl (canonique, dans
+     xchange-profile-edit.js) — recopiées ici car le fil se rend sans
+     ce module dans les tests ; la version canonique prime quand elle
+     est chargée. */
+  function ownHandle() {
+    try {
+      if (typeof localStorage === "undefined") return "";
+      var raw = localStorage.getItem("xchange-my-profile-v1");
+      if (!raw) return "";
+      var p = JSON.parse(raw);
+      return (p && p.handle) ? String(p.handle).replace(/^@/, "").toLowerCase() : "";
+    } catch (e) { return ""; }
+  }
+  function profilePageUrl(handle) {
+    if (typeof window !== "undefined" && window.XchanGeProfileEdit &&
+        typeof window.XchanGeProfileEdit.profilePageUrl === "function") {
+      try { return window.XchanGeProfileEdit.profilePageUrl(handle); } catch (e) {}
+    }
+    var h = String(handle == null ? "" : handle).replace(/^@/, "").trim().toLowerCase();
+    if (h === "stevefame" || h === "stevepronovost") return "profils.html#creator-profile";
+    if (!h || h === "vous" || h === "you" || h === ownHandle()) return "profils.html#my-profile-card";
+    return "profils.html";
+  }
   function authorInfo(p) {
     var handle = String((p && p.authorHandle) || "vous").replace(/^@/, "");
     var key = handle.toLowerCase();
@@ -219,11 +244,22 @@
       if (!displayHandle) displayHandle = "@SteveFame";
       if (!photo) photo = "assets/img/stevefame-profile.jpg";
     } else {
-      if (!name) {
-        name = (window.XchanGeBadges && typeof window.XchanGeBadges.displayHandle === "function")
-          ? window.XchanGeBadges.displayHandle(handle) : "@" + handle;
+      /* Switch (8 déc. 2026) : une identité liée affiche son nom et
+         sa photo enregistrés, comme le profil principal. */
+      var linked = (typeof window !== "undefined" && window.XchanGeSwitch &&
+        typeof window.XchanGeSwitch.getIdentity === "function")
+        ? window.XchanGeSwitch.getIdentity(handle) : null;
+      if (linked) {
+        if (!name && linked.name) name = linked.name;
+        if (!photo && linked.photo) photo = linked.photo;
+        displayHandle = linked.display || ("@" + handle);
+      } else {
+        if (!name) {
+          name = (window.XchanGeBadges && typeof window.XchanGeBadges.displayHandle === "function")
+            ? window.XchanGeBadges.displayHandle(handle) : "@" + handle;
+        }
+        displayHandle = "@" + handle;
       }
-      displayHandle = "@" + handle;
     }
     var initial = (name || "?").replace(/^@/, "").charAt(0).toUpperCase() || "?";
     return { name: name, handle: displayHandle, photo: photo, initial: initial };
@@ -254,9 +290,15 @@
   }
   function bylineHtml(p) {
     var a = authorInfo(p);
+    /* Photo cliquable (8 déc. 2026, Steve) : un clic sur la photo de
+       profil de l'auteur ouvre sa page (lien réel, pas un bouton). */
+    var url = profilePageUrl(a.handle || (p && p.authorHandle) || "");
+    var label = (t({ fr: "Voir le profil de ", en: "View the profile of " }) + a.name)
+      .replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
     var photoHtml = a.photo
       ? "<img class='post-byline-photo' src='" + esc(a.photo) + "' alt=''>"
       : "<span class='post-byline-photo post-byline-photo-fallback' aria-hidden='true'>" + esc(a.initial) + "</span>";
+    photoHtml = "<a class='post-byline-photo-link' href='" + esc(url) + "' aria-label='" + label + "'>" + photoHtml + "</a>";
     return "<div class='post-byline'>" + photoHtml +
       "<span class='post-byline-names'><span class='post-byline-name'>" + esc(a.name) + "</span>" +
       (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + bylineBadgePill(p, a) + "</span>" : "") + "</span></div>";
@@ -268,10 +310,121 @@
      fil est classé par l'algorithme quand il est chargé, sinon par date. */
   var Algo = (typeof window !== "undefined") ? window.XchanGeFeedAlgorithm : null;
   var VIEWER = { handle: "vous", following: [] };
+  /* Âge du lecteur pour le classement d'âge des posts (8 déc. 2026,
+     Steve) : lu dans son propre profil (date de naissance, déjà
+     enregistrée au profil — aucune nouvelle donnée). Inconnu sans
+     date de naissance : seuls les posts « Tous âges » s'affichent.
+     Préférence d'âge (section « Âges du fil » du menu) : les
+     catégories que le lecteur veut voir — elle ne fait que
+     restreindre, jamais élargir au-delà de son âge. */
+  function ownBirthdate() {
+    try {
+      var raw = localStorage.getItem("xchange-my-profile-v1");
+      if (!raw) return "";
+      var p = JSON.parse(raw);
+      return (p && p.birthdate) ? String(p.birthdate) : "";
+    } catch (e) { return ""; }
+  }
+  function ownAgeFilter() {
+    try {
+      var raw = localStorage.getItem("xchange-feed-age-filter-v1");
+      if (!raw) return undefined;
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : undefined;
+    } catch (e) { return undefined; }
+  }
+  function refreshViewerAge() {
+    VIEWER.birthdate = ownBirthdate();
+    VIEWER.ageRatings = ownAgeFilter();
+    if (Algo && typeof Algo.viewerAge === "function") {
+      try { VIEWER.age = Algo.viewerAge(VIEWER, Date.now()); } catch (e) {}
+    }
+  }
+  /* Classement d'âge d'un post (auteur) — normalisé par l'algorithme
+     quand il est chargé, sinon « Tous âges » par défaut. */
+  function postAgeRating(p) {
+    var raw = (p && (p.ageRating || p.age_rating || p.ageClass)) || "all";
+    if (Algo && typeof Algo.normalizeAgeRating === "function") {
+      try { return Algo.normalizeAgeRating(raw); } catch (e) { return "all"; }
+    }
+    return (["all", "8+", "13+", "16+", "18+"].indexOf(String(raw)) !== -1) ? String(raw) : "all";
+  }
+  /* Classement EFFECTIF (auteur, ou majorité des contestations). */
+  function effectiveAgeRating(p) {
+    if (Algo && typeof Algo.effectiveAgeRating === "function") {
+      try { return Algo.effectiveAgeRating(p); } catch (e) {}
+    }
+    return postAgeRating(p);
+  }
+  function ageRatingLabel(rating, langEn) {
+    if (Algo && typeof Algo.ageRatingLabel === "function") {
+      try { return Algo.ageRatingLabel(rating, langEn); } catch (e) {}
+    }
+    if (String(rating) === "all") return langEn ? "All ages" : "Tous âges";
+    return String(rating);
+  }
+  /* Pastille du classement d'âge (8 déc. 2026, Steve) : CHAQUE post
+     du fil affiche son classement — 18+, 16+, 13+, 8+ ou Tous âges.
+     Quand les utilisateurs ont contesté le classement, la pastille
+     montre le classement effectif et le titre l'indique. */
+  function ageRatingPill(p) {
+    var rating = effectiveAgeRating(p);
+    var author = postAgeRating(p);
+    var langEn = document.documentElement.lang === "en";
+    var label = ageRatingLabel(rating, langEn);
+    var title = t({ fr: "Classement d'âge : ", en: "Age rating: " }) + label;
+    if (rating !== author) {
+      title += t({ fr: " (contesté par les utilisateurs — l'auteur avait choisi ", en: " (contested by users — the author chose " }) +
+        ageRatingLabel(author, langEn) + ")";
+    }
+    return "<span class='post-age-rating' title='" + esc(title) + "'>" + esc(label) + "</span>";
+  }
+  /* Ligne de contestation du classement (8 déc. 2026, Steve) : dans
+     le menu •••, l'utilisateur propose un autre classement ; le
+     classement du post est modifié automatiquement selon la majorité
+     des contestations (algorithme, au moins 3 votes). */
+  function contestRowHtml(p) {
+    var counts = {};
+    if (Algo && typeof Algo.ageContestCounts === "function") {
+      try { counts = Algo.ageContestCounts(p); } catch (e) { counts = {}; }
+    } else if (p && p.ageContests) {
+      counts = p.ageContests;
+    }
+    var langEn = document.documentElement.lang === "en";
+    var tallies = ["all", "8+", "13+", "16+", "18+"].map(function (k) {
+      var n = Number(counts[k]) || 0;
+      return n > 0 ? ageRatingLabel(k, langEn) + " (" + n + ")" : "";
+    }).filter(Boolean).join(" · ");
+    var label = t({ fr: "Proposer un autre classement :", en: "Suggest another age rating:" }) +
+      (tallies ? " " + tallies : "");
+    var buttons = ["all", "8+", "13+", "16+", "18+"].map(function (k) {
+      return "<button type='button' data-contest-rating='" + k + "'>" + esc(ageRatingLabel(k, langEn)) + "</button>";
+    }).join("");
+    return "<div class='post-contest' hidden><p class='post-contest-label'>" + esc(label) + "</p>" +
+      "<div class='post-contest-buttons'>" + buttons + "</div></div>";
+  }
+  /* Enregistre un vote de contestation (algorithme si chargé, sinon
+     comptage local avec la même règle de majorité). */
+  function recordContest(p, rating) {
+    if (Algo && typeof Algo.recordAgeContest === "function") {
+      try { return Algo.recordAgeContest(p, rating, p.ageContestVote || ""); } catch (e) {}
+    }
+    if (!p.ageContests || typeof p.ageContests !== "object") p.ageContests = {};
+    var prev = p.ageContestVote || "";
+    if (prev && prev !== rating) {
+      var had = Number(p.ageContests[prev]) || 0;
+      if (had > 1) p.ageContests[prev] = had - 1;
+      else delete p.ageContests[prev];
+    }
+    if (!prev || prev !== rating) p.ageContests[rating] = (Number(p.ageContests[rating]) || 0) + 1;
+    return { ok: true };
+  }
   var currentTab = "pour-vous";
   function algoPost(p) {
     return { id: p.id || p.text, authorHandle: p.authorHandle || "vous",
       badge: p.badge || "white", text: p.text, createdAt: p.createdAt || p.date,
+      ageRating: postAgeRating(p),
+      ageContests: p.ageContests || undefined, ageContestVote: p.ageContestVote || undefined,
       likes: p.liked ? 1 : 0, reposts: p.reposted ? 1 : 0, replies: p.replies || [] };
   }
   function rankShown(shown) {
@@ -282,6 +435,7 @@
        pool classé par blocs ; l'affichage découpe par shownCount. */
     if (!Algo) return shown;
     try {
+      refreshViewerAge();
       var ranked = Algo.rankFeed(shown.map(algoPost), VIEWER, currentTab, Date.now());
       var byText = {};
       ranked.forEach(function (rp) { byText[rp.text] = rp; });
@@ -446,9 +600,11 @@
         "<div class='post-menu' hidden>" +
         "<button type='button' data-menu-act='edit'>" + esc(t({ fr: "Modifier", en: "Edit" })) + "</button>" +
         "<button type='button' data-menu-act='delete'>" + esc(t({ fr: "Effacer", en: "Delete" })) + "</button>" +
-        "<button type='button' data-menu-act='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + "</button></div></div>";
+        "<button type='button' data-menu-act='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + "</button>" +
+        "<button type='button' data-menu-act='contest-age'>" + esc(t({ fr: "Contester le classement d'âge", en: "Contest the age rating" })) + "</button>" +
+        contestRowHtml(p) + "</div></div>";
       if (isStandard) art.classList.add("post-badge-corner");
-      art.innerHTML = "<div class='post-body'>" + bylineHtml(p) + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + barHtml + "<time>" + esc(p.date) + "</time>" + why +
+      art.innerHTML = "<div class='post-body'>" + bylineHtml(p) + ageRatingPill(p) + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + barHtml + "<time>" + esc(p.date) + "</time>" + why +
         "<div class='post-translation' hidden></div>" +
         "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") + "</div></div>";
       art.querySelectorAll("[data-vote]").forEach(function (b) {
@@ -468,7 +624,7 @@
         /* Statistiques : la source gagne 1 republication. */
         ensurePostCounts([p]);
         p.counts.repost = (p.counts.repost || 0) + 1;
-        posts.unshift({ id: newPostId(), repostOf: p.id, text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", liked: false, reposted: false, replies: [], counts: emptyCounts(), media: Array.isArray(p.media) ? p.media.slice() : [] });
+        posts.unshift({ id: newPostId(), repostOf: p.id, text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", ageRating: postAgeRating(p), liked: false, reposted: false, replies: [], counts: emptyCounts(), media: Array.isArray(p.media) ? p.media.slice() : [] });
         save(); render(currentFilter);
       });
       art.querySelector("[data-act='translate']").addEventListener("click", function () {
@@ -509,8 +665,25 @@
           btn.setAttribute("aria-expanded", open ? "true" : "false");
         });
         menu.addEventListener("click", function (e) {
+          /* Contestation du classement d'âge (8 déc. 2026, Steve) :
+             un clic sur une catégorie proposée enregistre le vote et
+             re-rend le fil — le classement change automatiquement
+             quand une catégorie obtient la majorité des votes. */
+          var contestRating = e.target && e.target.getAttribute && e.target.getAttribute("data-contest-rating");
+          if (contestRating) {
+            var res = recordContest(p, contestRating);
+            if (res && res.ok) p.ageContestVote = contestRating;
+            save(); render(currentFilter);
+            return;
+          }
           var act = e.target && e.target.getAttribute("data-menu-act");
           if (!act) return;
+          if (act === "contest-age") {
+            /* On montre la ligne de vote sans fermer le menu. */
+            var row = art.querySelector(".post-contest");
+            if (row) row.hidden = false;
+            return;
+          }
           closeMenu();
           if (act === "delete") {
             if (window.confirm(t({ fr: "Effacer ce post ?", en: "Delete this post?" }))) {
@@ -520,7 +693,7 @@
           } else if (act === "repost") {
             ensurePostCounts([p]);
             p.counts.repost = (p.counts.repost || 0) + 1;
-            posts.unshift({ id: newPostId(), repostOf: p.id, text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", liked: false, reposted: false, replies: [], counts: emptyCounts(), media: Array.isArray(p.media) ? p.media.slice() : [] });
+            posts.unshift({ id: newPostId(), repostOf: p.id, text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", ageRating: postAgeRating(p), liked: false, reposted: false, replies: [], counts: emptyCounts(), media: Array.isArray(p.media) ? p.media.slice() : [] });
             save(); render(currentFilter);
           } else if (act === "edit") {
             var textEl = art.querySelector(".post-text");
@@ -625,7 +798,14 @@
     var media = (typeof window !== "undefined" && Array.isArray(window.XchanGePendingMedia))
       ? window.XchanGePendingMedia.slice() : [];
     if (!text.trim() && !media.length) return;
-    var newPost = { id: newPostId(), text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], counts: emptyCounts(), media: media };
+    /* Classement d'âge obligatoire (8 déc. 2026, Steve) : le
+       compositeur lit le choix fait dans la feuille Publier ; sans
+       choix, rien n'est publié. */
+    var composerRating = (typeof window !== "undefined" && window.XchanGePublier &&
+      typeof window.XchanGePublier.selectedAgeRating === "function")
+      ? window.XchanGePublier.selectedAgeRating() : "";
+    if (!composerRating) return;
+    var newPost = { id: newPostId(), text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", ageRating: postAgeRating({ ageRating: composerRating }), liked: false, reposted: false, replies: [], counts: emptyCounts(), media: media };
     /* Citation publiée via le compositeur : on la lie à sa source si le
        texte commence toujours par la citation (sinon, post indépendant). */
     var pq = (typeof window !== "undefined") ? window.XchanGePendingQuote : null;

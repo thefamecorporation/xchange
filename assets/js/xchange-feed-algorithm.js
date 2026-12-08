@@ -1,4 +1,4 @@
-/* XchanGe — Algorithme du fil d'actualité par badge v1.3.0 (8 déc. 2026).
+/* XchanGe — Algorithme du fil d'actualité par badge v1.4.1 (8 déc. 2026).
  *
  * v1.3.0 — DÉFILEMENT INFINI PAR BLOCS DE 25 (Steve, 8 déc. 2026) :
  *   le fil affiche d'abord les 25 posts les plus récents, classés
@@ -14,6 +14,34 @@
  *   plafonne le total renvoyé ; 0 ou Infinity = sans plafond.
  *   (v1.2.0 plafonnait le fil à 25 au total : remplacée par cette
  *   règle sur précision de Steve.)
+ *
+ * v1.4.0 — CLASSEMENT D'ÂGE DES POSTS (Steve, 8 déc. 2026) :
+ *   chaque post porte un classement choisi manuellement à la
+ *   publication : 18+, 16+, 13+, 8+ ou Tous âges. Le fil n'affiche
+ *   que les posts appropriés à l'âge du lecteur (viewer.age, ou
+ *   viewer.birthdate — la date de naissance de son profil XchanGe,
+ *   aucune nouvelle donnée personnelle) : un post 18+ ne paraît
+ *   jamais dans le fil d'un lecteur de moins de 18 ans. Âge inconnu
+ *   (pas de date de naissance) : seuls les posts « Tous âges »
+ *   passent — on ne devine jamais l'âge de quelqu'un. Ses propres
+ *   posts restent toujours visibles pour leur auteur, quel que soit
+ *   leur classement. Un post sans classement (ancien post, avant
+ *   cette règle) compte comme « Tous âges » : on n'invente pas de
+ *   restriction rétroactive. La saisie du classement est obligatoire
+ *   à la publication (feuille Publier : bouton bloqué tant que rien
+ *   n'est choisi) — c'est xchange-publier.js qui l'impose, ici on ne
+ *   fait que classer et filtrer.
+ *
+ * v1.4.1 — CHOIX DES CATÉGORIES D'ÂGE DU FIL (Steve, 8 déc. 2026) :
+ *   nouvelle section du menu « Âges du fil » : chaque utilisateur
+ *   choisit les catégories d'âge (18+, 16+, 13+, 8+, Tous âges)
+ *   qu'il veut voir dans son fil (viewer.ageRatings, stockées sous
+ *   la clé « xchange-feed-age-filter-v1 »). La préférence ne fait
+ *   que RESTREINDRE : elle ne peut jamais élargir au-delà de l'âge
+ *   du lecteur (un lecteur de 14 ans qui coche 18+ ne voit toujours
+ *   pas les posts 18+) ; sans préférence enregistrée (ou sélection
+ *   vide), toutes les catégories sont autorisées, sous réserve de
+ *   l'âge. Ses propres posts restent toujours visibles.
  *
  * v1.1.0 — NOUVEAUX UTILISATEURS, PREMIER MOIS GRATUIT (Steve, 8 déc. 2026) :
  *   pendant le premier mois après son inscription (30 jours), les posts
@@ -81,22 +109,245 @@
  * FORME DES DONNÉES :
  *   post = { id, authorHandle, badge?, text, createdAt (ms ou ISO),
  *            likes?, reposts?, replies? (nombre ou tableau),
+ *            ageRating? ("all" | "8+" | "13+" | "16+" | "18+" —
+ *            classement d'âge choisi à la publication ; absent = "all"),
  *            authorRegisteredAt? (ms ou ISO — date d'inscription de
  *            l'auteur, fournie par le serveur), authorIsNew? (bool) }
- *   viewer = { handle?, following?: [identifiants], isCreator?: bool }
+ *   viewer = { handle?, following?: [identifiants], isCreator?: bool,
+ *            age?: (nombre d'années), birthdate?: "AAAA-MM-JJ" (date
+ *            de naissance du lecteur, celle de son profil) }
  *   tab = "pour-vous" | "abonnements" | "tendances"
  * Exposé via window.XchanGeFeedAlgorithm (navigateur) et module.exports (Node).
  */
 (function () {
   "use strict";
 
-  var VERSION = "1.3.0";
+  var VERSION = "1.4.1";
 
   /* Défilement infini par blocs de 25 (Steve, 8 déc. 2026) : bloc 1 =
      les 25 posts éligibles les plus récents, bloc 2 = les 25 suivants
      plus anciens, ainsi de suite. Taille d'un bloc du fil. */
   var FEED_LIMIT = 25;
   var FEED_BLOCK_SIZE = 25;
+
+  /* --- CLASSEMENT D'ÂGE DES POSTS (Steve, 8 déc. 2026) ---
+     Chaque post porte un classement choisi manuellement à la
+     publication : 18+, 16+, 13+, 8+ ou Tous âges. Le fil n'affiche
+     que les posts appropriés à l'âge du lecteur : un post 18+ ne
+     paraît jamais dans le fil d'un lecteur de moins de 18 ans.
+     L'âge du lecteur vient de viewer.age (nombre) ou de sa date de
+     naissance viewer.birthdate (AAAA-MM-JJ, celle de son profil
+     XchanGe — aucune nouvelle donnée personnelle : la date de
+     naissance existe déjà au profil). Âge inconnu (pas de date de
+     naissance) : seuls les posts « Tous âges » passent — on ne
+     devine jamais l'âge de quelqu'un. Ses propres posts restent
+     toujours visibles pour leur auteur. Un post sans classement
+     (ancien post, avant cette règle) compte comme « Tous âges » :
+     on n'invente pas de restriction rétroactive. */
+  var AGE_RATINGS = [
+    { key: "all", minAge: 0, labelFr: "Tous âges", labelEn: "All ages" },
+    { key: "8+", minAge: 8, labelFr: "8+", labelEn: "8+" },
+    { key: "13+", minAge: 13, labelFr: "13+", labelEn: "13+" },
+    { key: "16+", minAge: 16, labelFr: "16+", labelEn: "16+" },
+    { key: "18+", minAge: 18, labelFr: "18+", labelEn: "18+" }
+  ];
+  var VALID_AGE_RATINGS = ["all", "8+", "13+", "16+", "18+"];
+
+  /* Normalise un classement : "18", "18 ans", "18+" -> "18+" ;
+     "tous", "tous ages", "0", vide, inconnu -> "all". */
+  function normalizeAgeRating(value) {
+    if (value === undefined || value === null) return "all";
+    var v = String(value).trim().toLowerCase().replace(/[\s_]+/g, " ");
+    if (v === "" || v === "all" || v === "tous" || v === "tous ages" ||
+        v === "tous-ages" || v === "0" || v === "0+") return "all";
+    if (v === "8+" || v === "8" || v === "8 ans" || v === "8ans") return "8+";
+    if (v === "13+" || v === "13" || v === "13 ans" || v === "13ans") return "13+";
+    if (v === "16+" || v === "16" || v === "16 ans" || v === "16ans") return "16+";
+    if (v === "18+" || v === "18" || v === "18 ans" || v === "18ans") return "18+";
+    return "all";
+  }
+
+  function minAgeForRating(rating) {
+    var key = normalizeAgeRating(rating);
+    for (var i = 0; i < AGE_RATINGS.length; i++) {
+      if (AGE_RATINGS[i].key === key) return AGE_RATINGS[i].minAge;
+    }
+    return 0;
+  }
+
+  function ageRatingLabel(rating, langEn) {
+    var key = normalizeAgeRating(rating);
+    for (var i = 0; i < AGE_RATINGS.length; i++) {
+      if (AGE_RATINGS[i].key === key) return langEn ? AGE_RATINGS[i].labelEn : AGE_RATINGS[i].labelFr;
+    }
+    return langEn ? "All ages" : "Tous âges";
+  }
+
+  function postAgeRating(post) {
+    if (!post) return "all";
+    return normalizeAgeRating(post.ageRating || post.age_rating || post.ageClass);
+  }
+
+  /* Âge du lecteur en années révolues, ou null si inconnu. Ordre :
+     1) viewer.age (nombre, 0 à 150) ; 2) viewer.birthdate (ou
+     birthDate / dateOfBirth, AAAA-MM-JJ ou ISO) calculé à « now »,
+     anniversaire pris en compte. Date future ou invalide : null. */
+  function viewerAge(viewer, now) {
+    if (!viewer) return null;
+    if (viewer.age !== "" && viewer.age !== null && viewer.age !== undefined) {
+      var age = Number(viewer.age);
+      if (isFinite(age) && age >= 0 && age <= 150) return Math.floor(age);
+    }
+    var raw = viewer.birthdate || viewer.birthDate || viewer.dateOfBirth || viewer.dateNaissance;
+    if (!raw) return null;
+    var ms = parseMs(raw);
+    if (!ms) return null;
+    now = now || Date.now();
+    if (ms > now) return null;
+    var born = new Date(ms);
+    var at = new Date(now);
+    var years = at.getUTCFullYear() - born.getUTCFullYear();
+    if (at.getUTCMonth() < born.getUTCMonth() ||
+        (at.getUTCMonth() === born.getUTCMonth() && at.getUTCDate() < born.getUTCDate())) years--;
+    return (years >= 0 && years <= 150) ? years : null;
+  }
+
+  /* Le post convient-il à l'âge du lecteur ? Ses propres posts :
+     toujours oui. Âge inconnu : seuls les « Tous âges ». Le
+     classement utilisé est le classement EFFECTIF (voir contestation
+     ci-dessous) : un post reclassé 18+ par les utilisateurs est
+     filtré comme un 18+. */
+  function isAgeAppropriate(post, viewer, now) {
+    if (!post) return true;
+    if (isOwnPost(post, viewer)) return true;
+    var need = minAgeForRating(effectiveAgeRating(post));
+    if (need === 0) return true;
+    var age = viewerAge(viewer, now);
+    if (age === null) return false;
+    return age >= need;
+  }
+
+  /* --- CHOIX DES CATÉGORIES D'ÂGE DU FIL (Steve, 8 déc. 2026) ---
+     Nouvelle section du menu « Âges du fil » : chaque utilisateur
+     choisit les catégories d'âge qu'il veut voir dans son fil.
+     La préférence est stockée localement sous
+     AGE_FILTER_STORAGE_KEY (tableau de classements, ex.
+     ["all", "8+", "13+"]) et lue dans viewer.ageRatings (ou
+     viewer.allowedAgeRatings / viewer.ageFilter). RÈGLE : la
+     préférence ne fait que RESTREINDRE le fil — elle ne peut jamais
+     élargir au-delà de l'âge du lecteur : un lecteur de 14 ans qui
+     coche 18+ ne voit toujours pas les posts 18+ (le garde-fou
+     d'âge isAgeAppropriate reste appliqué avant). Sans préférence
+     enregistrée (ou sélection vide) : toutes les catégories sont
+     autorisées, sous réserve de l'âge. Ses propres posts restent
+     toujours visibles. */
+  var AGE_FILTER_STORAGE_KEY = "xchange-feed-age-filter-v1";
+  function normalizeAgeRatings(list) {
+    if (!list) return [];
+    var arr = Array.isArray(list) ? list : String(list).split(",");
+    var out = [];
+    arr.forEach(function (raw) {
+      var k = normalizeAgeRating(raw);
+      if (out.indexOf(k) === -1) out.push(k);
+    });
+    /* Tri dans l'ordre canonique Tous âges, 8+, 13+, 16+, 18+. */
+    var order = { "all": 0, "8+": 1, "13+": 2, "16+": 3, "18+": 4 };
+    out.sort(function (a, b) { return order[a] - order[b]; });
+    return out;
+  }
+  function viewerAllowedAgeRatings(viewer) {
+    var raw = viewer && (viewer.ageRatings || viewer.allowedAgeRatings || viewer.ageFilter);
+    if (raw === undefined || raw === null || raw === "") return null;
+    var norm = normalizeAgeRatings(raw);
+    if (!norm.length) return null;
+    return norm;
+  }
+  function isAgePreferred(post, viewer) {
+    if (!post) return true;
+    if (isOwnPost(post, viewer)) return true;
+    var allowed = viewerAllowedAgeRatings(viewer);
+    if (!allowed) return true;
+    return allowed.indexOf(effectiveAgeRating(post)) !== -1;
+  }
+
+  /* --- CONTESTATION DU CLASSEMENT D'ÂGE (Steve, 8 déc. 2026) ---
+     Chaque post peut être contesté : un utilisateur propose un autre
+     classement d'âge, et le classement du post est modifié
+     AUTOMATIQUEMENT selon les décisions des utilisateurs. Règle de
+     majorité : le classement effectif change quand une catégorie
+     réunit une MAJORITÉ STRICTE (> 50 %) des contestations, avec au
+     moins 3 contestations au total — une seule voix ne suffit pas à
+     reclasser un post à elle seule. Égalité ou moins de 3 votes : le
+     classement choisi par l'auteur reste. Les votes sont comptés
+     dans post.ageContests = { "18+": n, "16+": n, ... } ; un
+     navigateur ne vote qu'une fois par post (post.ageContestVote),
+     mais il peut changer son vote (l'ancien est retiré, le nouveau
+     compté). Local seulement pour l'instant — le serveur (Kit1)
+     devra agréger les votes de tous les utilisateurs. */
+  var AGE_CONTEST_MIN_VOTES = 3;
+
+  function ageContestCounts(post) {
+    var counts = { "all": 0, "8+": 0, "13+": 0, "16+": 0, "18+": 0 };
+    var src = post && post.ageContests;
+    if (src && typeof src === "object") {
+      Object.keys(counts).forEach(function (k) {
+        var n = Number(src[k]);
+        if (isFinite(n) && n > 0) counts[k] = Math.floor(n);
+      });
+    }
+    return counts;
+  }
+
+  function ageContestTotal(post) {
+    var counts = ageContestCounts(post);
+    var total = 0;
+    Object.keys(counts).forEach(function (k) { total += counts[k]; });
+    return total;
+  }
+
+  /* Classement décidé par les utilisateurs, ou null si aucune
+     majorité (moins de 3 votes, égalité, ou pas de majorité stricte). */
+  function contestedAgeRating(post) {
+    var counts = ageContestCounts(post);
+    var total = ageContestTotal(post);
+    if (total < AGE_CONTEST_MIN_VOTES) return null;
+    var best = null, bestN = 0;
+    Object.keys(counts).forEach(function (k) {
+      if (counts[k] > bestN) { bestN = counts[k]; best = k; }
+    });
+    if (best && bestN > total / 2) return best;
+    return null;
+  }
+
+  /* Classement effectif d'un post : celui décidé par les utilisateurs
+     quand il y a une majorité, sinon celui choisi par l'auteur. */
+  function effectiveAgeRating(post) {
+    return contestedAgeRating(post) || postAgeRating(post);
+  }
+
+  /* Enregistre (ou déplace) le vote de contestation de CE navigateur
+     sur un post. previousVote = classement déjà voté ici ("" si
+     aucun). Retourne { ok, counts, total, effective, contested }.
+     Ne change jamais le classement choisi par l'auteur (post.ageRating)
+     : c'est effectiveAgeRating qui tranche à l'affichage. */
+  function recordAgeContest(post, suggestedRating, previousVote) {
+    if (!post) return { ok: false };
+    var rating = normalizeAgeRating(suggestedRating);
+    if (!post.ageContests || typeof post.ageContests !== "object") post.ageContests = {};
+    var prev = (previousVote === undefined || previousVote === null || previousVote === "")
+      ? "" : normalizeAgeRating(previousVote);
+    if (prev && prev !== rating) {
+      var had = Number(post.ageContests[prev]) || 0;
+      if (had > 1) post.ageContests[prev] = had - 1;
+      else delete post.ageContests[prev];
+    }
+    if (!prev || prev !== rating) {
+      post.ageContests[rating] = (Number(post.ageContests[rating]) || 0) + 1;
+    }
+    var counts = ageContestCounts(post);
+    return { ok: true, counts: counts, total: ageContestTotal(post),
+      effective: effectiveAgeRating(post), contested: contestedAgeRating(post) };
+  }
 
   /* Nouveaux utilisateurs (Steve, 8 déc. 2026) : visibilité maximale
      gratuite pendant le premier mois après l'inscription. */
@@ -394,6 +645,16 @@
   function eligible(post, viewer, tab, now) {
     if (VALID_TABS.indexOf(tab) === -1) tab = "pour-vous";
     now = now || Date.now();
+    /* CLASSEMENT D'ÂGE (Steve, 8 déc. 2026) : le fil n'affiche que
+       les posts appropriés à l'âge du lecteur — un post 18+ ne
+       paraît jamais dans le fil d'un lecteur de moins de 18 ans.
+       Âge inconnu : seuls les « Tous âges ». Ses propres posts
+       restent toujours visibles (isAgeAppropriate). */
+    if (!isAgeAppropriate(post, viewer, now)) return false;
+    /* Préférence du lecteur (section « Âges du fil » du menu) : le
+       fil ne montre que les catégories d'âge choisies — elle ne fait
+       que restreindre, jamais élargir au-delà de l'âge. */
+    if (!isAgePreferred(post, viewer)) return false;
     /* Vieux posts : hors découverte, jamais hors Abonnements / profil. */
     if ((tab === "pour-vous" || tab === "tendances") &&
         ageHours(post, now) > MAX_AGE_DAYS_DISCOVERY * 24 &&
@@ -418,11 +679,15 @@
     var realBadge = getBadge(post);
     var badgeLabel = langEn ? BADGE_REACH[realBadge].labelEn : BADGE_REACH[realBadge].labelFr;
     var why = langEn ? aud.reasonEn : aud.reasonFr;
+    var ageRating = postAgeRating(post);
+    var ageLabel = ageRatingLabel(ageRating, langEn);
+    var effective = effectiveAgeRating(post);
     var text = (langEn ? "Shown because: " : "Affiché parce que : ") + why +
-      " — " + badgeLabel + " · score " + Math.round(s.score) +
+      " — " + badgeLabel + " · " + ageRatingLabel(effective, langEn) + " · score " + Math.round(s.score) +
       " · engagement " + s.engagement;
+    if (effective !== ageRating) text += langEn ? " · age rating contested by users, now " + ageRatingLabel(effective, true) + " (author chose " + ageLabel + ")" : " · classement contesté par les utilisateurs, maintenant " + ageRatingLabel(effective, false) + " (l'auteur avait choisi " + ageLabel + ")";
     if (s.isNew) text += langEn ? " · new account, first month free (temporary Diamond visibility)" : " · nouveau compte, premier mois gratuit (visibilité Diamant temporaire)";
-    return { badge: s.badge, isNew: s.isNew, score: s.score, trend: s.trend, engagement: s.engagement, text: text };
+    return { badge: s.badge, isNew: s.isNew, score: s.score, trend: s.trend, engagement: s.engagement, ageRating: effective, authorAgeRating: ageRating, text: text };
   }
 
   /* Déduplication : même auteur + même texte à moins de 24 h -> plus récent. */
@@ -571,10 +836,15 @@
     var discovery = isNew || rule.nonFollowers ||
       (rule.discoveryNeedsEngagement > 0 && eng >= rule.discoveryNeedsEngagement) ||
       (rule.discoveryMaxAgeHours !== null && age <= rule.discoveryMaxAgeHours);
+    var ageRating = postAgeRating(post);
     return {
       badge: badge,
       isNew: isNew,
       newUserDaysLeft: isNew ? newUserDaysLeft(post, now) : 0,
+      ageRating: effectiveAgeRating(post),
+      authorAgeRating: ageRating,
+      contestedAgeRating: contestedAgeRating(post),
+      minAge: minAgeForRating(effectiveAgeRating(post)),
       followers: true,
       nonFollowersDiscovery: discovery,
       pourVous: true,
@@ -588,12 +858,30 @@
     VERSION: VERSION,
     FEED_LIMIT: FEED_LIMIT,
     FEED_BLOCK_SIZE: FEED_BLOCK_SIZE,
+    AGE_RATINGS: AGE_RATINGS,
+    VALID_AGE_RATINGS: VALID_AGE_RATINGS,
     BADGE_REACH: BADGE_REACH,
     BREAKOUT_ENGAGEMENT: BREAKOUT_ENGAGEMENT,
     MAX_AGE_DAYS_DISCOVERY: MAX_AGE_DAYS_DISCOVERY,
     NEW_USER_DAYS: NEW_USER_DAYS,
     NEW_USER_WINDOW_MS: NEW_USER_WINDOW_MS,
     NEW_USER_STORAGE_KEY: NEW_USER_STORAGE_KEY,
+    normalizeAgeRating: normalizeAgeRating,
+    minAgeForRating: minAgeForRating,
+    ageRatingLabel: ageRatingLabel,
+    postAgeRating: postAgeRating,
+    viewerAge: viewerAge,
+    isAgeAppropriate: isAgeAppropriate,
+    AGE_FILTER_STORAGE_KEY: AGE_FILTER_STORAGE_KEY,
+    normalizeAgeRatings: normalizeAgeRatings,
+    viewerAllowedAgeRatings: viewerAllowedAgeRatings,
+    isAgePreferred: isAgePreferred,
+    AGE_CONTEST_MIN_VOTES: AGE_CONTEST_MIN_VOTES,
+    ageContestCounts: ageContestCounts,
+    ageContestTotal: ageContestTotal,
+    contestedAgeRating: contestedAgeRating,
+    effectiveAgeRating: effectiveAgeRating,
+    recordAgeContest: recordAgeContest,
     getBadge: getBadge,
     authorRegisteredAt: authorRegisteredAt,
     isNewUser: isNewUser,

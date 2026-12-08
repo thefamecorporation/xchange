@@ -7,6 +7,16 @@
    420), zone de texte 80 px, boutons médias 36 px, note en petits
    caractères. Fonctionnement inchangé (texte illimité, compression
    puis R2, repli local).
+   v1.2.0 (8 déc. 2026, Steve) : CLASSEMENT D'ÂGE OBLIGATOIRE —
+   chaque post porte un classement choisi MANUELLEMENT avant de
+   publier : 18+, 16+, 13+, 8+ ou Tous âges. Aucune valeur par
+   défaut : la liste s'ouvre sur « Choisir le classement d'âge… »
+   et le bouton Publier reste BLOQUÉ (désactivé) tant que rien
+   n'est choisi ; l'envoi sans classement est refusé avec un
+   message, dans les trois chemins (compositeur, fil, redirection).
+   Le classement est sauvé dans le post (ageRating) et affiché sur
+   le post dans le fil ; le fil ne montre que les posts appropriés
+   à l'âge du lecteur (xchange-feed-algorithm.js v1.4.0).
    Remplace le bouton Ω OMEGA AI (en bas à droite) par un bouton
    « Publier » : texte SANS maximum de caractères, photos et vidéos
    jointes aux posts. Le panneau OMEGA AI reste dans la page mais son
@@ -38,6 +48,38 @@
   var MAX_VIDEO_BYTES_R2 = 100 * 1024 * 1024; /* 100 Mo vers R2 (8 déc. 2026) */
   var MAX_MEDIA = 10;
 
+  /* Classement d'âge obligatoire (8 déc. 2026, Steve) : mêmes 5
+     valeurs que l'algorithme (xchange-feed-algorithm.js v1.4.0).
+     La normalisation est celle de l'algorithme quand il est chargé,
+     sinon la table locale ci-dessous — ce module doit fonctionner
+     seul (certains tests le chargent sans l'algorithme). */
+  var AGE_RATING_OPTIONS = ["all", "8+", "13+", "16+", "18+"];
+  function normalizeAgeRatingLocal(v) {
+    if (v === undefined || v === null) return "all";
+    var s = String(v).trim().toLowerCase().replace(/[\s_]+/g, " ");
+    if (s === "" || s === "all" || s === "tous" || s === "tous ages" ||
+        s === "tous-ages" || s === "0" || s === "0+") return "all";
+    if (s === "8+" || s === "8" || s === "8 ans" || s === "8ans") return "8+";
+    if (s === "13+" || s === "13" || s === "13 ans" || s === "13ans") return "13+";
+    if (s === "16+" || s === "16" || s === "16 ans" || s === "16ans") return "16+";
+    if (s === "18+" || s === "18" || s === "18 ans" || s === "18ans") return "18+";
+    return "all";
+  }
+  function normalizeAgeRating(v) {
+    if (typeof window !== "undefined" && window.XchanGeFeedAlgorithm &&
+        typeof window.XchanGeFeedAlgorithm.normalizeAgeRating === "function") {
+      try { return window.XchanGeFeedAlgorithm.normalizeAgeRating(v); } catch (e) {}
+    }
+    return normalizeAgeRatingLocal(v);
+  }
+  /* Classement choisi dans la feuille ("" = rien choisi : le bouton
+     Publier reste bloqué). Exposé pour fame.js (compositeur). */
+  function selectedAgeRating() {
+    if (typeof document === "undefined") return "";
+    var sel = document.getElementById("publish-sheet-age");
+    return sel ? sel.value : "";
+  }
+
   /* Id stable des posts (8 déc. 2026, version unique des posts modifiés) :
      les republications et citations pures sont liées à leur source. */
   var __postSeq = 0;
@@ -62,10 +104,16 @@
     return !!(String(text == null ? "" : text).trim() || (Array.isArray(media) && media.length));
   }
 
-  function buildPost(text, media) {
+  function buildPost(text, media, ageRating) {
     var post = { id: newPostId(), text: String(text == null ? "" : text),
       date: new Date().toLocaleString(lang() === "en" ? "en-CA" : "fr-CA"),
       createdAt: Date.now(), authorHandle: "vous", badge: "white",
+      /* Classement d'âge (8 déc. 2026, Steve) : choisi manuellement
+         à la publication, obligatoire dans la feuille (le bouton
+         Publier reste bloqué sans lui). Ici, un appel sans classement
+         (ancien code, republication) retombe sur « Tous âges » —
+         l'obligation est imposée par la feuille, pas par les données. */
+      ageRating: normalizeAgeRating(ageRating),
       liked: false, reposted: false, replies: [],
       counts: { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0, views: 0 },
       media: media || [] };
@@ -422,6 +470,18 @@
       "<p class='publish-sheet-slogan'>XchanGe is the 🔑</p>" +
       "<label class='publish-sheet-label' for='publish-sheet-text' data-fr='Quoi de neuf ? (texte illimité)' data-en=\"What's new? (unlimited text)\">Quoi de neuf ? (texte illimité)</label>" +
       "<textarea id='publish-sheet-text' rows='5' data-fr-placeholder='Écrivez sans limite…' data-en-placeholder='Write without limit…' placeholder='Écrivez sans limite…'></textarea>" +
+      /* Classement d'âge obligatoire (8 déc. 2026, Steve) : choix
+         MANUEL avant de publier — aucune valeur par défaut, le
+         bouton Publier reste bloqué tant que rien n'est choisi. */
+      "<label class='publish-sheet-label' for='publish-sheet-age' data-fr=\"Classement d'âge (obligatoire)\" data-en='Age rating (required)'>Classement d'âge (obligatoire)</label>" +
+      "<select id='publish-sheet-age' data-age-rating>" +
+      "<option value='' data-fr='— Choisir le classement d'âge —' data-en='— Choose the age rating —'>— Choisir le classement d'âge —</option>" +
+      "<option value='all' data-fr='Tous âges' data-en='All ages'>Tous âges</option>" +
+      "<option value='8+'>8+</option>" +
+      "<option value='13+'>13+</option>" +
+      "<option value='16+'>16+</option>" +
+      "<option value='18+'>18+</option>" +
+      "</select>" +
       "<div class='publish-sheet-media'>" +
       "<button type='button' class='btn btn-ghost' data-publish-photo data-fr='📷 Photo' data-en='📷 Photo'>📷 Photo</button>" +
       "<button type='button' class='btn btn-ghost' data-publish-video data-fr='🎬 Vidéo' data-en='🎬 Video'>🎬 Vidéo</button>" +
@@ -430,7 +490,7 @@
       "<div class='composer-media-preview' id='publish-sheet-preview' hidden></div>" +
       "<p class='publish-sheet-status' data-publish-status role='status' aria-live='polite' hidden></p>" +
       "<p class='publish-sheet-storage' data-publish-storage role='status' aria-live='polite'></p>" +
-      "<div class='publish-sheet-actions'><button type='button' class='btn' data-publish-submit data-fr='Publier' data-en='Post'>Publier</button></div>" +
+      "<div class='publish-sheet-actions'><button type='button' class='btn' data-publish-submit disabled data-fr='Publier' data-en='Post'>Publier</button></div>" +
       "<p class='note' data-fr='Publication locale seulement — visible uniquement dans ce navigateur.' data-en='Local post only — visible only in this browser.'>Publication locale seulement — visible uniquement dans ce navigateur.</p>";
     document.body.appendChild(sheet);
     sheetPreview = sheet.querySelector("#publish-sheet-preview");
@@ -441,6 +501,25 @@
       sheetStatus.textContent = msg || "";
       sheetStatus.hidden = !msg;
     };
+
+    /* Classement d'âge obligatoire (8 déc. 2026, Steve) : le bouton
+       Publier reste BLOQUÉ (désactivé) tant que le classement n'est
+       pas choisi manuellement dans la liste. Le choix débloque le
+       bouton ; après un envoi réussi, on repart de zéro (liste vide,
+       bouton bloqué). */
+    var sheetAge = sheet.querySelector("#publish-sheet-age");
+    var sheetSubmit = sheet.querySelector("[data-publish-submit]");
+    function syncSubmitBlocked() {
+      if (sheetSubmit) sheetSubmit.disabled = !selectedAgeRating();
+    }
+    if (sheetAge && sheetAge.addEventListener) {
+      sheetAge.addEventListener("change", syncSubmitBlocked);
+    }
+    syncSubmitBlocked();
+    function resetAgeRating() {
+      if (sheetAge) sheetAge.value = "";
+      syncSubmitBlocked();
+    }
 
     function applyPlaceholders() {
       if (!sheetText) return;
@@ -507,6 +586,14 @@
         say(t("Écrivez un texte ou ajoutez une photo ou une vidéo.", "Write some text or add a photo or a video."));
         return;
       }
+      /* Classement d'âge obligatoire (8 déc. 2026, Steve) : pas
+         d'envoi sans classement choisi manuellement — le bouton est
+         déjà bloqué, ce contrôle est la deuxième barrière. */
+      var rating = selectedAgeRating();
+      if (!rating) {
+        say(t("Choisissez le classement d'âge du post avant de publier.", "Choose the post's age rating before posting."));
+        return;
+      }
       var composer = document.getElementById("composer");
       var composerText = document.getElementById("composer-text");
       if (composer && composerText) {
@@ -515,25 +602,28 @@
         try { composerText.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
         closeSheet();
         if (sheetText) sheetText.value = "";
+        resetAgeRating();
         composer.requestSubmit ? composer.requestSubmit() : composer.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
         return;
       }
       /* Fil que-posts (8 déc. 2026) : plus de compositeur sur fil.html.
          On sauve puis on re-rend le fil en place, sans recharger la page. */
       if (typeof window !== "undefined" && window.XchanGeFeed && typeof window.XchanGeFeed.refresh === "function") {
-        var resFeed = savePost(buildPost(text, media));
+        var resFeed = savePost(buildPost(text, media, rating));
         if (!resFeed.ok) { say(resFeed.error); return; }
         window.XchanGePendingMedia = [];
         try { document.dispatchEvent(new CustomEvent("xchange-media-cleared")); } catch (e) {}
         closeSheet();
         if (sheetText) sheetText.value = "";
+        resetAgeRating();
         window.XchanGeFeed.refresh();
         return;
       }
-      var res = savePost(buildPost(text, media));
+      var res = savePost(buildPost(text, media, rating));
       if (!res.ok) { say(res.error); return; }
       window.XchanGePendingMedia = [];
       closeSheet();
+      resetAgeRating();
       window.location.href = "fil.html";
     });
   }
@@ -545,11 +635,16 @@
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { canPublish: canPublish, buildPost: buildPost,
+      normalizeAgeRating: normalizeAgeRating,
+      selectedAgeRating: selectedAgeRating,
+      AGE_RATING_OPTIONS: AGE_RATING_OPTIONS,
       MAX_VIDEO_BYTES: MAX_VIDEO_BYTES, MAX_VIDEO_BYTES_R2: MAX_VIDEO_BYTES_R2,
       MAX_MEDIA: MAX_MEDIA };
   }
   if (typeof window !== "undefined") {
     window.XchanGePendingMedia = window.XchanGePendingMedia || [];
-    window.XchanGePublier = { canPublish: canPublish, buildPost: buildPost };
+    window.XchanGePublier = { canPublish: canPublish, buildPost: buildPost,
+      normalizeAgeRating: normalizeAgeRating, selectedAgeRating: selectedAgeRating,
+      AGE_RATING_OPTIONS: AGE_RATING_OPTIONS };
   }
 })();

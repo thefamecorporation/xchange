@@ -50,7 +50,29 @@
     return "white";
   }
 
-  function viewer() { return { handle: "vous", following: loadFollowing() }; }
+  /* Âge du lecteur et préférence d'âge (8 déc. 2026, Steve :
+     classement d'âge des posts) : la date de naissance vient de son
+     propre profil, les catégories voulues de la section « Âges du
+     fil » du menu. Même règle que le fil : un post 18+ ne paraît
+     jamais dans les stories d'un lecteur de moins de 18 ans. */
+  function ownBirthdate() {
+    try {
+      var raw = localStorage.getItem("xchange-my-profile-v1");
+      if (!raw) return "";
+      var pr = JSON.parse(raw);
+      return (pr && pr.birthdate) ? String(pr.birthdate) : "";
+    } catch (e) { return ""; }
+  }
+  function ownAgeFilter() {
+    try {
+      var raw = localStorage.getItem("xchange-feed-age-filter-v1");
+      if (!raw) return undefined;
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : undefined;
+    } catch (e) { return undefined; }
+  }
+
+  function viewer() { return { handle: "vous", following: loadFollowing(), birthdate: ownBirthdate(), ageRatings: ownAgeFilter() }; }
 
   var BADGE_ORDER = { diamond: 6, gold: 5, blue: 4, green: 3, silver: 2, white: 1 };
 
@@ -76,6 +98,8 @@
           return { id: s.id, authorHandle: s.authorHandle,
             badge: s.badge || badgeFor(s.authorHandle),
             text: s.text || "", createdAt: s.createdAt,
+            ageRating: s.ageRating || "all",
+            ageContests: s.ageContests || undefined,
             likes: s.likes || 0, reposts: s.reposts || 0, replies: s.replies || [] };
         });
         return Algo.rankFeed(mapped, viewer(), "pour-vous", Date.now())

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   XchanGe — Édition du profil v1.3.2 (8 déc. 2026)
+   XchanGe — Édition du profil v1.3.4 (8 déc. 2026)
    Steve peut modifier TOUTES les informations de son profil :
    photo de couverture, photo, nom, identifiant, biographie, ville
    actuelle, pays, date de naissance, numéro de téléphone, site Web et liens
@@ -26,6 +26,24 @@
    officiel n'existe pour le Québec. Le JPG d'origine ne peut pas
    être poussé par l'API GitHub (binaires refusés) : ce SVG texte
    est poussable et net à toutes les tailles.
+   v1.3.4 (8 déc. 2026, Steve : classement d'âge des posts) : chaque
+   post du profil affiche son classement d'âge (18+, 16+, 13+, 8+,
+   Tous âges) ; « Contester le classement d'âge » dans le menu •••
+   propose un autre classement, modifié automatiquement selon la
+   majorité des contestations (algorithme, au moins 3 votes) ; les
+   republications héritent du classement de leur source. La date de
+   naissance au profil règle quels posts s'affichent dans le fil
+   selon l'âge (note sous le champ) — elle n'est visible que par
+   son propriétaire.
+   v1.3.3 (8 déc. 2026, Steve : page profil = posts seulement, Pin on
+   top, photos cliquables) : les posts du profil s'affichent dans
+   l'ordre chronologique (plus récents d'abord) avec un seul post
+   épinglé en haut (« Pin on top » dans le menu •••, local seulement) ;
+   la photo de profil de chaque post est cliquable et ouvre la page du
+   profil de l'auteur (profilePageUrl : @SteveFame -> sa carte
+   créateur, votre identifiant -> votre carte, tout autre identifiant
+   -> la page des profils — aucune carte dédiée pour lui pour
+   l'instant, pages par utilisateur à venir côté serveur, Kit1).
    v1.3.2 (8 déc. 2026, Steve : un post, une seule apparition) : les
    doublons sont effacés des pages de profil — même id deux fois, même
    contenu exact deux fois, ou copie pure de republication dont la
@@ -755,6 +773,40 @@
     return out;
   }
 
+  /* Ordre chronologique + épinglage (8 déc. 2026, Steve : seuls les
+     posts s'affichent sous le profil, du plus récent au plus ancien,
+     avec « Pin on top »). Un seul post épinglé à la fois : épingler un
+     autre post désépingle le précédent ; désépingler remet le post à
+     sa place chronologique. pinnedAt = date d'épinglage (ms) ; absent
+     ou 0 = non épinglé. Local seulement (même clé que les posts) — la
+     synchro serveur est à venir (Kit1). */
+  function postTime(p) {
+    if (!p) return 0;
+    var c = Number(p.createdAt);
+    if (isFinite(c) && c > 0) return c;
+    var d = Date.parse(p.date || "");
+    return isFinite(d) ? d : 0;
+  }
+  function isPinned(p) { return !!(p && p.pinnedAt); }
+  function sortProfilePosts(entries) {
+    return entries.slice().sort(function (a, b) {
+      var pa = isPinned(a.post), pb = isPinned(b.post);
+      if (pa !== pb) return pa ? -1 : 1;
+      if (pa && pb) return (Number(b.post.pinnedAt) || 0) - (Number(a.post.pinnedAt) || 0);
+      var time = postTime(b.post) - postTime(a.post);
+      if (time !== 0) return time;
+      return a.index - b.index;
+    });
+  }
+  function togglePinPost(posts, index) {
+    var cur = posts && posts[index];
+    if (!cur) return false;
+    if (isPinned(cur)) { delete cur.pinnedAt; return true; }
+    posts.forEach(function (p) { if (p && p !== cur) delete p.pinnedAt; });
+    cur.pinnedAt = Date.now();
+    return true;
+  }
+
   function loadPosts() {
     try {
       var posts = JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
@@ -800,6 +852,30 @@
       return (parsed && typeof parsed === "object") ? parsed : null;
     } catch (e) { return null; }
   }
+  /* Page de profil d'un identifiant (8 déc. 2026, Steve : photo de
+     profil cliquable partout sur XchanGe) : @SteveFame (ou
+     @StevePronovost) -> sa carte créateur sur profils.html, votre
+     propre identifiant (ou « vous », sans identifiant) -> votre carte,
+     tout autre identifiant -> la page des profils (aucune carte dédiée
+     pour lui pour l'instant — les pages par utilisateur sont à venir
+     côté serveur, Kit1). Mêmes règles dans fame.js, xchange-ads.js,
+     xchange-messagerie.js et xchange-search.js. */
+  function ownHandle() {
+    try {
+      if (typeof localStorage === "undefined") return "";
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return "";
+      var p = JSON.parse(raw);
+      return (p && p.handle) ? String(p.handle).replace(/^@/, "").toLowerCase() : "";
+    } catch (e) { return ""; }
+  }
+  function profilePageUrl(handle) {
+    var h = String(handle == null ? "" : handle).replace(/^@/, "").trim().toLowerCase();
+    if (h === "stevefame" || h === "stevepronovost") return "profils.html#creator-profile";
+    if (!h || h === "vous" || h === "you" || h === ownHandle()) return "profils.html#my-profile-card";
+    return "profils.html";
+  }
+
   function authorInfo(p) {
     var handle = String((p && p.authorHandle) || "vous").replace(/^@/, "");
     var key = handle.toLowerCase();
@@ -836,9 +912,15 @@
   }
   function bylineHtml(p) {
     var a = authorInfo(p);
+    /* Photo cliquable (8 déc. 2026, Steve) : un clic sur la photo de
+       profil de l'auteur ouvre sa page (lien réel, pas un bouton). */
+    var url = profilePageUrl(a.handle || (p && p.authorHandle) || "");
+    var label = (t("Voir le profil de ", "View the profile of ") + a.name)
+      .replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
     var photoHtml = a.photo
       ? "<img class='post-byline-photo' src='" + esc(a.photo) + "' alt=''>"
       : "<span class='post-byline-photo post-byline-photo-fallback' aria-hidden='true'>" + esc(a.initial) + "</span>";
+    photoHtml = "<a class='post-byline-photo-link' href='" + esc(url) + "' aria-label='" + label + "'>" + photoHtml + "</a>";
     /* Pastille du badge après l'identifiant seulement (8 déc. 2026,
        Steve, capture 6692_41_arjd.jpg) : jamais après le nom. Le
        badge Standard (blanc) n'a pas de pastille dans l'en-tête,
@@ -895,6 +977,103 @@
       "<button type='button' class='post-translate-link' data-act='translate' aria-label='" + esc(trBtnLabel) + "' title='" + esc(trBtnLabel) + "'>" + esc(trBtnLabel) + "</button>";
   }
 
+  /* --- CLASSEMENT D'ÂGE DES POSTS (8 déc. 2026, Steve) ---
+     Chaque post affiche son classement (18+, 16+, 13+, 8+, Tous
+     âges) ; les utilisateurs peuvent le contester dans le menu •••
+     et proposer un autre classement, modifié automatiquement selon
+     la majorité des contestations (algorithme v1.4.0). L'âge du
+     lecteur est calculé depuis SA propre date de naissance (déjà
+     au profil) — jamais celle d'un autre. */
+  function profilePostAgeRating(p) {
+    var raw = (p && (p.ageRating || p.age_rating || p.ageClass)) || "all";
+    if (typeof window !== "undefined" && window.XchanGeFeedAlgorithm &&
+        typeof window.XchanGeFeedAlgorithm.normalizeAgeRating === "function") {
+      try { return window.XchanGeFeedAlgorithm.normalizeAgeRating(raw); } catch (e) { return "all"; }
+    }
+    return (["all", "8+", "13+", "16+", "18+"].indexOf(String(raw)) !== -1) ? String(raw) : "all";
+  }
+  function profileEffectiveAgeRating(p) {
+    if (typeof window !== "undefined" && window.XchanGeFeedAlgorithm &&
+        typeof window.XchanGeFeedAlgorithm.effectiveAgeRating === "function") {
+      try { return window.XchanGeFeedAlgorithm.effectiveAgeRating(p); } catch (e) {}
+    }
+    return profilePostAgeRating(p);
+  }
+  function profileAgeRatingLabel(rating) {
+    if (typeof window !== "undefined" && window.XchanGeFeedAlgorithm &&
+        typeof window.XchanGeFeedAlgorithm.ageRatingLabel === "function") {
+      try { return window.XchanGeFeedAlgorithm.ageRatingLabel(rating, lang() === "en"); } catch (e) {}
+    }
+    if (String(rating) === "all") return t("Tous âges", "All ages");
+    return String(rating);
+  }
+  function ageRatingHtml(p) {
+    var rating = profileEffectiveAgeRating(p);
+    var author = profilePostAgeRating(p);
+    var label = profileAgeRatingLabel(rating);
+    var title = t("Classement d'âge : ", "Age rating: ") + label;
+    if (rating !== author) {
+      title += t(" (contesté par les utilisateurs — l'auteur avait choisi ", " (contested by users — the author chose ") +
+        profileAgeRatingLabel(author) + ")";
+    }
+    return "<span class='post-age-rating' title='" + esc(title) + "'>" + esc(label) + "</span>";
+  }
+  function profileContestRowHtml(p) {
+    var counts = {};
+    if (typeof window !== "undefined" && window.XchanGeFeedAlgorithm &&
+        typeof window.XchanGeFeedAlgorithm.ageContestCounts === "function") {
+      try { counts = window.XchanGeFeedAlgorithm.ageContestCounts(p); } catch (e) { counts = {}; }
+    } else if (p && p.ageContests) {
+      counts = p.ageContests;
+    }
+    var tallies = ["all", "8+", "13+", "16+", "18+"].map(function (k) {
+      var n = Number(counts[k]) || 0;
+      return n > 0 ? profileAgeRatingLabel(k) + " (" + n + ")" : "";
+    }).filter(Boolean).join(" · ");
+    var label = t("Proposer un autre classement :", "Suggest another age rating:") +
+      (tallies ? " " + tallies : "");
+    var buttons = ["all", "8+", "13+", "16+", "18+"].map(function (k) {
+      return "<button type='button' data-contest-rating='" + k + "'>" + esc(profileAgeRatingLabel(k)) + "</button>";
+    }).join("");
+    return "<div class='post-contest' hidden><p class='post-contest-label'>" + esc(label) + "</p>" +
+      "<div class='post-contest-buttons'>" + buttons + "</div></div>";
+  }
+  function profileRecordContest(p, rating) {
+    if (typeof window !== "undefined" && window.XchanGeFeedAlgorithm &&
+        typeof window.XchanGeFeedAlgorithm.recordAgeContest === "function") {
+      try { return window.XchanGeFeedAlgorithm.recordAgeContest(p, rating, p.ageContestVote || ""); } catch (e) {}
+    }
+    if (!p.ageContests || typeof p.ageContests !== "object") p.ageContests = {};
+    var prev = p.ageContestVote || "";
+    if (prev && prev !== rating) {
+      var had = Number(p.ageContests[prev]) || 0;
+      if (had > 1) p.ageContests[prev] = had - 1;
+      else delete p.ageContests[prev];
+    }
+    if (!prev || prev !== rating) p.ageContests[rating] = (Number(p.ageContests[rating]) || 0) + 1;
+    return { ok: true };
+  }
+  /* Âge du lecteur (années révolues) depuis SA propre date de
+     naissance, ou null si inconnue. */
+  function getViewerAge(nowMs) {
+    var prof = null;
+    try { prof = load(KEY); } catch (e) { prof = null; }
+    var bd = (prof && prof.birthdate) || "";
+    if (!bd) return null;
+    if (typeof window !== "undefined" && window.XchanGeFeedAlgorithm &&
+        typeof window.XchanGeFeedAlgorithm.viewerAge === "function") {
+      try { return window.XchanGeFeedAlgorithm.viewerAge({ birthdate: bd }, nowMs || Date.now()); } catch (e) {}
+    }
+    var ms = Date.parse(bd);
+    if (!ms) return null;
+    var now = new Date(nowMs || Date.now());
+    var born = new Date(ms);
+    var years = now.getUTCFullYear() - born.getUTCFullYear();
+    if (now.getUTCMonth() < born.getUTCMonth() ||
+        (now.getUTCMonth() === born.getUTCMonth() && now.getUTCDate() < born.getUTCDate())) years--;
+    return (years >= 0 && years <= 150) ? years : null;
+  }
+
   function profileBadgeHtml(p) {
     var badge = p.badge || "white";
     var badgeLabel = { diamond: t("Diamant", "Diamond"), gold: t("Or", "Gold"), silver: t("Argent", "Silver"), blue: t("Bleu", "Blue"), green: t("Vert", "Green"), white: t("Standard", "Standard") }[badge] || badge;
@@ -916,7 +1095,10 @@
       "<div class='post-menu' hidden>" +
       "<button type='button' data-menu-act='edit'>" + esc(t("Modifier", "Edit")) + "</button>" +
       "<button type='button' data-menu-act='delete'>" + esc(t("Effacer", "Delete")) + "</button>" +
-      "<button type='button' data-menu-act='repost'>" + esc(t("Republier", "Repost")) + "</button></div></div>";
+      "<button type='button' data-menu-act='repost'>" + esc(t("Republier", "Repost")) + "</button>" +
+      "<button type='button' data-menu-act='pin'>" + (isPinned(p) ? "📌 " + esc(t("Désépingler", "Unpin")) : "📌 Pin on top") + "</button>" +
+      "<button type='button' data-menu-act='contest-age'>" + esc(t("Contester le classement d'âge", "Contest the age rating")) + "</button>" +
+      profileContestRowHtml(p) + "</div></div>";
   }
 
   function profilePostDate() {
@@ -926,6 +1108,7 @@
   function profileRepostCopy(p) {
     return { id: newPostId(), repostOf: p.id, text: p.text, date: profilePostDate(), createdAt: Date.now(),
       authorHandle: p.authorHandle || "vous", badge: p.badge || "white",
+      ageRating: profilePostAgeRating(p),
       liked: false, reposted: false, replies: [], counts: emptyCounts(),
       media: Array.isArray(p.media) ? p.media.slice() : [] };
   }
@@ -934,11 +1117,13 @@
     var art = document.createElement("article");
     art.className = "post profile-post-item";
     if ((p.badge || "white") === "white") art.classList.add("post-badge-corner");
+    if (isPinned(p)) art.classList.add("post-pinned");
     art.setAttribute("data-post-index", String(index));
     if (!Array.isArray(p.replies)) p.replies = [];
     var tr = (typeof window !== "undefined" && window.XchanGeAutoTranslate) || null;
     var trBtnLabel = t("Traduire", "Translate") + " (" + ((tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en")) === "en" ? "EN" : "FR") + ")";
-    art.innerHTML = "<div class='post-body'>" + bylineHtml(p) +
+    art.innerHTML = "<div class='post-body'>" + bylineHtml(p) + ageRatingHtml(p) +
+      (isPinned(p) ? "<p class='post-pinned-label'>📌 " + esc(t("Épinglé en haut du profil", "Pinned to top of profile")) + "</p>" : "") +
       (p.text ? "<p class='post-text profile-post-text'>" + esc(p.text) + "</p>" : "") +
       profileBadgeHtml(p) + profileMediaHtml(p) + profileBarHtml(p) +
       "<time>" + esc(p.date || "") + "</time>" +
@@ -1006,8 +1191,24 @@
         btn.setAttribute("aria-expanded", open ? "true" : "false");
       });
       menu.addEventListener("click", function (e) {
+        var contestRating = e.target && e.target.getAttribute && e.target.getAttribute("data-contest-rating");
+        if (contestRating) {
+          var posts0 = loadPosts();
+          var cur0 = posts0[index];
+          if (cur0) {
+            var res0 = profileRecordContest(cur0, contestRating);
+            if (res0 && res0.ok) cur0.ageContestVote = contestRating;
+            savePosts(posts0); renderMyPosts();
+          }
+          return;
+        }
         var act = e.target && e.target.getAttribute("data-menu-act");
         if (!act) return;
+        if (act === "contest-age") {
+          var row = art.querySelector(".post-contest");
+          if (row) row.hidden = false;
+          return;
+        }
         closeMenu();
         var posts = loadPosts();
         var cur = posts[index];
@@ -1022,6 +1223,10 @@
           cur.counts.repost = (cur.counts.repost || 0) + 1;
           posts.unshift(profileRepostCopy(cur));
           savePosts(posts); renderMyPosts();
+        } else if (act === "pin") {
+          /* Pin on top (8 déc. 2026, Steve) : un seul épinglé à la
+             fois ; désépingler remet le post à sa place chronologique. */
+          if (togglePinPost(posts, index)) { savePosts(posts); renderMyPosts(); }
         } else if (act === "edit") {
           var textEl = art.querySelector(".post-text");
           if (!textEl) return;
@@ -1080,13 +1285,14 @@
     var empty = document.getElementById("my-profile-posts-empty");
     var posts = loadPosts();
     /* Un post, une seule apparition (8 déc. 2026, Steve) : la
-       déduplication se fait AVANT le plafond de 20, pour qu'un doublon
-       ne chasse jamais un vrai post de la liste. Les index rendus sont
-       ceux du stockage, pour que Modifier / Effacer / Republier agissent
-       sur le bon post. */
-    var shown = dedupePosts(posts, true).map(function (p) {
+       déduplication se fait AVANT le tri et le plafond de 20, pour
+       qu'un doublon ne chasse jamais un vrai post de la liste. Puis
+       tri chronologique (plus récents d'abord, épinglé en haut — 8 déc.
+       2026, Steve). Les index rendus sont ceux du stockage, pour que
+       Modifier / Effacer / Republier / Pin agissent sur le bon post. */
+    var shown = sortProfilePosts(dedupePosts(posts, true).map(function (p) {
       return { post: p, index: posts.indexOf(p) };
-    }).slice(0, 20);
+    })).slice(0, 20);
     list.innerHTML = "";
     if (empty) empty.hidden = shown.length > 0;
     shown.forEach(function (entry) {
@@ -1327,6 +1533,22 @@
         window.XchanGeDrive.mountPanel(drivePanel);
       }
     } catch (e) {}
+    /* Note sous la date de naissance (8 déc. 2026, Steve : classement
+       d'âge) : la date de naissance règle quels posts s'affichent
+       dans le fil selon l'âge — elle n'est visible que par son
+       propriétaire, jamais par les autres utilisateurs. */
+    try {
+      var bdInput = document.getElementById("pe-birthdate");
+      if (bdInput && !document.getElementById("pe-birthdate-age-note")) {
+        var bdNote = document.createElement("p");
+        bdNote.id = "pe-birthdate-age-note";
+        bdNote.className = "profile-age-note";
+        bdNote.setAttribute("data-fr", "Votre date de naissance règle les posts affichés dans votre fil selon votre âge (18+, 16+, 13+, 8+, Tous âges). Elle n'est visible que par vous.");
+        bdNote.setAttribute("data-en", "Your date of birth sets which posts show in your feed by your age (18+, 16+, 13+, 8+, All ages). Only you can see it.");
+        bdNote.textContent = t("Votre date de naissance règle les posts affichés dans votre fil selon votre âge (18+, 16+, 13+, 8+, Tous âges). Elle n'est visible que par vous.", "Your date of birth sets which posts show in your feed by your age (18+, 16+, 13+, 8+, All ages). Only you can see it.");
+        if (bdInput.parentNode) bdInput.parentNode.insertBefore(bdNote, bdInput.nextSibling);
+      }
+    } catch (e) {}
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1365,11 +1587,19 @@
       countryEntry: countryEntry, flagForCountry: flagForCountry,
       flagHtmlForCountry: flagHtmlForCountry, FLAG_QUEBEC_URL: FLAG_QUEBEC_URL,
       countryName: countryName, countryDisplay: countryDisplay,
-      countryDisplayHtml: countryDisplayHtml };
+      countryDisplayHtml: countryDisplayHtml, profilePageUrl: profilePageUrl,
+      postTime: postTime, isPinned: isPinned, sortProfilePosts: sortProfilePosts,
+      togglePinPost: togglePinPost, dedupePosts: dedupePosts,
+      getViewerAge: getViewerAge, ageRatingHtml: ageRatingHtml,
+      profilePostAgeRating: profilePostAgeRating,
+      profileEffectiveAgeRating: profileEffectiveAgeRating,
+      profileRecordContest: profileRecordContest };
   }
   if (typeof window !== "undefined") window.XchanGeProfileEdit = { validateProfile: validateProfile,
     COUNTRIES: COUNTRIES, countryEntry: countryEntry, flagForCountry: flagForCountry,
     flagHtmlForCountry: flagHtmlForCountry, FLAG_QUEBEC_URL: FLAG_QUEBEC_URL,
     countryName: countryName, countryDisplay: countryDisplay,
-    countryDisplayHtml: countryDisplayHtml };
+    countryDisplayHtml: countryDisplayHtml, profilePageUrl: profilePageUrl,
+    postTime: postTime, isPinned: isPinned, sortProfilePosts: sortProfilePosts,
+    togglePinPost: togglePinPost, getViewerAge: getViewerAge, ageRatingHtml: ageRatingHtml };
 })();

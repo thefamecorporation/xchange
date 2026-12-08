@@ -896,3 +896,51 @@ body.xchange #switch-link-corporation { margin-bottom: 16px; }
   body.xchange .switch-chip-badge { display: none; }
   body.xchange .switch-actions { margin-left: 0; width: 100%; }
 }
+
+/* --- CLASSEMENT D'ÂGE DES POSTS (8 déc. 2026, Steve) --- */
+/* Pastille du classement d'âge sur chaque post du fil et du profil :
+   18+, 16+, 13+, 8+ ou Tous âges, bordure rouge, fond noir. */
+.post-age-rating{
+  display:inline-block;margin:6px 0 0;padding:2px 10px;
+  border:1px solid #e10600;border-radius:999px;
+  background:#0d0d0d;color:#fff;font-size:.78rem;font-weight:700;
+  letter-spacing:.02em;white-space:nowrap;
+}
+/* Feuille Publier : liste du classement d'âge, même design que le
+   champ de texte (fond noir, bordure rouge) ; bouton Publier bloqué
+   tant que le classement n'est pas choisi. */
+.publish-sheet select{
+  width:100%;background:#0d0d0d;color:#fff;border:1px solid #e10600;
+  border-radius:6px;padding:10px 12px;font-size:1rem;font-family:inherit;
+  margin-top:8px;
+}
+.publish-sheet select:focus{outline:2px solid #e10600;outline-offset:1px;}
+.publish-sheet-actions .btn[disabled],
+.publish-sheet-actions button[disabled]{opacity:.45;cursor:not-allowed;}
+/* Ligne de contestation du classement, dans le menu ••• du post. */
+.post-contest{margin-top:8px;border-top:1px solid #333;padding-top:8px;}
+.post-contest-label{margin:0 0 6px;font-size:.85rem;color:#ccc;}
+.post-contest-buttons{display:flex;flex-wrap:wrap;gap:6px;}
+.post-contest-buttons button{
+  background:#0d0d0d;color:#fff;border:1px solid #e10600;border-radius:999px;
+  padding:4px 10px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.post-contest-buttons button:hover{background:#e10600;}
+/* Note sous la date de naissance du profil : la date de naissance
+   règle les posts affichés selon l'âge, visible que par soi. */
+.profile-age-note{font-size:.82rem;color:#999;margin:4px 0 0;line-height:1.4;}
+/* --- SECTION « ÂGES DU FIL » DU MENU (8 déc. 2026, Steve) --- */
+.age-filter-list{display:flex;flex-direction:column;gap:10px;margin:16px 0;}
+.age-filter-row{
+  display:flex;gap:12px;align-items:flex-start;padding:12px 14px;
+  background:#0d0d0d;border:1px solid #333;border-radius:8px;cursor:pointer;
+}
+.age-filter-row:has(input:checked){border-color:#e10600;}
+.age-filter-row input{width:20px;height:20px;margin-top:2px;accent-color:#e10600;flex:none;}
+.age-filter-row .age-filter-label{display:block;font-weight:700;font-size:1.05rem;}
+.age-filter-row .age-filter-desc{display:block;color:#bbb;font-size:.9rem;line-height:1.45;margin-top:2px;}
+.age-filter-row>span:last-child{flex:1;min-width:0;}
+.age-filter-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;}
+.age-filter-status{color:#4ade80;font-size:.95rem;min-height:1.2em;}
+.age-filter-note{color:#999;font-size:.9rem;line-height:1.5;}
+.age-filter-blocked{color:#fbbf24;font-size:.9rem;line-height:1.5;margin-top:8px;}
