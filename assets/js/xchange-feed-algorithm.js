@@ -20,6 +20,10 @@
  *   Bleu ⬢ (gouvernements) : LARGE INSTITUTIONNEL. Tous leurs abonnés +
  *     Pour vous pour tout le monde ; Tendances seulement si le post est
  *     déjà très partagé (engagement >= 10).
+ *   Vert ❖ (personnes historiques DÉCÉDÉES, badge gratuit) : ÉDUCATIF.
+ *     Tous leurs abonnés + Pour vous pour tout le monde ; Tendances
+ *     seulement si partagé (engagement >= 5). Réservé aux personnes
+ *     décédées uniquement (ordre de Steve, 7 déc. 2026).
  *   Argent ✦ (utilisateurs vérifiés) : ABONNÉS + DÉCOUVERTE LIMITÉE.
  *     Tous leurs abonnés ; Pour vous pour les non-abonnés seulement si
  *     le post est récent (< 24 h) ou déjà un peu partagé (engagement >= 5).
@@ -92,6 +96,18 @@
       discoveryNeedsEngagement: 0, discoveryMaxAgeHours: null,
       tendancesNeedsEngagement: 10
     },
+    green: {
+      key: "green", symbol: "❖",
+      labelFr: "Personne historique — Vert", labelEn: "Historical person — Green",
+      weight: 55, boost: 2, maxPerTop10: 2,
+      discovery: "historical",
+      reachFr: "Éducatif : tous leurs abonnés + Pour vous pour tout le monde ; Tendances seulement si partagé (engagement >= 5). Badge vert gratuit, réservé aux personnes historiques décédées.",
+      reachEn: "Educational: all their followers + For you for everyone; Trending only if shared (engagement >= 5). Free green badge, reserved for deceased historical persons.",
+      followers: true, nonFollowers: true,
+      pourVous: true, abonnements: true, tendances: false,
+      discoveryNeedsEngagement: 0, discoveryMaxAgeHours: null,
+      tendancesNeedsEngagement: 5
+    },
     silver: {
       key: "silver", symbol: "✦",
       labelFr: "Vérifié — Argent", labelEn: "Verified — Silver",
@@ -122,7 +138,7 @@
   var MAX_AGE_DAYS_DISCOVERY = 7; /* hors Pour vous / Tendances après 7 jours */
   var MAX_CONSECUTIVE_SAME_AUTHOR = 2;
 
-  var VALID_BADGES = ["diamond", "gold", "blue", "silver", "white"];
+  var VALID_BADGES = ["diamond", "gold", "blue", "green", "silver", "white"];
   var VALID_TABS = ["pour-vous", "abonnements", "tendances"];
 
   function normalizeHandle(handle) {
