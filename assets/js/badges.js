@@ -6,6 +6,12 @@
    - Les célébrités vérifiées = badge OR (★) — même couleur, même niveau
      que les compagnies (switch du 7 déc. 2026, à la demande de Steve).
    - Les gouvernements = badge BLEU (⬢).
+   - Les organisations mondiales (Nations Unies, Croix-Rouge, OMS,
+     UNESCO, UNICEF, Banque mondiale, FMI, OTAN, Union européenne, ...)
+     = badge BLEU (⬢) après vérification préalable approuvée par
+     XchanGe / Steve, point final. Leurs identifiants sont bloqués
+     (handles-reserves.js, WORLD_ORGANIZATION_NAMES) tant qu'ils ne
+     sont pas vérifiés et remis.
    - Les utilisateurs vérifiés = badge ARGENT (✦) — switch du 7 déc. 2026.
    Le badge ROUGE n'est plus utilisé : il est retiré du système, sans
    autre usage (le rouge reste la couleur de la marque XchanGe / Fame
@@ -66,10 +72,10 @@
     blue: {
       key: "blue",
       symbol: "⬢",
-      labelFr: "Gouvernement — Bleu",
-      labelEn: "Government — Blue",
-      titleFr: "Gouvernement — Badge bleu",
-      titleEn: "Government — Blue badge",
+      labelFr: "Gouvernement / Organisation mondiale — Bleu",
+      labelEn: "Government / World organization — Blue",
+      titleFr: "Gouvernement ou organisation mondiale — Badge bleu",
+      titleEn: "Government or world organization — Blue badge",
       cssClass: "badge-blue"
     },
     white: {
@@ -113,8 +119,8 @@
       noteFr: "Utilisateur vérifié.",
       noteEn: "Verified user." },
     blue: { key: "blue", monthlyCad: 24.99, annualCad: 249.90, forSale: true,
-      noteFr: "Gouvernement — compte officiel vérifié par XchanGe / Steve.",
-      noteEn: "Government — official account verified by XchanGe / Steve." },
+      noteFr: "Gouvernement ou organisation mondiale — compte officiel vérifié par XchanGe / Steve.",
+      noteEn: "Government or world organization — official account verified by XchanGe / Steve." },
     white: { key: "white", monthlyCad: 0, annualCad: 0, forSale: false,
       noteFr: "Gratuit — inclus avec tout compte standard.",
       noteEn: "Free — included with any standard account." }
@@ -372,6 +378,169 @@
 
   function getVerifiedCelebrities() { return VERIFIED_CELEBRITIES.slice(); }
 
+  // Organisations mondiales — badge bleu (après vérification).
+  // Liste des noms connus (même source que handles-reserves.js,
+  // WORLD_ORGANIZATION_NAMES) : un compte d'organisation mondiale ne
+  // peut être ajouté que pour une organisation de cette liste, vérifiée
+  // par XchanGe / Steve, côté serveur. Aucun compte réel pour
+  // l'instant : la liste des comptes vérifiés est vide, affichée telle
+  // quelle (aucun faux compte inventé). Déblocage uniquement après
+  // vérification préalable approuvée par le compte créateur de Steve.
+  var WORLD_ORGANIZATION_NAMES = [
+    "United Nations",
+    "UN",
+    "Nations Unies",
+    "ONU",
+    "Red Cross",
+    "Croix-Rouge",
+    "Red Crescent",
+    "Croissant-Rouge",
+    "ICRC",
+    "CICR",
+    "Comité international de la Croix-Rouge",
+    "World Health Organization",
+    "WHO",
+    "OMS",
+    "Organisation mondiale de la santé",
+    "UNESCO",
+    "UNICEF",
+    "United Nations Children's Fund",
+    "UNHCR",
+    "Haut-Commissariat des Nations unies pour les réfugiés",
+    "World Food Programme",
+    "WFP",
+    "PAM",
+    "Programme alimentaire mondial",
+    "UNDP",
+    "PNUD",
+    "Programme des Nations unies pour le développement",
+    "World Bank",
+    "Banque mondiale",
+    "IMF",
+    "FMI",
+    "Fonds monétaire international",
+    "International Monetary Fund",
+    "NATO",
+    "OTAN",
+    "Organisation du traité de l'Atlantique nord",
+    "European Union",
+    "Union européenne",
+    "EU",
+    "UE",
+    "WTO",
+    "OMC",
+    "Organisation mondiale du commerce",
+    "World Trade Organization",
+    "ILO",
+    "OIT",
+    "Organisation internationale du travail",
+    "International Labour Organization",
+    "FAO",
+    "Organisation des Nations unies pour l'alimentation et l'agriculture",
+    "International Court of Justice",
+    "CIJ",
+    "Cour internationale de justice",
+    "Interpol",
+    "Commonwealth",
+    "African Union",
+    "Union africaine",
+    "Arab League",
+    "Ligue arabe",
+    "OECD",
+    "OCDE",
+    "Organisation de coopération et de développement économiques",
+    "Médecins Sans Frontières",
+    "MSF",
+    "Amnesty International",
+    "Greenpeace",
+    "WWF",
+    "Fonds mondial pour la nature",
+    "Oxfam",
+    "Save the Children",
+    "CARE International",
+    "Human Rights Watch",
+    "International Olympic Committee",
+    "IOC",
+    "CIO",
+    "Comité international olympique",
+    "European Parliament",
+    "Parlement européen",
+    "European Commission",
+    "Commission européenne",
+    "World Economic Forum",
+    "Forum économique mondial",
+    "UN Women",
+    "ONU Femmes",
+    "UNAIDS",
+    "ONUSIDA",
+    "International Atomic Energy Agency",
+    "IAEA",
+    "AIEA",
+  ];
+  var WORLD_ORGANIZATION_ACCOUNTS_KEY = "xchange-world-organization-accounts-v1";
+  var WORLD_ORGANIZATION_ACCOUNTS = [];
+
+  function loadWorldOrganizationAccounts() {
+    try {
+      var raw = localStorage.getItem(WORLD_ORGANIZATION_ACCOUNTS_KEY);
+      if (raw) WORLD_ORGANIZATION_ACCOUNTS = JSON.parse(raw) || [];
+    } catch (e) { WORLD_ORGANIZATION_ACCOUNTS = []; }
+  }
+
+  function saveWorldOrganizationAccounts() {
+    try { localStorage.setItem(WORLD_ORGANIZATION_ACCOUNTS_KEY, JSON.stringify(WORLD_ORGANIZATION_ACCOUNTS)); } catch (e) {}
+  }
+
+  function isKnownWorldOrganization(handle) {
+    if (typeof window !== "undefined" && window.XchanGeHandles &&
+        Array.isArray(window.XchanGeHandles.WORLD_ORGANIZATION_NAMES)) {
+      var norm = normalize(handle);
+      for (var i = 0; i < window.XchanGeHandles.WORLD_ORGANIZATION_NAMES.length; i++) {
+        if (normalize(window.XchanGeHandles.WORLD_ORGANIZATION_NAMES[i]) === norm) return true;
+      }
+      return false;
+    }
+    var n2 = normalize(handle);
+    for (var j = 0; j < WORLD_ORGANIZATION_NAMES.length; j++) {
+      if (normalize(WORLD_ORGANIZATION_NAMES[j]) === n2) return true;
+    }
+    return false;
+  }
+
+  function isWorldOrganizationAccount(handle) {
+    var norm = normalize(handle);
+    if (!norm) return false;
+    for (var i = 0; i < WORLD_ORGANIZATION_ACCOUNTS.length; i++) {
+      if (normalize(WORLD_ORGANIZATION_ACCOUNTS[i].handle) === norm) return true;
+    }
+    return false;
+  }
+
+  function getWorldOrganizationAccount(handle) {
+    var norm = normalize(handle);
+    for (var i = 0; i < WORLD_ORGANIZATION_ACCOUNTS.length; i++) {
+      if (normalize(WORLD_ORGANIZATION_ACCOUNTS[i].handle) === norm) return WORLD_ORGANIZATION_ACCOUNTS[i];
+    }
+    return null;
+  }
+
+  // Démo locale seulement : ajoute une organisation mondiale vérifiée
+  // (badge bleu). Refusé si l'identifiant n'est pas celui d'une
+  // organisation mondiale connue, ou s'il porte déjà un badge supérieur.
+  function addWorldOrganizationAccount(handle, name) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 2) return null;
+    if (!isKnownWorldOrganization(handle)) return null;
+    if (hasUpperBadge(handle)) return null;
+    if (isWorldOrganizationAccount(handle)) return null;
+    var org = { handle: "@" + norm, normalizedHandle: norm, name: name || "", type: "world_organization", typeFr: "Organisation mondiale", typeEn: "World organization", badge: "blue", verified: true };
+    WORLD_ORGANIZATION_ACCOUNTS.push(org);
+    saveWorldOrganizationAccounts();
+    return org;
+  }
+
+  function getWorldOrganizationAccounts() { return WORLD_ORGANIZATION_ACCOUNTS.slice(); }
+
   // Gouvernements — badge bleu.
   // Aucun compte de gouvernement pour l'instant : la liste est vide, et
   // c'est affiché tel quel sur le site (aucun faux compte de gouvernement
@@ -548,6 +717,7 @@
     if (normalize(handle) === "stevefame") return "diamond";
     if (getSteveProduct(handle)) return "diamond";
     if (getCompanyByHandle(handle)) return "diamond";
+    if (isWorldOrganizationAccount(handle)) return "blue";
     if (isGovernmentAccount(handle)) return "blue";
     if (isVerifiedCelebrity(handle)) return "gold";
     if (isVerifiedUser(handle)) return "silver";
@@ -563,6 +733,10 @@
     if (getSteveProduct(name)) return "diamond";
     for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
       if (normalize(COMPANY_ACCOUNTS[i].name) === norm) return "diamond";
+    }
+    for (var wo = 0; wo < WORLD_ORGANIZATION_ACCOUNTS.length; wo++) {
+      if (normalize(WORLD_ORGANIZATION_ACCOUNTS[wo].name) === norm ||
+          normalize(WORLD_ORGANIZATION_ACCOUNTS[wo].handle) === norm) return "blue";
     }
     for (var g = 0; g < GOVERNMENT_ACCOUNTS.length; g++) {
       if (normalize(GOVERNMENT_ACCOUNTS[g].name) === norm ||
@@ -614,6 +788,16 @@
           if (text.indexOf(c.handle) !== -1 || text.indexOf(c.name) !== -1) {
             badgeKey = "diamond";
             break;
+          }
+        }
+        if (!badgeKey) {
+          for (var w = 0; w < WORLD_ORGANIZATION_ACCOUNTS.length; w++) {
+            var orgAcc = WORLD_ORGANIZATION_ACCOUNTS[w];
+            if (text.indexOf(orgAcc.handle) !== -1 ||
+                (orgAcc.name && text.indexOf(orgAcc.name) !== -1)) {
+              badgeKey = "blue";
+              break;
+            }
           }
         }
         if (!badgeKey) {
@@ -681,6 +865,15 @@
     if (typeof document === "undefined") return;
     var govList = document.querySelector("#gouvernements .verified-list");
     if (govList && !govList.querySelector("[data-verified-item]")) {
+      WORLD_ORGANIZATION_ACCOUNTS.forEach(function (orgAcc) {
+        var li = document.createElement("li");
+        li.setAttribute("data-verified-item", "blue");
+        li.textContent = orgAcc.handle + " ";
+        var span = document.createElement("span");
+        span.innerHTML = blueBadgeHTML();
+        if (span.firstChild) li.appendChild(span.firstChild);
+        govList.appendChild(li);
+      });
       GOVERNMENT_ACCOUNTS.forEach(function (gov) {
         var li = document.createElement("li");
         li.setAttribute("data-verified-item", "blue");
@@ -817,6 +1010,12 @@
     getBadgeForHandle: getBadgeForHandle,
     getBadgeForName: getBadgeForName,
     getCompanyByHandle: getCompanyByHandle,
+    WORLD_ORGANIZATION_NAMES: WORLD_ORGANIZATION_NAMES,
+    WORLD_ORGANIZATION_ACCOUNTS_KEY: WORLD_ORGANIZATION_ACCOUNTS_KEY,
+    isKnownWorldOrganization: isKnownWorldOrganization,
+    isWorldOrganizationAccount: isWorldOrganizationAccount,
+    addWorldOrganizationAccount: addWorldOrganizationAccount,
+    getWorldOrganizationAccounts: getWorldOrganizationAccounts,
     isGovernmentAccount: isGovernmentAccount,
     addGovernmentAccount: addGovernmentAccount,
     getGovernmentAccounts: getGovernmentAccounts,
@@ -844,6 +1043,7 @@
       loadVerifiedUsers();
       loadVerifiedCelebrities();
       loadGovernmentAccounts();
+      loadWorldOrganizationAccounts();
       loadStandardAccounts();
       renderCompanyCards();
       renderVerifiedLists();

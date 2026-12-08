@@ -3,6 +3,10 @@
    - Tous les identifiants reliés à un nom de célébrité connue sont bloqués.
    - Tous les identifiants reliés à un nom de compagnie mondiale connue
      sont bloqués (même logique : normalisation, variantes, quasi-identique).
+   - Tous les identifiants reliés à une organisation mondiale connue
+     (Nations Unies, Croix-Rouge, OMS, UNESCO, UNICEF, Banque mondiale,
+     FMI, OTAN, Union européenne, ...) sont bloqués : badge BLEU après
+     vérification préalable approuvée par XchanGe / Steve, point final.
    - @SteveFame et les compagnies de Steve (The Fame Corporation, Fame
      Software, R3R Production, XchanGe, ...) sont réservés à Steve.
    - VÉRIFICATION PRÉALABLE OBLIGATOIRE : aucun identifiant de célébrité
@@ -22,6 +26,16 @@
   "Taylor Swift",
   "Beyoncé",
   "Rihanna",
+  "Redman",
+  "Pedro Pascal",
+  "Sydney Sweeney",
+  "Bella Poarch",
+  "Addison Rae",
+  "Charli D'Amelio",
+  "Khaby Lame",
+  "Jimmy Donaldson",
+  "MrBeast",
+  "Reggie Noble",
   "Adele",
   "Ed Sheeran",
   "Drake",
@@ -40,6 +54,8 @@
   "Post Malone",
   "Travis Scott",
   "Snoop Dogg",
+  "Snoop Lion",
+  "Snoop Doggy Dogg",
   "Jay-Z",
   "Kanye West",
   "Cardi B",
@@ -350,6 +366,13 @@
 
   var COMPANY_NAMES = [
   "Aramco",
+  "Airtable",
+  "Datadog",
+  "Snowflake",
+  "Palantir",
+  "Notion",
+  "Figma",
+  "Canva",
   "CVS",
   "Delta",
   "Lockheed",
@@ -966,6 +989,98 @@
   "BRP",
 ];
 
+  var WORLD_ORGANIZATION_NAMES = [
+  "United Nations",
+  "UN",
+  "Nations Unies",
+  "ONU",
+  "Red Cross",
+  "Croix-Rouge",
+  "Red Crescent",
+  "Croissant-Rouge",
+  "ICRC",
+  "CICR",
+  "Comité international de la Croix-Rouge",
+  "World Health Organization",
+  "WHO",
+  "OMS",
+  "Organisation mondiale de la santé",
+  "UNESCO",
+  "UNICEF",
+  "United Nations Children's Fund",
+  "UNHCR",
+  "Haut-Commissariat des Nations unies pour les réfugiés",
+  "World Food Programme",
+  "WFP",
+  "PAM",
+  "Programme alimentaire mondial",
+  "UNDP",
+  "PNUD",
+  "Programme des Nations unies pour le développement",
+  "World Bank",
+  "Banque mondiale",
+  "IMF",
+  "FMI",
+  "Fonds monétaire international",
+  "International Monetary Fund",
+  "NATO",
+  "OTAN",
+  "Organisation du traité de l'Atlantique nord",
+  "European Union",
+  "Union européenne",
+  "EU",
+  "UE",
+  "WTO",
+  "OMC",
+  "Organisation mondiale du commerce",
+  "World Trade Organization",
+  "ILO",
+  "OIT",
+  "Organisation internationale du travail",
+  "International Labour Organization",
+  "FAO",
+  "Organisation des Nations unies pour l'alimentation et l'agriculture",
+  "International Court of Justice",
+  "CIJ",
+  "Cour internationale de justice",
+  "Interpol",
+  "Commonwealth",
+  "African Union",
+  "Union africaine",
+  "Arab League",
+  "Ligue arabe",
+  "OECD",
+  "OCDE",
+  "Organisation de coopération et de développement économiques",
+  "Médecins Sans Frontières",
+  "MSF",
+  "Amnesty International",
+  "Greenpeace",
+  "WWF",
+  "Fonds mondial pour la nature",
+  "Oxfam",
+  "Save the Children",
+  "CARE International",
+  "Human Rights Watch",
+  "International Olympic Committee",
+  "IOC",
+  "CIO",
+  "Comité international olympique",
+  "European Parliament",
+  "Parlement européen",
+  "European Commission",
+  "Commission européenne",
+  "World Economic Forum",
+  "Forum économique mondial",
+  "UN Women",
+  "ONU Femmes",
+  "UNAIDS",
+  "ONUSIDA",
+  "International Atomic Energy Agency",
+  "IAEA",
+  "AIEA",
+];
+
   var STEVE_COMPANIES = [
   "The Fame Corporation",
   "Fame Software",
@@ -1023,6 +1138,10 @@
     var n = normalize(name);
     if (n && !BLOCKED[n]) { BLOCKED[n] = name; BLOCKED_KIND[n] = "celebrity"; }
   });
+  WORLD_ORGANIZATION_NAMES.forEach(function (name) {
+    var n = normalize(name);
+    if (n && !BLOCKED[n]) { BLOCKED[n] = name; BLOCKED_KIND[n] = "organization"; }
+  });
   COMPANY_NAMES.forEach(function (name) {
     var n = normalize(name);
     if (n && !BLOCKED[n]) { BLOCKED[n] = name; BLOCKED_KIND[n] = "company"; }
@@ -1038,8 +1157,8 @@
       var rest = candidate.slice(blocked.length);
       if (rest && (CLOSE_SUFFIXES.test(rest) || /^[0-9._-]{1,3}$/.test(rest))) return true;
     }
-    // Contenu dans l'identifiant (ex. realstevefame) — noms de 7 lettres et plus
-    if (blocked.length >= 7 && candidate.indexOf(blocked) !== -1) return true;
+    // Contenu dans l'identifiant (ex. realstevefame, realredman) — noms de 6 lettres et plus
+    if (blocked.length >= 6 && candidate.indexOf(blocked) !== -1) return true;
     // Faute de frappe / quasi-identique (distance de Levenshtein)
     if (blocked.length >= 6 && candidate.length >= 6) {
       var d = levenshtein(candidate, blocked);
@@ -1071,10 +1190,23 @@
       return r;
     }
 
-    if (!raw || norm.length < 3) {
+    if (!raw || norm.length < 2) {
       return result("invalid", "too_short", msg(
         "Identifiant trop court : choisissez au moins 3 caractères.",
         "Handle too short: choose at least 3 characters."));
+    }
+    if (norm.length < 3) {
+      // Identifiant de 2 lettres : bloqué seulement si c'est le sigle exact
+      // d'une organisation mondiale connue (UN, UE, EU, ...) ; sinon trop court.
+      var shortBlocked = false;
+      for (var bi = 0; bi < BLOCKED_LIST.length; bi++) {
+        if (BLOCKED_LIST[bi] === norm) { shortBlocked = true; break; }
+      }
+      if (!shortBlocked) {
+        return result("invalid", "too_short", msg(
+          "Identifiant trop court : choisissez au moins 3 caractères.",
+          "Handle too short: choose at least 3 characters."));
+      }
     }
     if (norm.length > 30) {
       return result("invalid", "too_long", msg(
@@ -1110,9 +1242,17 @@
         // Identifiant vérifié et remis : la vérification préalable a été
         // approuvée par XchanGe / Steve — badge or.
         if (verifStatus === "approved") {
+          var approvedBadge = kind === "organization" ? "blue" : "gold";
+          var approvedBadgeFr = kind === "organization" ? "badge bleu" : "badge or";
+          var approvedBadgeEn = kind === "organization" ? "blue badge" : "gold badge";
           return result("ok", "verified_handover", msg(
-            "Identifiant vérifié et remis : " + BLOCKED[blocked] + " — identité réelle vérifiée par XchanGe / Steve, badge or.",
-            "Verified and handed over handle: " + BLOCKED[blocked] + " — real identity verified by XchanGe / Steve, gold badge."), BLOCKED[blocked], { kind: kind, verificationStatus: "approved", badge: "gold" });
+            "Identifiant vérifié et remis : " + BLOCKED[blocked] + " — identité réelle vérifiée par XchanGe / Steve, " + approvedBadgeFr + ".",
+            "Verified and handed over handle: " + BLOCKED[blocked] + " — real identity verified by XchanGe / Steve, " + approvedBadgeEn + "."), BLOCKED[blocked], { kind: kind, verificationStatus: "approved", badge: approvedBadge });
+        }
+        if (kind === "organization") {
+          return result("blocked", "organization", msg(
+            "Cet identifiant est bloqué : il est relié au nom d'une organisation mondiale connue (" + BLOCKED[blocked] + "). Aucun identifiant d'organisation mondiale ne peut être attribué sans vérification préalable par XchanGe / Steve — vérification de l'identité réelle, puis remise de l'identifiant avec le badge bleu. Aucun déblocage sans vérification, point final.",
+            "This handle is blocked: it is linked to the name of a well-known world organization (" + BLOCKED[blocked] + "). No world organization handle can be assigned without prior verification by XchanGe / Steve — verification of the real identity, then handover of the handle with the blue badge. No unblocking without verification, final."), BLOCKED[blocked], { kind: "organization", verificationRequired: true, verificationStatus: verifStatus });
         }
         if (kind === "company") {
           return result("blocked", "company", msg(
@@ -1193,10 +1333,23 @@
         message: m ? m[vlang] : "", messageFr: m ? m.fr : "", messageEn: m ? m.en : "",
         request: req || null };
     }
-    if (!raw || norm.length < 3) {
+    if (!raw || norm.length < 2) {
       return vres(false, "too_short", msg(
         "Identifiant trop court : choisissez au moins 3 caractères.",
         "Handle too short: choose at least 3 characters."));
+    }
+    if (norm.length < 3) {
+      // Sigle de 2 lettres : demande acceptée seulement si c'est le sigle
+      // exact d'une organisation mondiale connue (UN, UE, EU, ...).
+      var shortKnown = false;
+      for (var sbi = 0; sbi < BLOCKED_LIST.length; sbi++) {
+        if (BLOCKED_LIST[sbi] === norm) { shortKnown = true; break; }
+      }
+      if (!shortKnown) {
+        return vres(false, "too_short", msg(
+          "Identifiant trop court : choisissez au moins 3 caractères.",
+          "Handle too short: choose at least 3 characters."));
+      }
     }
     if (isCloseVariant(norm, RESERVED_HANDLE)) {
       return vres(false, "reserved_stevefame", msg(
@@ -1233,13 +1386,13 @@
     var num = ("0000" + (list.length + 1)).slice(-4);
     var req = { id: "XG-VERIF-" + num + "-" + norm.slice(0, 8).toUpperCase(),
       handle: raw, normalized: norm, kind: kind, matchedName: matched,
-      status: "pending", badge: "gold",
+      status: "pending", badge: kind === "organization" ? "blue" : "gold",
       requestedAt: new Date().toISOString(), requestedBy: opts.requestedBy || null };
     list.push(req);
     saveVerifications(list);
     return vres(true, "pending", msg(
-      "Demande de vérification envoyée (" + req.id + "). XchanGe / Steve vérifiera votre identité réelle avant de remettre l'identifiant avec le badge or. Aucune attribution n'est possible avant cette vérification.",
-      "Verification request sent (" + req.id + "). XchanGe / Steve will verify your real identity before handing over the handle with the gold badge. No assignment is possible before this verification."), req);
+      "Demande de vérification envoyée (" + req.id + "). XchanGe / Steve vérifiera votre identité réelle avant de remettre l'identifiant avec le badge " + (kind === "organization" ? "bleu" : "or") + ". Aucune attribution n'est possible avant cette vérification.",
+      "Verification request sent (" + req.id + "). XchanGe / Steve will verify your real identity before handing over the handle with the " + (kind === "organization" ? "blue" : "gold") + " badge. No assignment is possible before this verification."), req);
   }
 
   function decideVerification(id, decision, options) {
@@ -1266,9 +1419,11 @@
         list[i].decidedAt = new Date().toISOString();
         saveVerifications(list);
         if (list[i].status === "approved") {
+          var decidedBadgeFr = list[i].badge === "blue" ? "badge bleu" : "badge or";
+          var decidedBadgeEn = list[i].badge === "blue" ? "blue badge" : "gold badge";
           return dres(true, "approved", msg(
-            "Identifiant vérifié et remis : " + list[i].matchedName + " (" + list[i].handle + ") — badge or.",
-            "Handle verified and handed over: " + list[i].matchedName + " (" + list[i].handle + ") — gold badge."), list[i]);
+            "Identifiant vérifié et remis : " + list[i].matchedName + " (" + list[i].handle + ") — " + decidedBadgeFr + ".",
+            "Handle verified and handed over: " + list[i].matchedName + " (" + list[i].handle + ") — " + decidedBadgeEn + "."), list[i]);
         }
         return dres(true, "rejected", msg(
           "Vérification refusée pour " + list[i].matchedName + " (" + list[i].handle + ") : l'identifiant reste bloqué.",
@@ -1290,6 +1445,8 @@
     CELEBRITY_COUNT: CELEBRITY_NAMES.length,
     COMPANY_NAMES: COMPANY_NAMES,
     COMPANY_COUNT: COMPANY_NAMES.length,
+    WORLD_ORGANIZATION_NAMES: WORLD_ORGANIZATION_NAMES,
+    WORLD_ORGANIZATION_COUNT: WORLD_ORGANIZATION_NAMES.length,
     STEVE_COMPANIES: STEVE_COMPANIES,
     BLOCKED_COUNT: BLOCKED_LIST.length,
     RESERVED_HANDLE: RESERVED_HANDLE,
