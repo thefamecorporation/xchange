@@ -718,6 +718,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Albert_Einstein", "https://www.britannica.com/biography/Albert-Einstein", "https://www.nobelprize.org/prizes/physics/1921/einstein/questions-and-answers/"] },
     { handle: "@NicolasTesla", normalizedHandle: "nicolastesla", name: "Nikola Tesla",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -737,6 +738,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Nikola_Tesla", "https://www.britannica.com/biography/Nikola-Tesla"] },
     { handle: "@NapoleonBonaparte", normalizedHandle: "napoleonbonaparte", name: "Napoleon Bonaparte",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -756,6 +758,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Napoleon", "https://www.britannica.com/biography/Napoleon-I"] },
     { handle: "@CharlesDeGaulle", normalizedHandle: "charlesdegaulle", name: "Charles de Gaulle",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -775,6 +778,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Charles_de_Gaulle", "https://www.britannica.com/biography/Charles-de-Gaulle"] },
     { handle: "@MargaretThatcher", normalizedHandle: "margaretthatcher", name: "Margaret Thatcher",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -794,6 +798,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Margaret_Thatcher", "https://www.britannica.com/biography/Margaret-Thatcher"] },
     { handle: "@JohnAMacdonald", normalizedHandle: "johnamacdonald", name: "John A. Macdonald",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -813,6 +818,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/John_A._Macdonald", "https://www.britannica.com/biography/John-A-Macdonald"] },
     { handle: "@SamuelMorse", normalizedHandle: "samuelmorse", name: "Samuel Morse",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -832,6 +838,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Samuel_Morse", "https://www.britannica.com/biography/Samuel-F-B-Morse"] },
     { handle: "@AlanTuring", normalizedHandle: "alanturing", name: "Alan Turing",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -851,6 +858,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Alan_Turing", "https://www.britannica.com/biography/Alan-Turing"] },
     { handle: "@AdaLovelace", normalizedHandle: "adalovelace", name: "Ada Lovelace",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -870,6 +878,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Ada_Lovelace", "https://www.britannica.com/biography/Ada-Lovelace"] },
     { handle: "@LouisXIV", normalizedHandle: "louisxiv", name: "Louis XIV",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -889,6 +898,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Louis_XIV", "https://www.britannica.com/biography/Louis-XIV"] },
     { handle: "@QueenVictoria", normalizedHandle: "queenvictoria", name: "Queen Victoria",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -908,6 +918,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Queen_Victoria", "https://www.britannica.com/biography/Victoria-queen-of-United-Kingdom"] },
     { handle: "@ElizabethII", normalizedHandle: "elizabethii", name: "Elizabeth II",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -927,6 +938,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Elizabeth_II", "https://www.britannica.com/biography/Elizabeth-II"] },
     { handle: "@Charlemagne", normalizedHandle: "charlemagne", name: "Charlemagne",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -946,6 +958,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Charlemagne", "https://www.britannica.com/biography/Charlemagne"] },
     { handle: "@CatherineTheGreat", normalizedHandle: "catherinethegreat", name: "Catherine the Great",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -965,6 +978,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Catherine_the_Great", "https://www.britannica.com/biography/Catherine-II"] },
     { handle: "@NicolausCopernicus", normalizedHandle: "nicolauscopernicus", name: "Nicolaus Copernicus",
       type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
@@ -984,6 +998,7 @@
       descriptionRobertFr: "",
       descriptionRobertEn: "",
       robertRef: "Le Petit Robert des noms propres, Alain Rey (dir.), Le Robert, éd. 2018 — description de l'entrée à compléter depuis l'ouvrage imprimé (texte intégral non consultable librement en ligne).",
+      robertRefEn: "Le Petit Robert des noms propres, Alain Rey (ed.), Le Robert, 2018 ed. — entry description to be completed from the printed book (full text not freely available online).",
       sources: ["https://en.wikipedia.org/wiki/Nicolaus_Copernicus", "https://www.britannica.com/biography/Nicolaus-Copernicus"] }
   ];
   var HISTORICAL_ACCOUNTS = HISTORICAL_ACCOUNTS_SEED.slice();
@@ -1581,6 +1596,21 @@
       renderVerifiedLists();
       hookHandleForm();
       addBadges(document.body);
+      // Bascule de langue : les cartes compagnies et les listes vérifiées sont
+      // générées par JS — on les efface et on les re-rend dans la nouvelle
+      // langue (les badges portent data-fr / data-en, les textes suivent
+      // lang()). Les cartes historiques statiques de index.html sont déjà
+      // bilingues via data-fr / data-en et suivent applyLang().
+      document.addEventListener("fame-lang-changed", function () {
+        document.querySelectorAll("#compagnies .company-card").forEach(function (el) {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        });
+        document.querySelectorAll("[data-verified-item]").forEach(function (el) {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        });
+        renderCompanyCards();
+        renderVerifiedLists();
+      });
     });
   }
 })();

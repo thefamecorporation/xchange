@@ -32,6 +32,18 @@
       btn.setAttribute("aria-label", lang === "en" ? "Passer au francais" : "Switch to English");
     });
     try { localStorage.setItem("fame-lang", lang); } catch (e) { /* stockage indisponible : on ignore */ }
+    // Le contenu généré par JS (badges, listes vérifiées, fil) se re-rend
+    // dans la nouvelle langue en écoutant cet événement.
+    try {
+      document.dispatchEvent(new CustomEvent("fame-lang-changed", { detail: { lang: lang } }));
+    } catch (e) { /* CustomEvent indisponible : on ignore */ }
+  }
+  // Exposé pour les autres modules (détection automatique de la langue).
+  if (typeof window !== "undefined") {
+    window.FameLang = {
+      apply: applyLang,
+      current: function () { return document.documentElement.lang === "en" ? "en" : "fr"; }
+    };
   }
   buttons.forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -40,7 +52,15 @@
   });
   var saved = null;
   try { saved = localStorage.getItem("fame-lang"); } catch (e) { saved = null; }
-  if (saved === "en" || saved === "fr") applyLang(saved);
+  if (saved === "en" || saved === "fr") {
+    applyLang(saved);
+  } else {
+    // Détection automatique : première visite, la langue du navigateur décide
+    // (anglais -> EN, toute autre langue -> FR, langue par défaut du site).
+    var navLang = "";
+    try { navLang = (navigator.language || navigator.userLanguage || "").toLowerCase(); } catch (e) { navLang = ""; }
+    applyLang(navLang.indexOf("en") === 0 ? "en" : "fr");
+  }
 })();
 
 /* XchanGe — démo locale seulement : aucune donnée envoyée, tout reste dans ce navigateur. */
@@ -101,15 +121,23 @@
         try { why = "<p class='post-algo-note'>" + esc(Algo.explainPost(algoPost(p), VIEWER, currentTab, Date.now()).text) + "</p>"; } catch (e) {}
       }
       var author = p.authorHandle || "vous";
-      var authorLabel = author === "vous" ? "vous"
+      var authorLabel = author === "vous" ? t({ fr: "vous", en: "you" })
         : (window.XchanGeBadges && typeof window.XchanGeBadges.displayHandle === "function"
           ? window.XchanGeBadges.displayHandle(author) : "@" + author);
-      art.innerHTML = "<p class='post-author'>" + esc(authorLabel) + "</p><p>" + esc(p.text) + "</p><time>" + esc(p.date) + "</time>" + why +
+      // Traduction automatique du post : l'original reste toujours affiché,
+      // la traduction s'ajoute en dessous, en option, sans jamais remplacer
+      // l'original (règle de Steve).
+      var tr = window.XchanGeAutoTranslate;
+      var target = tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en");
+      var trBtnLabel = t({ fr: "Traduire", en: "Translate" }) + " (" + (target === "en" ? "EN" : "FR") + ")";
+      art.innerHTML = "<p class='post-author'>" + esc(authorLabel) + "</p><p class='post-text'>" + esc(p.text) + "</p><time>" + esc(p.date) + "</time>" + why +
+        "<div class='post-translation' hidden></div>" +
         "<div class='post-actions'>" +
         "<button type='button' data-act='like' class='" + (p.liked ? "on" : "") + "'>♥ " + (p.liked ? 1 : 0) + "</button>" +
         "<button type='button' data-act='repost' class='" + (p.reposted ? "on" : "") + "'>↻ " + (p.reposted ? 1 : 0) + "</button>" +
         "<button type='button' data-act='reply'>💬 " + p.replies.length + "</button>" +
         "<button type='button' data-act='share'>↗ " + t({ fr: "Partager", en: "Share" }) + "</button>" +
+        "<button type='button' data-act='translate'>" + esc(trBtnLabel) + "</button>" +
         "<button type='button' data-act='delete'>✕</button></div>" +
         "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") +
         "<form class='reply-form'><input maxlength='280' placeholder='" + esc(t({ fr: "Répondre…", en: "Reply…" })) + "'><button type='submit' class='btn'>OK</button></form></div>";
@@ -118,6 +146,28 @@
       art.querySelector("[data-act='reply']").addEventListener("click", function () { var i = art.querySelector(".reply-form input"); if (i) i.focus(); });
       art.querySelector("[data-act='share']").addEventListener("click", function () {
         if (navigator.clipboard) navigator.clipboard.writeText(p.text).catch(function () {});
+      });
+      art.querySelector("[data-act='translate']").addEventListener("click", function () {
+        var box = art.querySelector(".post-translation");
+        var btn = art.querySelector("[data-act='translate']");
+        if (!box.hidden) { box.hidden = true; box.innerHTML = ""; btn.textContent = trBtnLabel; return; }
+        var tgt = tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en");
+        box.hidden = false;
+        box.innerHTML = "<p class='post-translation-note'>" + esc(t({ fr: "Traduction en cours…", en: "Translating…" })) + "</p>";
+        if (!tr || typeof tr.translate !== "function") {
+          box.innerHTML = "<p class='post-translation-note'>" + esc(t({ fr: "Traduction automatique indisponible pour le moment — le texte original reste affiché.", en: "Automatic translation unavailable right now — the original text stays shown." })) + "</p>";
+          return;
+        }
+        tr.translate(p.text, tgt).then(function (translated) {
+          box.innerHTML = "<p class='post-translation-label'>" + esc(t({ fr: "Traduction automatique (", en: "Automatic translation (" })) + (tgt === "en" ? "EN" : "FR") + ") :</p><p class='post-translation-text'>" + esc(translated) + "</p>" +
+            "<button type='button' class='post-translation-hide'>" + esc(t({ fr: "Masquer la traduction", en: "Hide translation" })) + "</button>";
+          btn.textContent = t({ fr: "Masquer la traduction", en: "Hide translation" });
+          box.querySelector(".post-translation-hide").addEventListener("click", function () {
+            box.hidden = true; box.innerHTML = ""; btn.textContent = trBtnLabel;
+          });
+        }).catch(function () {
+          box.innerHTML = "<p class='post-translation-note'>" + esc(t({ fr: "Traduction automatique indisponible pour le moment — le texte original reste affiché.", en: "Automatic translation unavailable right now — the original text stays shown." })) + "</p>";
+        });
       });
       art.querySelector("[data-act='delete']").addEventListener("click", function () { posts = posts.filter(function (x) { return x !== p; }); save(); render(currentFilter); });
       art.querySelector(".reply-form").addEventListener("submit", function (e) {
@@ -155,5 +205,8 @@
   });
   var search = document.getElementById("search");
   if (search) search.addEventListener("input", function () { currentFilter = search.value; render(currentFilter); });
+  // Bascule de langue : le fil (auteur, boutons, note d'algorithme) se re-rend
+  // dans la nouvelle langue — les posts originaux ne sont jamais modifiés.
+  document.addEventListener("fame-lang-changed", function () { render(currentFilter); });
   render("");
 })();
