@@ -1,5 +1,5 @@
 /* ==========================================================================
-   XchanGe — Édition du profil v1.3.1 (8 déc. 2026)
+   XchanGe — Édition du profil v1.3.2 (8 déc. 2026)
    Steve peut modifier TOUTES les informations de son profil :
    photo de couverture, photo, nom, identifiant, biographie, ville
    actuelle, pays, date de naissance, numéro de téléphone, site Web et liens
@@ -26,6 +26,13 @@
    officiel n'existe pour le Québec. Le JPG d'origine ne peut pas
    être poussé par l'API GitHub (binaires refusés) : ce SVG texte
    est poussable et net à toutes les tailles.
+   v1.3.2 (8 déc. 2026, Steve : un post, une seule apparition) : les
+   doublons sont effacés des pages de profil — même id deux fois, même
+   contenu exact deux fois, ou copie pure de republication dont la
+   source est aussi dans la liste (le compteur Republier de la source
+   garde la trace). Les citations gardent leur texte propre et restent
+   affichées ; une republication dont la source a été effacée reste
+   aussi (c'est la seule trace du post).
    Sauvegarde locale seulement (localStorage, ce navigateur) — comme les
    publications, le backend serveur qui synchronisera les profils est à
    venir (Kit1). L'identifiant est vérifié avec XchanGeHandles.checkHandle
@@ -704,6 +711,50 @@
     return changed;
   }
 
+  /* Doublons du profil (8 déc. 2026, Steve : un post, une seule
+     apparition sur les pages de profil). Trois cas :
+     1. même id deux fois (double enregistrement) — on garde la 1re ;
+     2. même contenu exact deux fois (même auteur, même texte, mêmes
+        médias, même date de création — copies d'avant les id stables)
+        — on garde la 1re ; deux posts au texte identique mais publiés
+        à des moments différents gardent des dates différentes et
+        restent tous les deux affichés ;
+     3. copie pure de republication (repostOf) dont la source est aussi
+        dans la liste : la copie n'apporte rien, la source est déjà là
+        (le compteur Republier de la source garde la trace) — on ne
+        montre que la source. Si la source a été effacée, la copie
+        reste : c'est la seule trace du post.
+     Les citations (quoteOf + commentaire propre) ne sont pas des
+     doublons : leur texte propre diffère de la source, elles restent
+     affichées. dropReposts=false : règles 1 et 2 seulement (nettoyage
+     du stockage, sans toucher aux republications) ; true : les trois
+     règles (rendu du profil). */
+  function postSignature(p) {
+    var media = "";
+    try { media = JSON.stringify(Array.isArray(p.media) ? p.media : []); } catch (e) { media = ""; }
+    return (p.authorHandle || "vous") + "|" + (p.text || "") + "|" + media + "|" + (p.createdAt || p.date || "");
+  }
+  function dedupePosts(list, dropReposts) {
+    var seenIds = {};
+    var seenContent = {};
+    var ids = {};
+    list.forEach(function (p) { if (p && p.id) ids[p.id] = true; });
+    var out = [];
+    list.forEach(function (p) {
+      if (!p) return;
+      if (p.id) {
+        if (seenIds[p.id]) return;
+        seenIds[p.id] = true;
+      }
+      if (dropReposts && p.repostOf && ids[p.repostOf]) return;
+      var sig = postSignature(p);
+      if (seenContent[sig]) return;
+      seenContent[sig] = true;
+      out.push(p);
+    });
+    return out;
+  }
+
   function loadPosts() {
     try {
       var posts = JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
@@ -713,6 +764,14 @@
       var __migrated = ensurePostIds(posts);
       __migrated = ensurePostCounts(posts) || __migrated;
       __migrated = syncLinkedCopies(posts) || __migrated;
+      /* Doublons exacts effacés du stockage (règles 1 et 2) : un post,
+         une seule apparition — aussi sur le fil, qui lit la même clé. */
+      var __deduped = dedupePosts(posts, false);
+      if (__deduped.length !== posts.length) {
+        posts.length = 0;
+        __deduped.forEach(function (p) { posts.push(p); });
+        __migrated = true;
+      }
       if (__migrated) savePosts(posts);
       return posts;
     } catch (e) { return []; }
@@ -1020,9 +1079,19 @@
     if (!list) return;
     var empty = document.getElementById("my-profile-posts-empty");
     var posts = loadPosts();
+    /* Un post, une seule apparition (8 déc. 2026, Steve) : la
+       déduplication se fait AVANT le plafond de 20, pour qu'un doublon
+       ne chasse jamais un vrai post de la liste. Les index rendus sont
+       ceux du stockage, pour que Modifier / Effacer / Republier agissent
+       sur le bon post. */
+    var shown = dedupePosts(posts, true).map(function (p) {
+      return { post: p, index: posts.indexOf(p) };
+    }).slice(0, 20);
     list.innerHTML = "";
-    if (empty) empty.hidden = posts.length > 0;
-    posts.slice(0, 20).forEach(function (p, i) {
+    if (empty) empty.hidden = shown.length > 0;
+    shown.forEach(function (entry) {
+      var p = entry.post;
+      var i = entry.index;
       if (p && p.id && !__viewedInLoad[p.id]) {
         __viewedInLoad[p.id] = true;
         ensurePostCounts([p]);
