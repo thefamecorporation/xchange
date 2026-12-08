@@ -13,6 +13,17 @@
      (handles-reserves.js, WORLD_ORGANIZATION_NAMES) tant qu'ils ne
      sont pas vérifiés et remis.
    - Les utilisateurs vérifiés = badge ARGENT (✦) — switch du 7 déc. 2026.
+   - Les personnes historiques DÉCÉDÉES = badge VERT (❖), GRATUIT —
+     ordre de Steve, 7 déc. 2026. Le badge vert est réservé aux personnes
+     historiques décédées uniquement : aucune personne vivante ne peut
+     porter le badge vert, ni être ajoutée comme compte historique
+     (la liste HISTORICAL_PERSON_NAMES de handles-reserves.js ne
+     contient que des personnes décédées, et addHistoricalAccount
+     refuse tout identifiant qui n'y figure pas). Comptes créés :
+     @AlbertEinstein, @NicolasTesla, @NapoleonBonaparte — comptes
+     commémoratifs / éducatifs, à partir des informations publiques
+     vérifiées (Wikipedia, Britannica, NobelPrize.org), sources
+     citées dans chaque compte.
    Le badge ROUGE n'est plus utilisé : il est retiré du système, sans
    autre usage (le rouge reste la couleur de la marque XchanGe / Fame
    dans l'interface, mais il n'est plus un badge).
@@ -78,6 +89,15 @@
       titleEn: "Government or world organization — Blue badge",
       cssClass: "badge-blue"
     },
+    green: {
+      key: "green",
+      symbol: "❖",
+      labelFr: "Personne historique — Vert",
+      labelEn: "Historical person — Green",
+      titleFr: "Personne historique décédée — Badge vert gratuit",
+      titleEn: "Deceased historical person — Free green badge",
+      cssClass: "badge-green"
+    },
     white: {
       key: "white",
       symbol: "○",
@@ -121,6 +141,9 @@
     blue: { key: "blue", monthlyCad: 24.99, annualCad: 249.90, forSale: true,
       noteFr: "Gouvernement ou organisation mondiale — compte officiel vérifié par XchanGe / Steve.",
       noteEn: "Government or world organization — official account verified by XchanGe / Steve." },
+    green: { key: "green", monthlyCad: 0, annualCad: 0, forSale: false,
+      noteFr: "Gratuit — personne historique décédée vérifiée par XchanGe / Steve. Réservé aux personnes décédées uniquement.",
+      noteEn: "Free — deceased historical person verified by XchanGe / Steve. Reserved for deceased persons only." },
     white: { key: "white", monthlyCad: 0, annualCad: 0, forSale: false,
       noteFr: "Gratuit — inclus avec tout compte standard.",
       noteEn: "Free — included with any standard account." }
@@ -654,6 +677,121 @@
 
   function getGovernmentAccounts() { return GOVERNMENT_ACCOUNTS.slice(); }
 
+  // Personnes historiques DÉCÉDÉES — badge VERT GRATUIT (ordre de Steve,
+  // 7 déc. 2026). Comptes commémoratifs / éducatifs créés à partir des
+  // informations publiques vérifiées sur chaque personne (Wikipedia,
+  // Britannica, NobelPrize.org — sources citées dans chaque compte, rien
+  // d'inventé, vide là où ce n'est pas vérifiable). Le badge vert est
+  // réservé aux personnes décédées uniquement : addHistoricalAccount
+  // refuse tout identifiant qui ne figure pas dans HISTORICAL_PERSON_NAMES
+  // (handles-reserves.js), liste qui ne contient que des personnes
+  // décédées — aucune personne vivante ne peut donc recevoir le badge vert.
+  // Ces 3 comptes sont les comptes historiques de XchanGe ; ils ne
+  // peuvent pas être pris par un autre utilisateur (identifiants bloqués).
+  var HISTORICAL_ACCOUNTS_KEY = "xchange-historical-accounts-v1";
+  var HISTORICAL_ACCOUNTS_SEED = [
+    { handle: "@AlbertEinstein", normalizedHandle: "alberteinstein", name: "Albert Einstein",
+      type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
+      badge: "green", verified: true, memorial: true,
+      born: "14 March 1879, Ulm", died: "18 April 1955, Princeton (aged 76)",
+      knownForFr: "Physicien théoricien, théorie de la relativité restreinte (1905) et générale (1915), E = mc², prix Nobel de physique 1921 (effet photoélectrique).",
+      knownForEn: "Theoretical physicist, special (1905) and general (1915) theory of relativity, E = mc², 1921 Nobel Prize in Physics (photoelectric effect).",
+      birthplace: "Ulm, Kingdom of Württemberg, German Empire",
+      occupationFr: "Physicien théoricien",
+      occupationEn: "Theoretical physicist",
+      achievementsFr: ["Relativité restreinte (1905)", "Relativité générale (1915)", "E = mc² — équivalence masse-énergie", "Effet photoélectrique — prix Nobel de physique 1921", "Mouvement brownien (1905)", "Personnalité du siècle du Time (1999)"],
+      achievementsEn: ["Special relativity (1905)", "General relativity (1915)", "E = mc² — mass-energy equivalence", "Photoelectric effect — 1921 Nobel Prize in Physics", "Brownian motion (1905)", "Time Person of the Century (1999)"],
+      bioFr: "Physicien théoricien né en Allemagne, auteur de la théorie de la relativité. En 1905, son « année miraculeuse », il publie quatre articles fondateurs (effet photoélectrique, mouvement brownien, relativité restreinte, équivalence masse-énergie). Prix Nobel de physique 1921 pour l'effet photoélectrique.",
+      bioEn: "German-born theoretical physicist, author of the theory of relativity. In 1905, his 'miracle year', he published four landmark papers (photoelectric effect, Brownian motion, special relativity, mass-energy equivalence). 1921 Nobel Prize in Physics for the photoelectric effect.",
+      photo: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Einstein_1921_by_F_Schmutzer_-_restoration.jpg",
+      photoCredit: "Portrait 1921 par Ferdinand Schmutzer, domaine public (Wikimedia Commons).",
+      sources: ["https://en.wikipedia.org/wiki/Albert_Einstein", "https://www.britannica.com/biography/Albert-Einstein", "https://www.nobelprize.org/prizes/physics/1921/einstein/questions-and-answers/"] },
+    { handle: "@NicolasTesla", normalizedHandle: "nicolastesla", name: "Nikola Tesla",
+      type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
+      badge: "green", verified: true, memorial: true,
+      born: "10 July 1856, Smiljan", died: "7 January 1943, New York City (aged 86)",
+      knownForFr: "Inventeur et ingénieur, système moderne d'alimentation en courant alternatif (CA), moteur à induction, bobine Tesla.",
+      knownForEn: "Inventor and engineer, modern alternating current (AC) electricity supply system, induction motor, Tesla coil.",
+      birthplace: "Smiljan, Austrian Empire (now Croatia)",
+      occupationFr: "Inventeur et ingénieur",
+      occupationEn: "Inventor and engineer",
+      achievementsFr: ["Système moderne d'alimentation en courant alternatif (CA)", "Moteur à induction et système polyphasé (brevets cédés à Westinghouse, 1888)", "Bobine Tesla (1891)", "Plus de 100 brevets américains", "Unité SI de densité de flux magnétique nommée « tesla » en son honneur (1960)"],
+      achievementsEn: ["Modern alternating current (AC) electricity supply system", "Induction motor and polyphase system (patents licensed to Westinghouse, 1888)", "Tesla coil (1891)", "More than 100 U.S. patents", "SI unit of magnetic flux density named the tesla in his honour (1960)"],
+      bioFr: "Inventeur et ingénieur serbo-américain, connu pour sa contribution au système moderne d'alimentation en courant alternatif. Son moteur à induction et ses brevets polyphasés, cédés à Westinghouse en 1888, sont devenus la base du système polyphasé. Il invente la bobine Tesla en 1891. L'unité SI de densité de flux magnétique, le tesla, est nommée en son honneur en 1960.",
+      bioEn: "Serbian-American inventor and engineer, known for his contributions to the modern alternating current (AC) electricity supply system. His AC induction motor and polyphase patents, licensed by Westinghouse in 1888, became the cornerstone of the polyphase system. He invented the Tesla coil in 1891. The SI unit of magnetic flux density, the tesla, was named in his honour in 1960.",
+      photo: "https://upload.wikimedia.org/wikipedia/commons/7/79/Tesla_circa_1890.jpeg",
+      photoCredit: "Portrait vers 1890, domaine public (Wikimedia Commons).",
+      sources: ["https://en.wikipedia.org/wiki/Nikola_Tesla", "https://www.britannica.com/biography/Nikola-Tesla"] },
+    { handle: "@NapoleonBonaparte", normalizedHandle: "napoleonbonaparte", name: "Napoleon Bonaparte",
+      type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
+      badge: "green", verified: true, memorial: true,
+      born: "15 August 1769, Ajaccio, Corsica", died: "5 May 1821, Saint Helena (aged 51)",
+      knownForFr: "Général et homme d'État français, Premier consul (1799–1804), empereur des Français (1804–1814, puis 1815), Code Napoléon (1804).",
+      knownForEn: "French general and statesman, First Consul (1799–1804), Emperor of the French (1804–1814, then 1815), Napoleonic Code (1804).",
+      birthplace: "Ajaccio, Corsica, France",
+      occupationFr: "Général et homme d'État",
+      occupationEn: "General and statesman",
+      achievementsFr: ["Premier consul de France (1799–1804)", "Empereur des Français (1804–1814, puis 1815 — Cent-Jours)", "Code civil / Code Napoléon (1804)", "Concordat de 1801", "Réforme du système éducatif français", "Guerres napoléoniennes (1801–1815)"],
+      achievementsEn: ["First Consul of France (1799–1804)", "Emperor of the French (1804–1814, then 1815 — Hundred Days)", "Civil Code / Napoleonic Code (1804)", "Concordat of 1801", "Reform of the French education system", "Napoleonic Wars (1801–1815)"],
+      bioFr: "Général et homme d'État français, acteur majeur de la Révolution française. Premier consul de 1799 à 1804, il se fait couronner empereur des Français en décembre 1804. Il réforme le système éducatif, promulgue le Code civil (Code Napoléon, 1804) et mène les guerres napoléoniennes. Abdication en 1814, retour en 1815 (Cent-Jours), puis exil à Sainte-Hélène, où il meurt en 1821.",
+      bioEn: "French general and statesman, key figure of the French Revolution. First Consul from 1799 to 1804, he crowned himself Emperor of the French in December 1804. He reformed education, promulgated the Civil Code (Napoleonic Code, 1804) and led the Napoleonic Wars. Abdicated in 1814, returned in 1815 (Hundred Days), then exiled to Saint Helena, where he died in 1821.",
+      photo: "https://upload.wikimedia.org/wikipedia/commons/5/50/Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg",
+      photoCredit: "Jacques-Louis David, L'Empereur Napoléon dans son cabinet aux Tuileries (1812), domaine public (Wikimedia Commons).",
+      sources: ["https://en.wikipedia.org/wiki/Napoleon", "https://www.britannica.com/biography/Napoleon-I"] }
+  ];
+  var HISTORICAL_ACCOUNTS = HISTORICAL_ACCOUNTS_SEED.slice();
+
+  function loadHistoricalAccounts() {
+    try {
+      var raw = localStorage.getItem(HISTORICAL_ACCOUNTS_KEY);
+      if (raw) { HISTORICAL_ACCOUNTS = JSON.parse(raw) || []; return; }
+    } catch (e) {}
+    HISTORICAL_ACCOUNTS = HISTORICAL_ACCOUNTS_SEED.slice();
+  }
+
+  function saveHistoricalAccounts() {
+    try { localStorage.setItem(HISTORICAL_ACCOUNTS_KEY, JSON.stringify(HISTORICAL_ACCOUNTS)); } catch (e) {}
+  }
+
+  function isKnownHistoricalPerson(handle) { return isKnownInHandlesList("HISTORICAL_PERSON_NAMES", handle); }
+
+  function isHistoricalAccount(handle) {
+    var norm = normalize(handle);
+    if (!norm) return false;
+    for (var i = 0; i < HISTORICAL_ACCOUNTS.length; i++) {
+      if (normalize(HISTORICAL_ACCOUNTS[i].handle) === norm) return true;
+    }
+    return false;
+  }
+
+  function getHistoricalAccount(handle) {
+    var norm = normalize(handle);
+    for (var i = 0; i < HISTORICAL_ACCOUNTS.length; i++) {
+      if (normalize(HISTORICAL_ACCOUNTS[i].handle) === norm) return HISTORICAL_ACCOUNTS[i];
+    }
+    return null;
+  }
+
+  // Démo locale seulement : ajoute un compte de personne historique
+  // (badge vert gratuit). Refusé si l'identifiant ne figure pas dans
+  // HISTORICAL_PERSON_NAMES — cette liste ne contient QUE des personnes
+  // décédées, donc aucune personne vivante ne peut recevoir le badge vert.
+  function addHistoricalAccount(handle, name) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 3) return null;
+    if (!isKnownHistoricalPerson(handle)) return null;
+    if (hasUpperBadge(handle)) return null;
+    if (isHistoricalAccount(handle)) return null;
+    var acc = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "",
+      type: "historical", typeFr: "Personne historique", typeEn: "Historical person",
+      badge: "green", verified: true, memorial: true };
+    HISTORICAL_ACCOUNTS.push(acc);
+    saveHistoricalAccounts();
+    return acc;
+  }
+
+  function getHistoricalAccounts() { return HISTORICAL_ACCOUNTS.slice(); }
+
   // Comptes standards / ordinaires — badge blanc.
   // Tout compte dont l'identifiant est disponible (ni bloqué, ni réservé,
   // ni déjà attribué à un badge supérieur) reçoit le badge blanc.
@@ -751,7 +889,7 @@
     var company = getCompanyByHandle(handle);
     if (company) return company.handle;
     var lists = [WORLD_ORGANIZATION_ACCOUNTS, GOVERNMENT_ACCOUNTS,
-      VERIFIED_CELEBRITIES, VERIFIED_USERS, STANDARD_ACCOUNTS];
+      HISTORICAL_ACCOUNTS, VERIFIED_CELEBRITIES, VERIFIED_USERS, STANDARD_ACCOUNTS];
     for (var l = 0; l < lists.length; l++) {
       for (var i = 0; i < lists[l].length; i++) {
         if (normalize(lists[l][i].handle) === norm) return lists[l][i].handle;
@@ -774,6 +912,7 @@
   function goldBadgeHTML() { return badgeHTML("gold"); }
   function silverBadgeHTML() { return badgeHTML("silver"); }
   function blueBadgeHTML() { return badgeHTML("blue"); }
+  function greenBadgeHTML() { return badgeHTML("green"); }
   function whiteBadgeHTML() { return badgeHTML("white"); }
 
   function getCompanyByHandle(handle) {
@@ -784,22 +923,22 @@
     return null;
   }
 
-  // Un identifiant porte déjà un badge supérieur (diamant, or, bleu
-  // ou argent) ? Le badge blanc ne compte pas : un identifiant
+  // Un identifiant porte déjà un badge supérieur (diamant, or, bleu,
+  // vert ou argent) ? Le badge blanc ne compte pas : un identifiant
   // disponible porte le blanc par défaut, et c'est justement ce qu'on
   // veut pouvoir remplacer par un badge supérieur.
   function hasUpperBadge(handle) {
     var b = getBadgeForHandle(handle);
-    return b === "diamond" || b === "gold" || b === "blue" || b === "silver";
+    return b === "diamond" || b === "gold" || b === "blue" || b === "green" || b === "silver";
   }
 
   // Badge d'un identifiant : "diamond" pour @SteveFame (créateur)
   // et pour tout compte relié à un produit de The Fame Corporation,
   // "gold" pour une célébrité vérifiée (hors produits de Steve),
-  // "blue" pour un gouvernement, "silver" pour un utilisateur
-  // vérifié, "white" pour tout autre compte standard dont
-  // l'identifiant est disponible, null si l'identifiant est bloqué,
-  // réservé ou invalide.
+  // "blue" pour un gouvernement, "green" pour une personne historique
+  // décédée, "silver" pour un utilisateur vérifié, "white" pour tout
+  // autre compte standard dont l'identifiant est disponible, null si
+  // l'identifiant est bloqué, réservé ou invalide.
   function getBadgeForHandle(handle) {
     if (typeof window !== "undefined" && window.XchanGeCreator &&
         typeof window.XchanGeCreator.isCreatorHandle === "function" &&
@@ -811,6 +950,7 @@
     if (getCompanyByHandle(handle)) return "diamond";
     if (isWorldOrganizationAccount(handle)) return "blue";
     if (isGovernmentAccount(handle)) return "blue";
+    if (isHistoricalAccount(handle)) return "green";
     if (isVerifiedCelebrity(handle)) return "gold";
     if (isVerifiedUser(handle)) return "silver";
     if (isStandardAccount(handle)) return "white";
@@ -833,6 +973,10 @@
     for (var g = 0; g < GOVERNMENT_ACCOUNTS.length; g++) {
       if (normalize(GOVERNMENT_ACCOUNTS[g].name) === norm ||
           normalize(GOVERNMENT_ACCOUNTS[g].handle) === norm) return "blue";
+    }
+    for (var j = 0; j < HISTORICAL_ACCOUNTS.length; j++) {
+      if (normalize(HISTORICAL_ACCOUNTS[j].name) === norm ||
+          normalize(HISTORICAL_ACCOUNTS[j].handle) === norm) return "green";
     }
     for (var j = 0; j < VERIFIED_CELEBRITIES.length; j++) {
       if (normalize(VERIFIED_CELEBRITIES[j].name) === norm ||
@@ -903,6 +1047,16 @@
           }
         }
         if (!badgeKey) {
+          for (var hh = 0; hh < HISTORICAL_ACCOUNTS.length; hh++) {
+            var hist = HISTORICAL_ACCOUNTS[hh];
+            if (text.indexOf(hist.handle) !== -1 ||
+                (hist.name && text.indexOf(hist.name) !== -1)) {
+              badgeKey = "green";
+              break;
+            }
+          }
+        }
+        if (!badgeKey) {
           for (var j = 0; j < VERIFIED_CELEBRITIES.length; j++) {
             var celeb = VERIFIED_CELEBRITIES[j];
             if (text.indexOf(celeb.handle) !== -1 ||
@@ -950,9 +1104,10 @@
     return added;
   }
 
-  // Remplit les listes « Gouvernements », « Célébrités vérifiées » et
-  // « Utilisateurs vérifiés » (vides pour l'instant : aucun compte réel,
-  // affiché tel quel).
+  // Remplit les listes « Gouvernements », « Célébrités vérifiées »,
+  // « Personnes historiques » (badge vert) et « Utilisateurs vérifiés »
+  // (vides pour l'instant, sauf les 3 comptes historiques créés :
+  // @AlbertEinstein, @NicolasTesla, @NapoleonBonaparte).
   function renderVerifiedLists() {
     if (typeof document === "undefined") return;
     var govList = document.querySelector("#gouvernements .verified-list");
@@ -986,6 +1141,18 @@
         span.innerHTML = goldBadgeHTML();
         if (span.firstChild) li.appendChild(span.firstChild);
         celebList.appendChild(li);
+      });
+    }
+    var histList = document.querySelector("#personnes-historiques .verified-list");
+    if (histList && !histList.querySelector("[data-verified-item]")) {
+      HISTORICAL_ACCOUNTS.forEach(function (acc) {
+        var li = document.createElement("li");
+        li.setAttribute("data-verified-item", "green");
+        li.textContent = acc.handle + " — " + acc.name + " ";
+        var span = document.createElement("span");
+        span.innerHTML = greenBadgeHTML();
+        if (span.firstChild) li.appendChild(span.firstChild);
+        histList.appendChild(li);
       });
     }
     var userList = document.querySelector("#utilisateurs-verifies .verified-list");
@@ -1109,6 +1276,7 @@
     goldBadgeHTML: goldBadgeHTML,
     silverBadgeHTML: silverBadgeHTML,
     blueBadgeHTML: blueBadgeHTML,
+    greenBadgeHTML: greenBadgeHTML,
     whiteBadgeHTML: whiteBadgeHTML,
     getBadgeForHandle: getBadgeForHandle,
     getBadgeForName: getBadgeForName,
@@ -1122,6 +1290,12 @@
     isGovernmentAccount: isGovernmentAccount,
     addGovernmentAccount: addGovernmentAccount,
     getGovernmentAccounts: getGovernmentAccounts,
+    HISTORICAL_ACCOUNTS_KEY: HISTORICAL_ACCOUNTS_KEY,
+    isKnownHistoricalPerson: isKnownHistoricalPerson,
+    isHistoricalAccount: isHistoricalAccount,
+    getHistoricalAccount: getHistoricalAccount,
+    addHistoricalAccount: addHistoricalAccount,
+    getHistoricalAccounts: getHistoricalAccounts,
     isVerifiedCelebrity: isVerifiedCelebrity,
     addVerifiedCelebrity: addVerifiedCelebrity,
     getVerifiedCelebrities: getVerifiedCelebrities,
@@ -1154,6 +1328,7 @@
       loadVerifiedCelebrities();
       loadGovernmentAccounts();
       loadWorldOrganizationAccounts();
+      loadHistoricalAccounts();
       loadStandardAccounts();
       renderCompanyCards();
       renderVerifiedLists();
