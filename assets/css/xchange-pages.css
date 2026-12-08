@@ -287,54 +287,62 @@ body.xchange .post .post-media-video {
 }
 .publish-fab-ico { font-size: 22px; line-height: 1; }
 
-/* Feuille de publication illimitée. */
+/* Feuille de publication illimitée — v1.1.0 (8 déc. 2026, Steve) : même
+   design Zeta ultra compact que la boîte de connexion v1.6.0 : cadre
+   noir, bordure rouge Fame, coins coupés en biseau, bouton Publier
+   rouge pleine largeur. Largeur 320 px, marges réduites. */
 .publish-sheet {
   position: fixed;
   right: 18px;
   bottom: 84px;
   z-index: 9999;
-  width: min(420px, calc(100vw - 36px));
-  max-height: min(640px, calc(100vh - 110px));
+  width: min(320px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 110px));
   overflow-y: auto;
-  background: #0b0b0f;
+  background: #000000;
   color: #f2f2f2;
   border: 1px solid #e10600;
-  padding: 16px;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  padding: 12px 16px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, .6);
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 .publish-sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.publish-sheet-head h2 { margin: 0; font-size: 20px; }
+.publish-sheet-head h2 { margin: 0; font-size: 18px; }
+.publish-sheet-slogan { margin: 2px 0 0; color: #e10600; font-weight: 700; font-size: .85rem; }
 .publish-sheet-close {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 32px;
+  min-height: 32px;
   background: transparent;
   color: #fff;
-  border: 1px solid #333;
-  font-size: 18px;
+  border: 1px solid #e10600;
+  font-size: 14px;
   cursor: pointer;
 }
-.publish-sheet-label { display: block; margin: 12px 0 4px; font-weight: 700; }
+.publish-sheet-label { display: block; margin: 8px 0 4px; font-weight: 700; font-size: .85rem; }
 .publish-sheet textarea {
   width: 100%;
-  min-height: 120px;
-  padding: 10px 12px;
-  font-size: 16px;
+  min-height: 80px;
+  padding: 8px 10px;
+  font-size: 15px;
   color: #fff;
-  background: #000;
-  border: 1px solid #333;
+  background: #0d0d0d;
+  border: 1px solid #e10600;
   box-sizing: border-box;
   resize: vertical;
 }
-.publish-sheet textarea:focus { border-color: #e10600; outline: none; }
-.publish-sheet-media { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.publish-sheet-media .btn { min-height: 44px; }
-.publish-sheet-actions { margin-top: 12px; }
-.publish-sheet-actions .btn { min-height: 48px; padding: 10px 20px; font-weight: 700; }
+.publish-sheet textarea:focus { border-color: #ff3b30; outline: none; box-shadow: 0 0 0 1px #ff3b30; }
+.publish-sheet-media { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.publish-sheet-media .btn { min-height: 36px; padding: 6px 12px; font-size: .82rem; background: #0d0d0d; color: #fff; border: 1px solid #e10600; cursor: pointer; }
+.publish-sheet-actions { margin-top: 10px; }
+.publish-sheet-actions .btn { width: 100%; min-height: 44px; padding: 10px 20px; font-weight: 700; background: #e10600; color: #ffffff; border: 1px solid #e10600; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); cursor: pointer; font-size: 15px; }
 .publish-sheet-status { font-weight: 700; color: #ff6b66; }
+.publish-sheet .note { color: #777777; font-size: .72rem; line-height: 1.4; }
 
 /* Aperçus des médias joints (compositeur + feuille). */
 .composer-media-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

@@ -1,5 +1,12 @@
 /* ==========================================================================
    XchanGe — Publication illimitée v1.0.0 (8 déc. 2026)
+   v1.1.0 (8 déc. 2026, Steve) : feuille ultra compacte, même design
+   Zeta que la boîte de connexion v1.6.0 — cadre noir, bordure rouge,
+   coins coupés, bouton Publier rouge pleine largeur, slogan
+   « XchanGe is the 🔑 » sous le titre. Largeur 320 px (au lieu de
+   420), zone de texte 80 px, boutons médias 36 px, note en petits
+   caractères. Fonctionnement inchangé (texte illimité, compression
+   puis R2, repli local).
    Remplace le bouton Ω OMEGA AI (en bas à droite) par un bouton
    « Publier » : texte SANS maximum de caractères, photos et vidéos
    jointes aux posts. Le panneau OMEGA AI reste dans la page mais son
@@ -397,6 +404,7 @@
     sheet.innerHTML =
       "<div class='publish-sheet-head'><h2 data-fr='Publier' data-en='Post'>Publier</h2>" +
       "<button type='button' class='publish-sheet-close' data-publish-close aria-label='Fermer'>✕</button></div>" +
+      "<p class='publish-sheet-slogan'>XchanGe is the 🔑</p>" +
       "<label class='publish-sheet-label' for='publish-sheet-text' data-fr='Quoi de neuf ? (texte illimité)' data-en=\"What's new? (unlimited text)\">Quoi de neuf ? (texte illimité)</label>" +
       "<textarea id='publish-sheet-text' rows='5' data-fr-placeholder='Écrivez sans limite…' data-en-placeholder='Write without limit…' placeholder='Écrivez sans limite…'></textarea>" +
       "<div class='publish-sheet-media'>" +

@@ -60,6 +60,17 @@
  * partout « XchanGe » (même casse, partout dans l'application). Si
  * un logo ne se charge pas, il se masque au lieu d'afficher une image
  * cassée (onerror) — la boîte reste utilisable.
+ * v1.6.0 (8 déc. 2026) : boîte ULTRA COMPACTE, style Zeta (Steve,
+ * capture 6605_39_1hfw.jpg) — les 3 logos sont ENLEVÉS, il ne reste
+ * que XchanGe : un seul logo (72 px, assets/img/xchange-logo.webp),
+ * le nom « XchanGe » en gros et le slogan « XchanGe is the 🔑 » en
+ * haut de la boîte. Modale 300 px (au lieu de 340), marges réduites.
+ * Les autres options sont en petits caractères en bas du bouton
+ * Connexion : mot de passe oublié, PIN oublié, se reconnecter et
+ * se déconnecter (ce dernier n'est plus un gros bouton, mais un
+ * petit lien comme les autres — il appelle toujours pin.logout()).
+ * Connexion obligatoire, comptes unifiés, déconnexion auto 1 h,
+ * jamais de blocage « déjà connecté » : inchangés.
  * - La boîte de connexion flottante s'ouvre AUTOMATIQUEMENT à l'ouverture
  *   de la page quand l'utilisateur n'est pas connecté / compte non vérifié.
  * - Connexion OBLIGATOIRE, SANS CONTOURNEMENT : aucun bouton « Passer »,
@@ -127,32 +138,6 @@
   var ACTIVITY_THROTTLE_MS = 30000;
   var lastActivityWrite = 0;
   var locked = true, verifiedOnce = false, overlay = null, pinSection = null, pinPlaceholder = null, reconnectMode = false;
-
-  /* Phase 0.1 (2026-12-08) — sondage PIN allege : plus de minuteur fixe
-     a 60 s vers le Worker (GET /api/pin/status). Onglet visible : la
-     verification serveur part sur activite seulement (au plus 1x / 5 min).
-     Onglet masque : 1 verification / 5 min. Trafic Worker divise par 5.
-     Le battement du verrou local (localStorage, 0 requete Worker) garde
-     son rythme : il ne depend pas du sondage. */
-  var VERIFY_IDLE_MS = 5 * 60 * 1000;       // 5 min : onglet inactif
-  var VERIFY_ACTIVE_MIN_MS = 5 * 60 * 1000; // 5 min : delai minimal entre 2 verifications sur activite
-  var lastServerVerifyAt = 0;               // horodatage de la derniere verification serveur
-
-  function periodicServerCheck() {
-    if (!verifiedOnce) return;
-    if (locked && reconnectMode) return; // boîte manuelle : on attend le clic « Se reconnecter »
-    if (!locked && sessionKeptExpired()) { autoLogoutIdle(); return; }
-    if (window.FameTrustedDevice) FameTrustedDevice.maybeRefresh(); // appareil de confiance : rafraîchissement anticipé (404 tant que le backend ne l'offre pas)
-    lastServerVerifyAt = Date.now();
-    verify(false);
-  }
-
-  function serverCheckOnActivity() {
-    if (document.hidden || !verifiedOnce) return;
-    var now = Date.now();
-    if (now - lastServerVerifyAt < VERIFY_ACTIVE_MIN_MS) return;
-    periodicServerCheck();
-  }
   var idleAutoLogout = false; // déconnexion auto 1 h sans utilisation en cours
 
   /* ---- session : marqueur d'onglet courant (v1.5.2) ----
@@ -249,24 +234,25 @@
     var s = document.createElement("style");
     s.id = "xchange-access-gate-style";
     s.textContent =
-      /* Boîte v1.5 (style Zeta) : 340 px max, fond noir, bordure fine rouge
-         Fame, coins coupés en biseau (clip-path, 4 coins), pas d'arrondis. */
+      /* Boîte v1.6.0 (style Zeta, ultra compacte) : 300 px max, fond
+         noir, bordure fine rouge Fame, coins coupés en biseau
+         (clip-path, 4 coins), pas d'arrondis. Un seul logo XchanGe. */
       "#fame-login-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9995;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;box-sizing:border-box;overflow-y:auto}" +
       "#fame-login-modal-overlay[hidden]{display:none!important}" +
-      "#fame-login-modal-overlay .fame-login-modal{background:#000000;color:#ffffff;border:1px solid #e10600;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);max-width:340px;width:100%;padding:16px 18px;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}" +
-      "#fame-login-modal-overlay .fame-login-logos{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 8px}" +
+      "#fame-login-modal-overlay .fame-login-modal{background:#000000;color:#ffffff;border:1px solid #e10600;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);max-width:300px;width:100%;padding:12px 16px;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}" +
+      "#fame-login-modal-overlay .fame-login-logos{display:flex;align-items:center;justify-content:center;margin:0}" +
       "#fame-login-modal-overlay .fame-login-logo{display:block;flex-shrink:0}" +
-      "#fame-login-modal-overlay .fame-login-logo-xchange{width:110px;height:110px}" +
-      "#fame-login-modal-overlay .fame-login-logo-famesoftware{width:56px;height:56px}" +
-      "#fame-login-modal-overlay .fame-login-logo-tfc{width:56px;height:56px}" +
-      "#fame-login-modal-overlay .fame-login-required{text-align:center;color:#e10600;font-weight:700;font-size:.95rem;margin:0 0 10px}" +
+      "#fame-login-modal-overlay .fame-login-logo-xchange{width:72px;height:72px}" +
+      "#fame-login-modal-overlay .fame-login-name{text-align:center;color:#ffffff;font-weight:700;font-size:1.35rem;line-height:1.2;margin:2px 0 0}" +
+      "#fame-login-modal-overlay .fame-login-slogan{text-align:center;color:#e10600;font-weight:700;font-size:.85rem;margin:2px 0 8px}" +
+      "#fame-login-modal-overlay .fame-login-required{text-align:center;color:#e10600;font-weight:700;font-size:.85rem;margin:0 0 8px}" +
       "#fame-login-modal-overlay .fame-login-status{color:#ffb000;font-size:.88rem;margin:0 0 10px;min-height:1.2em;text-align:center}" +
       "#fame-login-modal-overlay .fame-login-status.error{color:#ff8a80}" +
       "#fame-login-modal-overlay .fame-login-modal #fame-pin{display:block!important;position:static!important;margin:0!important;max-width:none!important;width:100%!important}" +
       "#fame-login-modal-overlay .fame-login-modal #fame-pin .fame-pin-title,#fame-login-modal-overlay .fame-login-modal #fame-pin .fame-pin-lede,#fame-login-modal-overlay .fame-login-modal #fame-pin-login .fame-pin-subtitle,#fame-login-modal-overlay .fame-login-modal #fame-pin-create-account .fame-pin-subtitle{display:none}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-subtitle{font-size:.95rem;margin:0 0 8px}" +
-      "#fame-login-modal-overlay #fame-pin .fame-pin-label{display:block;color:#ffffff;font-size:.85rem;margin:8px 0 4px}" +
-      "#fame-login-modal-overlay #fame-pin .fame-pin-input{display:block;width:100%;box-sizing:border-box;background:#0d0d0d;color:#ffffff;border:1px solid #e10600;border-radius:0;min-height:42px;font-size:15px;padding:9px 12px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-label{display:block;color:#ffffff;font-size:.85rem;margin:6px 0 4px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-input{display:block;width:100%;box-sizing:border-box;background:#0d0d0d;color:#ffffff;border:1px solid #e10600;border-radius:0;min-height:40px;font-size:15px;padding:8px 12px}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-input::placeholder{color:#888888}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-input:focus{outline:none;border-color:#ff3b30;box-shadow:0 0 0 1px #ff3b30}" +
       "#fame-login-modal-overlay #fame-pin-email,#fame-login-modal-overlay #fame-pin-email-new{background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23e10600%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5%22/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:11px center;background-size:18px 18px;padding-left:36px}" +
@@ -276,14 +262,14 @@
       "#fame-login-modal-overlay #fame-pin .fame-pin-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:#999999;cursor:pointer;padding:6px;line-height:0}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-eye:hover{color:#ffffff}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-eye[aria-pressed=\"true\"]{color:#e10600}" +
-      "#fame-login-modal-overlay #fame-pin .fame-pin-stay{display:flex;align-items:center;gap:8px;color:#d8d8d8;font-size:.88rem;margin:10px 0 0;cursor:pointer}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-stay{display:flex;align-items:center;gap:8px;color:#d8d8d8;font-size:.78rem;margin:8px 0 0;cursor:pointer}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-stay input{accent-color:#e10600;width:16px;height:16px;margin:0;cursor:pointer}" +
-      "#fame-login-modal-overlay #fame-pin .fame-pin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-btn{display:inline-block;background:#000000;color:#ffffff;border:1px solid #e10600;border-radius:0;min-height:44px;padding:9px 16px;font-size:15px;font-family:inherit;cursor:pointer}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-btn-primary{background:#e10600;color:#ffffff;font-weight:700;border-color:#e10600;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}" +
       "#fame-login-modal-overlay #fame-pin #fame-pin-login-btn{width:100%}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-btn-small{min-height:32px;padding:5px 10px;font-size:.82rem}" +
-      "#fame-login-modal-overlay #fame-pin .fame-pin-btn-ghost{width:100%;background:transparent;color:#ffffff}" +
+      "#fame-login-modal-overlay #fame-pin .fame-pin-btn-ghost{width:100%;background:transparent;color:#d8d8d8;min-height:30px;padding:4px 10px;font-size:.78rem;border-color:transparent;text-decoration:underline;text-underline-offset:2px}" +
       "#fame-login-modal-overlay #fame-pin .fame-login-sep{border-top:1px solid #2a2a2a;margin:14px 0 12px}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-note{color:#999999;font-size:.85rem}" +
       "#fame-login-modal-overlay #fame-pin .fame-pin-status{color:#d8d8d8;font-size:.88rem;min-height:1.2em}" +
@@ -302,10 +288,10 @@
       "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(4){grid-column:1;grid-row:4}" +
       "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(5){grid-column:2;grid-row:3}" +
       "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(6){grid-column:2;grid-row:4}" +
-      "#fame-login-modal-overlay .fame-login-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:14px 0 8px}" +
-      "#fame-login-modal-overlay .fame-gate-logout{display:block;width:100%;min-height:48px;margin:4px 0 8px;background:transparent;color:#ffffff;border:1px solid #e10600;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}" +
-      "#fame-login-modal-overlay .fame-gate-logout:active,#fame-login-modal-overlay .fame-gate-logout:focus{background:#e10600;outline:none}" +
-      "#fame-login-modal-overlay .fame-login-link{background:none;border:none;color:#d8d8d8;font-size:.82rem;font-family:inherit;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:2px}" +
+      "#fame-login-modal-overlay .fame-login-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0 6px}" +
+      "#fame-login-modal-overlay .fame-gate-logout{display:block;width:100%;min-height:28px;margin:0;background:transparent;color:#d8d8d8;border:none;font-size:.72rem;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}" +
+      "#fame-login-modal-overlay .fame-gate-logout:active,#fame-login-modal-overlay .fame-gate-logout:focus{color:#ffffff;outline:none}" +
+      "#fame-login-modal-overlay .fame-login-link{background:none;border:none;color:#d8d8d8;font-size:.72rem;font-family:inherit;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:2px}" +
       "#fame-login-modal-overlay .fame-login-link:hover{color:#ffffff}" +
       "#fame-login-modal-overlay .fame-login-secure{text-align:center;color:#777777;font-size:.72rem;margin:0;line-height:1.4}" +
       "body.xchange-locked header.site-header,body.xchange-locked main,body.xchange-locked footer.site-footer{pointer-events:none;opacity:.55}" +
@@ -335,11 +321,11 @@
     overlay.hidden = true;
     overlay.innerHTML =
       '<div class="fame-login-modal" role="dialog" aria-modal="true" aria-labelledby="xchange-gate-app">' +
-      '<div class="fame-login-logos" id="xchange-gate-app" role="img" aria-label="XchanGe, un produit de Fame Software — The Fame Corporation">' +
-      '<img class="fame-login-logo fame-login-logo-famesoftware" src="https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/fame-software.png" alt="Fame Software" width="56" height="56" onerror="this.style.display=\'none\'">' +
-      '<img class="fame-login-logo fame-login-logo-xchange" src="assets/img/xchange-logo.webp" alt="XchanGe" width="110" height="110" onerror="this.style.display=\'none\'">' +
-      '<img class="fame-login-logo fame-login-logo-tfc" src="https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/the-fame-corporation.jpg" alt="The Fame Corporation" width="56" height="56" onerror="this.style.display=\'none\'">' +
+      '<div class="fame-login-logos" id="xchange-gate-app" role="img" aria-label="XchanGe">' +
+      '<img class="fame-login-logo fame-login-logo-xchange" src="assets/img/xchange-logo.webp" alt="XchanGe" width="72" height="72" onerror="this.style.display=\'none\'">' +
       '</div>' +
+      '<div class="fame-login-name">XchanGe</div>' +
+      '<div class="fame-login-slogan">XchanGe is the 🔑</div>' +
       '<div class="fame-login-required" id="xchange-gate-required"></div>' +
       '<p class="fame-login-status" id="xchange-gate-status" role="status" aria-live="polite"></p>' +
       '<div id="xchange-gate-pin-slot"></div>' +
@@ -542,7 +528,6 @@
   function onActivity() {
     if (!locked && sessionKeptExpired()) { autoLogoutIdle(); return; }
     touchActivity(false);
-    serverCheckOnActivity();
   }
 
   /* Contrôles propres à la boîte compacte v1.5 (la logique d'authentification
@@ -609,23 +594,15 @@
       if (document.hidden || !verifiedOnce) return;
       if (locked && reconnectMode) return; // boîte manuelle : on attend le clic « Se reconnecter »
       if (!locked && sessionKeptExpired()) { autoLogoutIdle(); return; }
-      lastServerVerifyAt = Date.now(); verify(false);
+      verify(false);
     });
-        /* Phase 0.1 (2026-12-08) — sondage PIN allege : le minuteur fixe
-       a 60 s est remplace. Onglet visible : la verification serveur
-       part sur activite seulement (serverCheckOnActivity, au plus
-       1x / 5 min). Onglet masque : 1 verification / 5 min. */
-    setInterval(function () {
-      if (!document.hidden) return; // onglet visible : l'activite pilote la verification
-      periodicServerCheck();
-    }, VERIFY_IDLE_MS);
-
-    /* Battement du verrou local seul (localStorage, 0 requete Worker) :
-       rythme inchange (60 s) — la session unique ne depend pas du sondage. */
     setInterval(function () {
       if (!verifiedOnce) return;
-      if (locked && reconnectMode) return; // boite manuelle : on attend le clic « Se reconnecter »
+      if (locked && reconnectMode) return; // boîte manuelle : on attend le clic « Se reconnecter »
+      if (!locked && sessionKeptExpired()) { autoLogoutIdle(); return; }
       if (!locked) heartbeatLock(); // session unique : battement de coeur
+      if (window.FameTrustedDevice) FameTrustedDevice.maybeRefresh(); // appareil de confiance : rafraîchissement anticipé (404 tant que le backend ne l'offre pas)
+      verify(false);
     }, 60000);
     /* Activité qui garde la session (v1.5.1) : clic, touche, molette /
        défilement, saisie et collage. Un utilisateur qui lit et fait
@@ -638,7 +615,7 @@
     document.addEventListener("paste", onActivity);
     ["composer", "handle-form"].forEach(function (id) {
       var form = $(id);
-      if (form) form.addEventListener("submit", function (ev) { if (locked) { ev.preventDefault(); ev.stopPropagation(); openLogin(); } else { touchActivity(true); serverCheckOnActivity(); } }, true);
+      if (form) form.addEventListener("submit", function (ev) { if (locked) { ev.preventDefault(); ev.stopPropagation(); openLogin(); } else touchActivity(true); }, true);
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
