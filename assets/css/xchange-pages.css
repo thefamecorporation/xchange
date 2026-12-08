@@ -753,3 +753,13 @@ body.xchange .fame-pin-product { color: #9a9a9a; font-size: .85rem; margin: 8px 
    (body.xchange .post::before, 4 px, dégradé rouge) ; on le masque
    seulement sur le fil — les posts du profil gardent leur rail. */
 body[data-page="fil"].xchange .post::before { display: none; }
+
+/* Bandeau défilant : logos des équipes (8 déc. 2026, Steve) — « Logo score
+   vs Logo score », sans nom d'équipe en texte. Les logos ESPN/Sofascore
+   sont posés sur un rond blanc pour rester lisibles sur fond noir ;
+   le span devient flex pour aligner logos et scores verticalement. */
+body.xchange .exchange-strip span { display: inline-flex; align-items: center; }
+body.xchange .exchange-strip .ticker-logo {
+  height: 22px; width: 22px; object-fit: contain; flex-shrink: 0;
+  background: #fff; border-radius: 50%; padding: 2px; margin: 0 4px;
+}
