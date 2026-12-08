@@ -3,7 +3,7 @@
    Le bandeau (.exchange-strip) alterne 3 segments, 30 s chacun :
      1. « Welcome to everyone on XchanGe ...!!!! » (texte déjà dans la page)
      2. Scores sports du jour — matchs en cours et terminés seulement
-        (NFL, NBA, NHL, MLB, CFL, Soccer, WHL)
+        (NFL, NBA, WNBA, NHL, MLB, CFL, Soccer, WHL)
      3. Cotes boursières mondiales (Dow, S&P 500, Nasdaq, TSX, FTSE 100,
         DAX, CAC 40, Nikkei 225)
    Scores : « Logo score vs Logo score » — logo de l'équipe, son score,
@@ -40,6 +40,7 @@
   var ESPN_LEAGUES = [
     { id: "NFL", label: "NFL", path: "football/nfl" },
     { id: "NBA", label: "NBA", path: "basketball/nba" },
+    { id: "WNBA", label: "WNBA", path: "basketball/wnba" },
     { id: "NHL", label: "NHL", path: "hockey/nhl" },
     { id: "MLB", label: "MLB", path: "baseball/mlb" },
     { id: "CFL", label: "CFL", path: "football/cfl" },
