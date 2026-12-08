@@ -513,3 +513,14 @@ body.xchange .post .post-text { padding-right: 56px; }
   .profile-avatar { width: 96px; height: 96px; }
   .profile-hero-card .profile-name { font-size: 22px; }
 }
+
+/* ==========================================================================
+   XchanGe — Fil pleine largeur v1.0.0 (8 déc. 2026)
+   La page Fil est pleine largeur, sans barre d'état : pas de colonne
+   latérale (supprimée de fil.html), pas de bandeau ÉCHANGE ni de barre
+   « <- Accueil » en haut. Les posts prennent toute la largeur.
+   Les options restent dans le bouton Menu (feuille mobile) et en bas
+   de page (barre d'onglets, pied de page) : rien de superflu à l'écran.
+   ========================================================================== */
+body[data-page="fil"] .xchange-layout { display: block; }
+body[data-page="fil"] .xchange-main { padding: 0 20px; border-right: 0; }

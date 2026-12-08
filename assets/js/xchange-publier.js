@@ -271,6 +271,15 @@
       fab.setAttribute("aria-label", t("Publier", "Post"));
     });
 
+    /* Citer un post (bouton ❝ sous le post) : la citation arrive dans
+       la feuille de publication, prête à compléter et à publier. */
+    document.addEventListener("xchange-quote", function (e) {
+      var q = e.detail && e.detail.quote;
+      if (!q || !sheetText) return;
+      sheetText.value = q + "\n\n";
+      openSheet();
+    });
+
     function openSheet() {
       sheet.hidden = false;
       renderPreviewInto(sheetPreview);

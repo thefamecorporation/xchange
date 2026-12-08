@@ -1,9 +1,14 @@
 /* ==========================================================================
-   XchanGe — Recherche globale dans l'en-tête v1.0.0 (8 déc. 2026)
+   XchanGe — Recherche globale dans l'en-tête v1.1.0 (8 déc. 2026)
    Une seule boîte de recherche, en haut, visible sur toutes les pages.
    Cherche dans : les 10 sections, les 16 produits, les 15 profils
    historiques (badge vert) et les 6 badges. Aucun réseau, aucune donnée
    envoyée : l'index est local, les résultats sont des liens de pages.
+   Sous la boîte : le top 5 des résultats, classés par pertinence —
+   identifiant exact d'abord, puis nom complet exact, puis identifiant /
+   nom qui commence par la requête, puis les contenus. Taper un nom
+   complet (« Steve Fame », « Albert Einstein ») ou un identifiant
+   (« @SteveFame », « @AlbertEinstein ») met le bon profil en tête.
    Sur profils.html, la recherche filtre aussi les cartes de profils en
    direct. Sur fil.html, elle recopie la requête dans la recherche du fil.
    Les placeholders FR/EN sont appliqués ici : fame.js ne traduit que le
@@ -78,19 +83,55 @@
     return out;
   }
 
+  /* Top 5 sous la boîte : l'identifiant exact et le nom complet exact
+     d'abord, puis les préfixes, puis les contenus. */
+  var TOP_RESULTS = 5;
+
+  function scoreItem(item, words, queryNorm) {
+    var titleNorm = normalize(item.title).replace(/\s+/g, " ").trim();
+    var subNorm = normalize(item.sub || "").replace(/\s+/g, " ").trim();
+    var handle = titleNorm.replace(/\s+/g, "");
+    var qJoined = words.join("");
+    if (handle === qJoined) return 100;               /* identifiant exact */
+    if (subNorm === queryNorm) return 95;             /* nom complet exact */
+    if (handle.indexOf(qJoined) === 0) return 90;     /* identifiant : préfixe */
+    if (subNorm.indexOf(queryNorm) === 0) return 85;  /* nom complet : préfixe */
+    var hayWords = (titleNorm + " " + subNorm).split(" ").filter(Boolean);
+    var prefix = words.every(function (w) {
+      return hayWords.some(function (hw) { return hw.indexOf(w) === 0; });
+    });
+    if (prefix) return 70;                            /* chaque mot est un début de mot */
+    return 50;                                        /* contient (filtre déjà vérifié) */
+  }
+
   /* Recherche : tous les mots de la requête doivent apparaître. */
   function findResults(query, lang) {
     var words = normalize(query).split(/\s+/).filter(Boolean);
     if (words.length === 0 || words.join("").length < 2) return [];
     var lang2 = lang === "en" ? "en" : "fr";
-    return buildIndex().filter(function (item) {
-      return words.every(function (w) { return item.hay.indexOf(w) !== -1; });
-    }).slice(0, 8).map(function (item) {
-      return {
-        title: lang2 === "en" ? item.titleEn : item.title,
-        sub: item.sub, href: item.href, kind: item.kind
-      };
-    });
+    var queryNorm = words.join(" ");
+    /* Le top 5 couvre tous les contenus — comptes, pages, événements,
+       sections, badges — classés par pertinence seulement : un nom ou
+       un identifiant exact reste en tête, mais une page ou un événement
+       qui correspond mieux passe devant un compte moins pertinent. */
+    return buildIndex()
+      .map(function (item, i) { return { item: item, order: i }; })
+      .filter(function (entry) {
+        return words.every(function (w) { return entry.item.hay.indexOf(w) !== -1; });
+      })
+      .map(function (entry) {
+        return { item: entry.item, order: entry.order,
+          score: scoreItem(entry.item, words, queryNorm) };
+      })
+      .sort(function (a, b) { return (b.score - a.score) || (a.order - b.order); })
+      .slice(0, TOP_RESULTS)
+      .map(function (entry) {
+        var item = entry.item;
+        return {
+          title: lang2 === "en" ? item.titleEn : item.title,
+          sub: item.sub, href: item.href, kind: item.kind
+        };
+      });
   }
 
   function lang() {

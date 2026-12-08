@@ -145,6 +145,7 @@
       var target = tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en");
       var trBtnLabel = t({ fr: "Traduire", en: "Translate" }) + " (" + (target === "en" ? "EN" : "FR") + ")";
       var badge = p.badge || "white";
+      var vote = p.vote || (p.liked ? "like" : null);
       /* Icône XG en haut à droite du post, aux couleurs du badge de
          l'utilisateur (8 déc. 2026) : ouvre Modifier / Effacer / Republier. */
       var menuHtml = "<button type='button' class='post-menu-btn badge badge-" + esc(badge) + "' data-badge='" + esc(badge) + "' aria-label='" + esc(t({ fr: "Options du post", en: "Post options" })) + "' aria-expanded='false' aria-haspopup='true'><span class='badge-xg'>XG</span></button>" +
@@ -155,16 +156,39 @@
       art.innerHTML = menuHtml + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + mediaHtml(p) + "<p class='post-author'>" + esc(authorLabel) + "</p><time>" + esc(p.date) + "</time>" + why +
         "<div class='post-translation' hidden></div>" +
         "<div class='post-actions'>" +
-        "<button type='button' data-act='like' class='" + (p.liked ? "on" : "") + "'>♥ " + (p.liked ? 1 : 0) + "</button>" +
-        "<button type='button' data-act='repost' class='" + (p.reposted ? "on" : "") + "'>↻ " + (p.reposted ? 1 : 0) + "</button>" +
-        "<button type='button' data-act='reply'>💬 " + p.replies.length + "</button>" +
-        "<button type='button' data-act='share'>↗ " + t({ fr: "Partager", en: "Share" }) + "</button>" +
+        "<div class='post-actions-left' role='group' aria-label='" + esc(t({ fr: "Votre avis", en: "Your reaction" })) + "'>" +
+        "<button type='button' data-vote='like' class='" + (vote === "like" ? "on" : "") + "'>👍 " + esc(t({ fr: "J'aime", en: "Like" })) + "</button>" +
+        "<button type='button' data-vote='dislike' class='" + (vote === "dislike" ? "on" : "") + "'>👎 " + esc(t({ fr: "Je n'aime pas", en: "Dislike" })) + "</button>" +
+        "<button type='button' data-vote='neutral' class='" + (vote === "neutral" ? "on" : "") + "'>😐 " + esc(t({ fr: "Neutre", en: "Neutral" })) + "</button></div>" +
+        "<div class='post-actions-mid'><button type='button' data-act='reply'>💬 " + p.replies.length + " " + esc(t({ fr: "Commenter", en: "Comment" })) + "</button></div>" +
+        "<div class='post-actions-right'>" +
+        "<button type='button' data-act='repost'>↻ " + esc(t({ fr: "Republier", en: "Repost" })) + "</button>" +
+        "<button type='button' data-act='quote'>❝ " + esc(t({ fr: "Citer", en: "Quote" })) + "</button>" +
+        "<button type='button' data-act='share'>↗ " + esc(t({ fr: "Partager", en: "Share" })) + "</button>" +
         "<button type='button' data-act='translate'>" + esc(trBtnLabel) + "</button>" +
-        "<button type='button' data-act='delete'>✕</button></div>" +
+        "<button type='button' data-act='delete'>✕</button></div></div>" +
         "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") +
         "<form class='reply-form'><input maxlength='280' placeholder='" + esc(t({ fr: "Répondre…", en: "Reply…" })) + "'><button type='submit' class='btn'>OK</button></form></div>";
-      art.querySelector("[data-act='like']").addEventListener("click", function () { p.liked = !p.liked; save(); render(currentFilter); });
-      art.querySelector("[data-act='repost']").addEventListener("click", function () { p.reposted = !p.reposted; save(); render(currentFilter); });
+      art.querySelectorAll("[data-vote]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var v = b.getAttribute("data-vote");
+          p.vote = (p.vote === v) ? null : v;
+          p.liked = p.vote === "like";
+          save(); render(currentFilter);
+        });
+      });
+      art.querySelector("[data-act='repost']").addEventListener("click", function () {
+        posts.unshift({ text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", liked: false, reposted: false, replies: [], media: Array.isArray(p.media) ? p.media.slice() : [] });
+        save(); render(currentFilter);
+      });
+      art.querySelector("[data-act='quote']").addEventListener("click", function () {
+        var quote = "« " + (p.text || "") + " » — " + authorLabel;
+        if (typeof window !== "undefined" && window.XchanGePublier) {
+          try { document.dispatchEvent(new CustomEvent("xchange-quote", { detail: { quote: quote } })); return; } catch (e) {}
+        }
+        posts.unshift({ text: quote, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: [] });
+        save(); render(currentFilter);
+      });
       art.querySelector("[data-act='reply']").addEventListener("click", function () { var i = art.querySelector(".reply-form input"); if (i) i.focus(); });
       art.querySelector("[data-act='share']").addEventListener("click", function () {
         if (navigator.clipboard) navigator.clipboard.writeText(p.text).catch(function () {});
