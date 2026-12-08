@@ -92,8 +92,8 @@
   // - Argent 9,99 $/mois = Relay Pro 9,99 $/mois.
   // - Or 19,99 $/mois = WB1 Entreprise 19,99 $/mois.
   // - Bleu 24,99 $/mois = WB1 Premium 24,99 $/mois.
-  // - Diamant disponible pour tous — prix public à confirmer par Steve
-  //   (aucun prix inventé : monthlyCad / annualCad = null → « À confirmer »).
+  // - Diamant disponible pour tous — prix public fixé par Steve le 7 déc. 2026 :
+  //   49,99 $ CA / mois (499,90 $ CA / an, 10 mois payés, 2 mois offerts).
   //   Gratuit pour les produits de Steve (@SteveFame et les 15 autres
   //   produits de The Fame Corporation). Avantage : vos posts sont vus
   //   par tous, partout sur XchanGe (portée maximale, algorithme diamant).
@@ -103,9 +103,9 @@
   //   STEVE_PRODUCTS / priceForHandle), le badge est gratuit, quel que
   //   soit son niveau (diamant, or, argent, bleu, blanc).
   var BADGE_PRICES = {
-    diamond: { key: "diamond", monthlyCad: null, annualCad: null, forSale: true,
-      noteFr: "Disponible pour tous — prix à confirmer par Steve. Gratuit pour les produits de The Fame Corporation. Avantage : vos posts sont vus par tous.",
-      noteEn: "Available to everyone — price to be confirmed by Steve. Free for The Fame Corporation products. Benefit: your posts are seen by everyone." },
+    diamond: { key: "diamond", monthlyCad: 49.99, annualCad: 499.90, forSale: true,
+      noteFr: "Disponible pour tous — 49,99 $ CA / mois. Gratuit pour les produits de The Fame Corporation. Avantage : vos posts sont vus par tous.",
+      noteEn: "Available to everyone — $49.99 CAD / month. Free for The Fame Corporation products. Benefit: your posts are seen by everyone." },
     gold: { key: "gold", monthlyCad: 19.99, annualCad: 199.90, forSale: true,
       noteFr: "Compagnie ou célébrité vérifiée — vérification par Steve.",
       noteEn: "Verified company or celebrity — verification by Steve." },
