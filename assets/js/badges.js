@@ -160,23 +160,27 @@
   // King Cognac Bear, F.T.N.). Tous portent le badge DIAMANT,
   // gratuitement (ordre de Steve, 7 déc. 2026) — leurs posts sont
   // vus par tous, partout sur XchanGe (algorithme diamant).
+  // Identifiants affichés en majuscules et minuscules d'origine :
+  // « handle » sert aux comparaisons (tout en minuscules, sans accent),
+  // « display » est l'identifiant tel qu'il doit s'afficher partout
+  // (@SteveFame, @XchanGe, @TheFameCorporation, @KendallJenner...).
   var STEVE_PRODUCTS = [
-    { handle: "thefamecorporation", name: "The Fame Corporation", badge: "diamond" },
-    { handle: "famesoftware", name: "Fame Software", badge: "diamond" },
-    { handle: "relay", name: "Relay", badge: "diamond" },
-    { handle: "omegaai", name: "OMEGA AI", badge: "diamond" },
-    { handle: "marketpulse", name: "MarketPulse", badge: "diamond" },
-    { handle: "businessultimum", name: "Business Ultimum", badge: "diamond" },
-    { handle: "bunkersoszeta", name: "Bunkers OS Zeta", badge: "diamond" },
-    { handle: "wb1", name: "WB1", badge: "diamond" },
-    { handle: "xchange", name: "XchanGe", badge: "diamond" },
-    { handle: "r3rproduction", name: "R3R Production", badge: "diamond" },
-    { handle: "stevefame", name: "Steve Fame", badge: "diamond" },
-    { handle: "famestyle", name: "Fame Style", badge: "diamond" },
-    { handle: "chikas", name: "Chikas", badge: "diamond" },
-    { handle: "elpadredelacornus", name: "El-Padré de la Cornus", badge: "diamond" },
-    { handle: "kingcognacbear", name: "King Cognac Bear", badge: "diamond" },
-    { handle: "ftn", name: "F.T.N.", badge: "diamond" }
+    { handle: "thefamecorporation", display: "@TheFameCorporation", name: "The Fame Corporation", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/the-fame-corporation.jpg" },
+    { handle: "famesoftware", display: "@FameSoftware", name: "Fame Software", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/fame-software.png" },
+    { handle: "relay", display: "@Relay", name: "Relay", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/relay-hd-1080.png" },
+    { handle: "omegaai", display: "@OmegaAI", name: "OMEGA AI", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/omega-ai-hd-1080.png" },
+    { handle: "marketpulse", display: "@MarketPulse", name: "MarketPulse", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/marketpulse-hd-1080.png" },
+    { handle: "businessultimum", display: "@BusinessUltimum", name: "Business Ultimum", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/business-ultimum-hd-1080.png" },
+    { handle: "bunkersoszeta", display: "@BunkersOSZeta", name: "Bunkers OS Zeta", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/bunkers-os.jpg" },
+    { handle: "wb1", display: "@WB1", name: "WB1", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/wb1.jpg" },
+    { handle: "xchange", display: "@XchanGe", name: "XchanGe", badge: "diamond", photo: "assets/img/xchange-logo.webp" },
+    { handle: "r3rproduction", display: "@R3RProduction", name: "R3R Production", badge: "diamond", photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/r3r-production.jpg" },
+    { handle: "stevefame", display: "@SteveFame", name: "Steve Fame", badge: "diamond", photo: "assets/img/stevefame-profile.jpg" },
+    { handle: "famestyle", display: "@FameStyle", name: "Fame Style", badge: "diamond", photo: "https://r3rproduction.github.io/famestyle/assets/fame-style-photo.jpg" },
+    { handle: "chikas", display: "@Chikas", name: "Chikas", badge: "diamond", photo: "https://r3rproduction.github.io/chikas/assets/chikas-photo.jpg" },
+    { handle: "elpadredelacornus", display: "@ElPadreDeLaCornus", name: "El-Padré de la Cornus", badge: "diamond", photo: "https://r3rproduction.github.io/elpadredelacornus/assets/el-padre-photo.jpg" },
+    { handle: "kingcognacbear", display: "@KingCognacBear", name: "King Cognac Bear", badge: "diamond", photo: "https://r3rproduction.github.io/kingcognacbear/assets/king-cognac-bear-photo.jpg" },
+    { handle: "ftn", display: "@FTN", name: "F.T.N.", badge: "diamond", photo: "https://r3rproduction.github.io/ftn/assets/ftn-photo.jpg" }
   ];
 
   function getSteveProduct(handleOrName) {
@@ -220,6 +224,7 @@
       typeFr: "Compagnie",
       typeEn: "Company",
       badge: "diamond",
+      photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/the-fame-corporation.jpg",
       badgeFree: true, // produit de Steve : badge gratuit.
       verified: true,
       url: "https://thefamecorporation.github.io/thefamecorporation/",
@@ -234,6 +239,7 @@
       typeFr: "Compagnie",
       typeEn: "Company",
       badge: "diamond",
+      photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/fame-software.png",
       badgeFree: true, // produit de Steve : badge gratuit.
       verified: true,
       url: "https://thefamecorporation.github.io/famesoftware/",
@@ -248,6 +254,7 @@
       typeFr: "Compagnie",
       typeEn: "Company",
       badge: "diamond",
+      photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/r3r-production.jpg",
       badgeFree: true, // produit de Steve : badge gratuit.
       verified: true,
       url: "https://thefamecorporation.github.io/r3rproduction/",
@@ -262,6 +269,7 @@
       typeFr: "Compagnie",
       typeEn: "Company",
       badge: "diamond",
+      photo: "assets/img/xchange-logo.webp",
       badgeFree: true, // produit de Steve : badge gratuit.
       verified: true,
       url: "https://thefamecorporation.github.io/xchange/",
@@ -307,7 +315,7 @@
     if (!norm || norm.length < 3) return null;
     if (hasUpperBadge(handle)) return null;
     if (isVerifiedUser(handle)) return null;
-    var user = { handle: "@" + norm, normalizedHandle: norm, name: name || "", badge: "silver", verified: true };
+    var user = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "", badge: "silver", verified: true };
     VERIFIED_USERS.push(user);
     saveVerifiedUsers();
     return user;
@@ -370,7 +378,7 @@
     if (!isKnownCelebrity(handle)) return null;
     if (hasUpperBadge(handle)) return null;
     if (isVerifiedCelebrity(handle)) return null;
-    var celeb = { handle: "@" + norm, normalizedHandle: norm, name: name || "", badge: "gold", verified: true };
+    var celeb = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "", badge: "gold", verified: true };
     VERIFIED_CELEBRITIES.push(celeb);
     saveVerifiedCelebrities();
     return celeb;
@@ -533,7 +541,7 @@
     if (!isKnownWorldOrganization(handle)) return null;
     if (hasUpperBadge(handle)) return null;
     if (isWorldOrganizationAccount(handle)) return null;
-    var org = { handle: "@" + norm, normalizedHandle: norm, name: name || "", type: "world_organization", typeFr: "Organisation mondiale", typeEn: "World organization", badge: "blue", verified: true };
+    var org = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "", type: "world_organization", typeFr: "Organisation mondiale", typeEn: "World organization", badge: "blue", verified: true };
     WORLD_ORGANIZATION_ACCOUNTS.push(org);
     saveWorldOrganizationAccounts();
     return org;
@@ -586,7 +594,7 @@
     var norm = normalize(handle);
     if (!norm || norm.length < 3) return null;
     if (hasUpperBadge(handle)) return null;
-    var gov = { handle: "@" + norm, normalizedHandle: norm, name: name || "", type: "government", typeFr: "Gouvernement", typeEn: "Government", badge: "blue", verified: true };
+    var gov = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "", type: "government", typeFr: "Gouvernement", typeEn: "Government", badge: "blue", verified: true };
     GOVERNMENT_ACCOUNTS.push(gov);
     saveGovernmentAccounts();
     return gov;
@@ -637,7 +645,7 @@
       var r = window.XchanGeHandles.checkHandle(handle, { isOwner: false });
       if (!r || r.status !== "ok") return null;
     }
-    var acc = { handle: "@" + norm, normalizedHandle: norm, name: name || "", type: "standard", typeFr: "Standard", typeEn: "Standard", badge: "white", verified: false };
+    var acc = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "", type: "standard", typeFr: "Standard", typeEn: "Standard", badge: "white", verified: false };
     STANDARD_ACCOUNTS.push(acc);
     saveStandardAccounts();
     return acc;
@@ -666,6 +674,38 @@
     if (!handle) return "";
     return String(handle).trim().replace(/^@/, "").toLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  }
+
+  // Identifiant tel que tapé, sans le « @ » de tête, casse d'origine
+  // conservée : « SteveFame », « XchanGe », « KendallJenner ».
+  // Sert à l'affichage ; les comparaisons et le blocage utilisent
+  // toujours normalize() (insensible à la casse).
+  function rawHandle(handle) {
+    if (!handle) return "";
+    return String(handle).trim().replace(/^@/, "");
+  }
+
+  // Identifiant à afficher partout (profils, fil, listes, badges) :
+  // majuscules et minuscules d'origine. Résout d'abord la forme
+  // canonique connue (créateur, produits Steve, compagnies), puis
+  // l'identifiant enregistré du compte, sinon conserve la casse tapée.
+  function displayHandle(handle) {
+    var raw = rawHandle(handle);
+    if (!raw) return "";
+    var norm = normalize(handle);
+    if (norm === "stevefame") return "@SteveFame";
+    var prod = getSteveProduct(handle);
+    if (prod) return prod.display || ("@" + prod.handle);
+    var company = getCompanyByHandle(handle);
+    if (company) return company.handle;
+    var lists = [WORLD_ORGANIZATION_ACCOUNTS, GOVERNMENT_ACCOUNTS,
+      VERIFIED_CELEBRITIES, VERIFIED_USERS, STANDARD_ACCOUNTS];
+    for (var l = 0; l < lists.length; l++) {
+      for (var i = 0; i < lists[l].length; i++) {
+        if (normalize(lists[l][i].handle) === norm) return lists[l][i].handle;
+      }
+    }
+    return "@" + raw;
   }
 
   function badgeHTML(badgeKey) {
@@ -952,6 +992,17 @@
     COMPANY_ACCOUNTS.forEach(function (c) {
       var card = document.createElement("article");
       card.className = "company-card card";
+      if (c.photo) {
+        var photo = document.createElement("img");
+        photo.className = "company-photo";
+        photo.src = c.photo;
+        photo.alt = "Photo de profil de " + c.name + " (" + c.handle + ")";
+        photo.width = 96;
+        photo.height = 96;
+        photo.loading = "lazy";
+        photo.onerror = function () { if (photo.parentNode) photo.parentNode.removeChild(photo); };
+        card.appendChild(photo);
+      }
       var name = document.createElement("h3");
       name.textContent = c.handle + " ";
       var badgeSpan = document.createElement("span");
@@ -1029,6 +1080,7 @@
     addStandardAccount: addStandardAccount,
     getStandardAccounts: getStandardAccounts,
     isAvailableHandle: isAvailableHandle,
+    displayHandle: displayHandle,
     addBadges: addBadges,
     renderCompanyCards: renderCompanyCards,
     renderVerifiedLists: renderVerifiedLists,

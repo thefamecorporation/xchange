@@ -318,6 +318,7 @@ body.xchange .post::before {
   background: var(--flux-diag);
 }
 body.xchange .post time { text-transform: uppercase; letter-spacing: .12em; }
+body.xchange .post-author { font-weight: 700; margin: 0 0 4px; text-transform: none; }
 body.xchange .post-actions button {
   border-radius: 0; clip-path: var(--cut-sm); text-transform: uppercase;
   font-size: .78rem; letter-spacing: .06em;
@@ -521,3 +522,16 @@ body.xchange .xchange-ad-image { display: block; width: 100%; height: auto; back
 #xchange-server-status { font-size: .85rem; color: #9a9a9a; }
 #xchange-server-status.server-connected { color: #7dd87d; }
 #xchange-server-status.server-down { color: #ff8a80; }
+
+/* --- Photos de profil officielles des 16 produits (8 déc. 2026) ---
+   Grille des 16 comptes (xchange-profiles.js) + photo sur les cartes
+   compagnies. Carré 96 px, recadrage centré, aucune image inventée :
+   sans photo officielle, la carte s'affiche sans image. --- */
+body.xchange .product-profiles-wrap { margin-top: 16px; }
+body.xchange .product-profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+body.xchange .product-profile-card { background: #000000; border: 1px solid var(--rail); clip-path: var(--cut); padding: 14px; text-align: center; }
+body.xchange .product-profile-photo { display: block; width: 96px; height: 96px; object-fit: cover; margin: 0 auto 10px; border: 2px solid #bfefff; background: #000000; }
+body.xchange .product-profile-card h4 { margin: 0; font-size: 1rem; }
+body.xchange .product-profile-card h4 a { color: var(--white); }
+body.xchange .product-profile-name { color: var(--muted); margin: 6px 0 0; font-size: .9rem; }
+body.xchange .company-photo { display: block; width: 96px; height: 96px; object-fit: cover; margin: 0 0 12px; border: 2px solid #ffb000; background: #000000; }
