@@ -2,10 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>XchanGe — Le réseau social de The Fame Corporation | R3R Production</title>
 <meta name="description" content="XchanGe : un réseau social basé sur X, avec les options de Facebook — fil, profils, pages, groupes, événements, stories et messagerie. R3R Production / The Fame Corporation.">
 <link rel="stylesheet" href="assets/css/fame.css">
+<link rel="stylesheet" href="assets/css/xchange-mobile.css">
 <script src="assets/js/handles-reserves.js" defer></script>
 <script src="assets/js/creator-account.js" defer></script>
 <script src="assets/js/badges.js" defer></script>
@@ -143,6 +144,7 @@
         <div class="badge-pricing card" id="tarifs-badges">
           <h3 data-fr="Tarifs des badges" data-en="Badge pricing">Tarifs des badges</h3>
           <p class="note" data-fr="Grille proposée — à valider par Steve. Prix en dollars canadiens. Aucun paiement n'est branché : aucun achat possible pour l'instant." data-en="Proposed pricing — to be validated by Steve. Prices in Canadian dollars. No payment is connected: no purchase is possible yet.">Grille proposée — à valider par Steve. Prix en dollars canadiens. Aucun paiement n'est branché : aucun achat possible pour l'instant.</p>
+          <div class="table-scroll">
           <table class="badge-price-table">
             <thead>
               <tr>
@@ -191,6 +193,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
           <p class="note" data-fr="Annuel = 10 mois payés, 2 mois offerts. Le badge diamant est disponible pour tous — 49,99 $ CA / mois (499,90 $ CA / an). Il est gratuit pour tous les produits de The Fame Corporation. Avantage diamant : vos posts sont vus par tous, partout sur XchanGe. Le badge blanc est inclus avec tout compte standard. Le badge vert est gratuit et réservé aux personnes historiques décédées. La vérification (or, argent, bleu, vert) est faite par Steve / XchanGe, côté serveur, avant toute mise en ligne réelle." data-en="Annual = 10 months paid, 2 months free. The diamond badge is available to everyone — $49.99 CAD / month ($499.90 CAD / year). It is free for all The Fame Corporation products. Diamond benefit: your posts are seen by everyone, everywhere on XchanGe. The white badge is included with any standard account. The green badge is free and reserved for deceased historical persons. Verification (gold, silver, blue, green) is done by Steve / XchanGe, server-side, before any real launch.">Annuel = 10 mois payés, 2 mois offerts. Le badge diamant est disponible pour tous — 49,99 $ CA / mois (499,90 $ CA / an). Il est gratuit pour tous les produits de The Fame Corporation. Avantage diamant : vos posts sont vus par tous, partout sur XchanGe. Le badge blanc est inclus avec tout compte standard. La vérification (or, argent, bleu) est faite par Steve / XchanGe, côté serveur, avant toute mise en ligne réelle.</p>
           <p class="note" id="steve-products-free" data-fr="Produits de Steve : les badges sont gratuits pour tous les produits de The Fame Corporation, Fame Software, R3R Production et XchanGe — tous en badge diamant. Aucun paiement pour ces badges." data-en="Steve's products: badges are free for all products of The Fame Corporation, Fame Software, R3R Production and XchanGe — all with the diamond badge. No payment for these badges.">Produits de Steve : les badges sont gratuits pour tous les produits de The Fame Corporation, Fame Software, R3R Production et XchanGe — tous en badge diamant. Aucun paiement pour ces badges.</p>
         </div>
@@ -666,5 +669,35 @@
 <script>window.FAME_VISITORS_SITE = "xchange";</script>
 <script src="assets/js/fame-visitors.js"></script>
 <script src="assets/js/fame-portails-applications.js"></script>
+
+<!-- Navigation mobile v1.0.0 (8 déc. 2026) : barre d'onglets en bas + feuille menu. Simple, propre, ultra facile. -->
+<nav class="mobile-tabbar" aria-label="Navigation principale">
+  <a href="#accueil" data-tab="accueil" class="active"><span class="tab-ico" aria-hidden="true">&#8962;</span><span data-fr="Accueil" data-en="Home">Accueil</span></a>
+  <a href="#fil" data-tab="fil"><span class="tab-ico" aria-hidden="true">&#9638;</span><span data-fr="Fil" data-en="Feed">Fil</span></a>
+  <a href="#profils" data-tab="profils"><span class="tab-ico" aria-hidden="true">&#9673;</span><span data-fr="Profils" data-en="Profiles">Profils</span></a>
+  <a href="#tarifs-badges" data-tab="tarifs"><span class="tab-ico" aria-hidden="true">&#9670;</span><span data-fr="Tarifs" data-en="Pricing">Tarifs</span></a>
+  <button type="button" data-tab-menu aria-expanded="false" aria-controls="mobile-sheet"><span class="tab-ico" aria-hidden="true">&#9776;</span><span data-fr="Menu" data-en="Menu">Menu</span></button>
+</nav>
+<div class="mobile-sheet-backdrop" data-sheet-backdrop hidden></div>
+<div class="mobile-sheet" id="mobile-sheet" data-mobile-sheet role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="mobile-sheet-handle" aria-hidden="true"></div>
+  <div class="mobile-sheet-head">
+    <h2 data-fr="Menu" data-en="Menu">Menu</h2>
+    <button type="button" class="mobile-sheet-close" data-sheet-close aria-label="Fermer le menu">&times;</button>
+  </div>
+  <nav aria-label="Toutes les sections">
+    <a href="#accueil" data-fr="Accueil" data-en="Home">Accueil</a>
+    <a href="#fil" data-fr="Fil" data-en="Feed">Fil</a>
+    <a href="#profils" data-fr="Profils" data-en="Profiles">Profils</a>
+    <a href="#tarifs-badges" data-fr="Tarifs" data-en="Pricing">Tarifs</a>
+    <a href="#publicites" data-fr="Publicités" data-en="Ads">Publicités</a>
+    <a href="#pages" data-fr="Pages" data-en="Pages">Pages</a>
+    <a href="#groupes" data-fr="Groupes" data-en="Groups">Groupes</a>
+    <a href="#evenements" data-fr="\u00c9vénements" data-en="Events">\u00c9vénements</a>
+    <a href="#stories" data-fr="Stories" data-en="Stories">Stories</a>
+    <a href="#messagerie" data-fr="Messagerie" data-en="Messages">Messagerie</a>
+  </nav>
+</div>
+<script src="assets/js/xchange-mobile-nav.js" defer></script>
 </body>
 </html>
