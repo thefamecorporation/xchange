@@ -79,6 +79,21 @@
  * l'algorithme du fil (xchange-feed-algorithm.js v1.1.0). Enregistrée
  * une seule fois — jamais écrasée ensuite. Le serveur reste la source
  * de vérité (accounts.created_at) quand le backend livrera les routes.
+ * v1.7.0 (8 déc. 2026) : ACCUEIL NEUTRE — CORRECTIF SAFE BROWSING.
+ *   Google Safe Browsing signale thefamecorporation.github.io depuis le
+ *   5 déc. 2026 : la boîte de connexion s'ouvrait à l'arrivée pour les
+ *   visiteurs anonymes, avec le formulaire (courriel + mot de passe +
+ *   double PIN) présent dans le HTML servi — signature d'hameçonnage.
+ *   Désormais : (1) le formulaire #fame-pin n'est PLUS dans le HTML des
+ *   pages — il est injecté par xchange-login-form.js au clic seulement ;
+ *   (2) la boîte n'apparaît QU'APRÈS le clic sur « Se connecter » ;
+ *   (3) à l'arrivée, le visiteur anonyme voit l'accueil neutre (hero
+ *   [data-xchange-landing] sur index/fil, écran neutre injecté ici sur
+ *   les autres pages) ; (4) session active = entrée directe, sans boîte ;
+ *   compte déjà connu (had-session) ou session expirée = boîte de
+ *   reconnexion comme avant ; déconnexion auto 1 h, une seule session
+ *   par compte (dernier onglet gagnant), reconnexion 1 s : inchangés.
+ *   FamePin.init est appelé par le formulaire au moment de l'injection.
  * - La boîte de connexion flottante s'ouvre AUTOMATIQUEMENT à l'ouverture
  *   de la page quand l'utilisateur n'est pas connecté / compte non vérifié.
  * - Connexion OBLIGATOIRE, SANS CONTOURNEMENT : aucun bouton « Passer »,
@@ -146,6 +161,7 @@
   var ACTIVITY_THROTTLE_MS = 30000;
   var lastActivityWrite = 0;
   var locked = true, verifiedOnce = false, overlay = null, pinSection = null, pinPlaceholder = null, reconnectMode = false;
+  var loginFormInjected = false, genericLanding = null; // v1.7.0 : formulaire injecté au clic, écran neutre générique
   var idleAutoLogout = false; // déconnexion auto 1 h sans utilisation en cours
 
   /* ---- session : marqueur d'onglet courant (v1.5.2) ----
@@ -212,6 +228,24 @@
   };
   function lang() { return (document.documentElement.lang || "fr").slice(0, 2) === "en" ? "en" : "fr"; }
   function t(k) { return STR[lang()][k] || STR.fr[k]; }
+  /* Textes de l'écran neutre générique (pages sans hero en page, v1.7.0). */
+  var LANDING_STR = {
+    fr: {
+      login: "Se connecter",
+      slogan: "L'échange est la clé",
+      lede: "Publications courtes, reposts, réponses et tendances — avec profils, pages, groupes, événements, photos, vidéos, réactions et messagerie.",
+      required: "Connexion requise pour utiliser XchanGe.",
+      operator: "XchanGe est un réseau social, un produit de Fame Software, opéré par The Fame Corporation — Trois-Rivières, Canada."
+    },
+    en: {
+      login: "Sign in",
+      slogan: "Exchange is the key",
+      lede: "Short posts, reposts, replies and trends — with profiles, pages, groups, events, photos, videos, reactions and messaging.",
+      required: "Sign-in required to use XchanGe.",
+      operator: "XchanGe is a social network, a Fame Software product, operated by The Fame Corporation — Trois-Rivières, Canada."
+    }
+  };
+  function lt(k) { return LANDING_STR[lang()][k] || LANDING_STR.fr[k]; }
   function $(id) { return document.getElementById(id); }
   function pinApi() { return window.FamePin || null; }
 
@@ -317,7 +351,20 @@
       "body.xchange .fame-pin-modal .fame-pin-group{display:flex;gap:6px}" +
       "body.xchange .fame-pin-modal .fame-pin-group-label{color:#ffffff}" +
       "body.xchange .fame-pin-modal .fame-pin-box{background:#0d0d0d!important;color:#ffffff!important;border:1px solid #e10600!important;border-radius:0;width:28px;height:40px;text-align:center;font-size:16px;box-sizing:border-box;padding:0}" +
-      "body.xchange .fame-pin-modal .fame-pin-status.error{color:#ff8a80}";
+      "body.xchange .fame-pin-modal .fame-pin-status.error{color:#ff8a80}" +
+      /* Accueil neutre v1.7.0 : le hero reste visible et cliquable quand la
+         page est verrouillée ; le fil est masqué derrière l'accueil. */
+      "body.xchange-locked [data-xchange-landing]{opacity:1!important;pointer-events:auto}" +
+      "body.xchange-locked [data-lang-toggle]{opacity:1!important;pointer-events:auto}" +
+      "body.xchange-landing main .xchange-layout{display:none}" +
+      "#xchange-landing-overlay{position:fixed;inset:0;background:#000;color:#fff;z-index:9994;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 20px;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;overflow-y:auto}" +
+      "#xchange-landing-overlay[hidden]{display:none!important}" +
+      "#xchange-landing-overlay .xchange-landing-name{font-size:36px;margin:10px 0 0}" +
+      "#xchange-landing-overlay .xchange-landing-slogan{color:#e10600;font-weight:700;font-size:18px;margin:6px 0 0}" +
+      "#xchange-landing-overlay .xchange-landing-lede{max-width:560px;color:#e8e8e8;font-size:16px;line-height:1.6;margin:18px 0 0}" +
+      "#xchange-landing-overlay .xchange-landing-cta{margin-top:22px;background:#e10600;color:#fff;font-weight:700;font-size:18px;border:1px solid #e10600;padding:13px 40px;min-height:50px;cursor:pointer;font-family:inherit}" +
+      "#xchange-landing-overlay .xchange-landing-required{color:#bbb;font-size:14px;margin:12px 0 0}" +
+      "#xchange-landing-overlay .xchange-landing-operator{color:#999;font-size:14px;line-height:1.6;margin:20px 0 0;max-width:560px}";
     document.head.appendChild(s);
   }
 
@@ -419,8 +466,8 @@
   }
 
   function openLogin() {
-    buildOverlay(); applyLabels(); mountPinSection();
-    overlay.hidden = false;
+    ensureLoginForm();
+    lock("not-logged-in");
     /* Ordre Steve 2026-12-07 (connexion d'abord, inscription dessous) :
        le focus va au champ courriel de la connexion, pas à celui de
        l'inscription. */
@@ -428,6 +475,78 @@
     if (email) setTimeout(function () { try { email.focus(); } catch (e) {} }, 100);
   }
   function hideOverlay() { if (overlay) overlay.hidden = true; }
+
+  /* Formulaire injecté à la demande (v1.7.0) : le HTML servi ne contient
+     plus #fame-pin. L'injection appelle FamePin.init ; les contrôles de
+     la boîte (œil mot de passe, repli inscription) sont branchés ensuite. */
+  function ensureLoginForm() {
+    if (loginFormInjected) return !!$("fame-pin");
+    loginFormInjected = true;
+    if (window.XchanGeLoginForm && typeof window.XchanGeLoginForm.inject === "function") {
+      try { window.XchanGeLoginForm.inject(); } catch (e) {}
+    }
+    wireBoxControls();
+    return !!$("fame-pin");
+  }
+
+  /* Boutons « Se connecter » de l'accueil (hero en page ou écran neutre
+     injecté) : la boîte n'apparaît qu'après ce clic, jamais à l'arrivée. */
+  function wireLandingButtons() {
+    document.querySelectorAll("[data-xchange-login]").forEach(function (btn) {
+      if (btn.dataset.xchangeLoginWired) return;
+      btn.dataset.xchangeLoginWired = "1";
+      btn.addEventListener("click", function () { openLogin(); });
+    });
+  }
+
+  /* Écran neutre générique (pages sans hero en page : profils, tarifs…) :
+     même accueil, aucun champ d'identifiant, un seul bouton. */
+  function buildGenericLanding() {
+    if (genericLanding) return genericLanding;
+    injectStyle();
+    genericLanding = document.createElement("div");
+    genericLanding.id = "xchange-landing-overlay";
+    genericLanding.setAttribute("data-xchange-landing", "");
+    genericLanding.hidden = true;
+    genericLanding.innerHTML =
+      '<img src="assets/img/xchange-logo.webp" alt="XchanGe" width="72" height="72" onerror="this.style.display=\'none\'">' +
+      '<div class="xchange-landing-name">XchanGe</div>' +
+      '<div class="xchange-landing-slogan"></div>' +
+      '<p class="xchange-landing-lede"></p>' +
+      '<button type="button" class="xchange-landing-cta" data-xchange-login></button>' +
+      '<p class="xchange-landing-required"></p>' +
+      '<p class="xchange-landing-operator"></p>';
+    document.body.appendChild(genericLanding);
+    wireLandingButtons();
+    return genericLanding;
+  }
+
+  /* Arrivée anonyme : accueil neutre, application verrouillée derrière,
+     aucune boîte, aucun formulaire. Une session active n'arrive jamais ici. */
+  function showLanding() {
+    locked = true;
+    document.body.classList.add("xchange-locked");
+    document.body.classList.add("xchange-landing");
+    var hero = document.querySelector("[data-xchange-landing]");
+    if (hero) {
+      hero.hidden = false;
+    } else {
+      var g = buildGenericLanding();
+      g.querySelector(".xchange-landing-slogan").textContent = lt("slogan");
+      g.querySelector(".xchange-landing-lede").textContent = lt("lede");
+      g.querySelector("[data-xchange-login]").textContent = lt("login");
+      g.querySelector(".xchange-landing-required").textContent = lt("required");
+      g.querySelector(".xchange-landing-operator").textContent = lt("operator");
+      g.hidden = false;
+    }
+    setControlsDisabled(true);
+  }
+  function hideLanding() {
+    document.body.classList.remove("xchange-landing");
+    var hero = document.querySelector("[data-xchange-landing]");
+    if (hero && hero.id === "xchange-landing") hero.hidden = true;
+    if (genericLanding) genericLanding.hidden = true;
+  }
 
   /* Tant que l'accès est verrouillé, tous les contrôles de la page sont
      désactivés — sauf ceux de la boîte de connexion, dans la modale.
@@ -439,12 +558,16 @@
       if (overlay && overlay.contains(el)) return;
       if (pinSection && pinSection.contains(el)) return;
       if (el.closest && el.closest("#fame-pin")) return;
+      if (el.closest && el.closest("[data-xchange-landing]")) return; // v1.7.0 : bouton « Se connecter » toujours actif
+      if (genericLanding && genericLanding.contains(el)) return; // v1.7.0 : écran neutre générique
+      if (el.hasAttribute && el.hasAttribute("data-lang-toggle")) return; // v1.7.0 : bascule FR/EN avant connexion
       if (disabled) { if (!el.disabled) { el.dataset.xchangeGateDisabled = "1"; el.disabled = true; } }
       else if (el.dataset.xchangeGateDisabled === "1") { delete el.dataset.xchangeGateDisabled; el.disabled = false; }
     });
   }
 
   function lock(reason) {
+    ensureLoginForm(); // v1.7.0 : le formulaire est injecté avant d'être monté dans la boîte
     locked = true;
     releaseLock(); // onglet verrouillé : il libère la session unique pour un autre onglet
     document.body.classList.add("xchange-locked");
@@ -464,11 +587,15 @@
   function unlock() {
     locked = false;
     document.body.classList.remove("xchange-locked");
+    hideLanding(); // v1.7.0 : l'accueil neutre disparaît une fois connecté
     setControlsDisabled(false);
     hideOverlay();
     unmountPinSection();
     markHadSession();
     touchActivity(true);
+    /* Accueil seul (index.html) : après connexion, on entre dans le fil. */
+    var after = document.body.getAttribute("data-xchange-after-login");
+    if (after) window.location.replace(after);
   }
 
   /* Déconnexion AUTOMATIQUE après 1 h sans utilisation : vraie déconnexion
@@ -529,7 +656,7 @@
     } else if (hadSession()) {
       lock("session-expired");
     } else {
-      verify(true);
+      showLanding(); // v1.7.0 : visiteur anonyme = accueil neutre, aucune boîte à l'arrivée
     }
   }
 
@@ -574,7 +701,10 @@
 
   function start() {
     var td = trusted(); if (td) td.init({ app: APP }); // appareil de confiance : enregistrement + restauration du miroir de session
-    buildOverlay(); applyLabels(); wireBoxControls();
+    buildOverlay(); applyLabels(); wireLandingButtons(); // v1.7.0 : la boîte ne s'ouvre plus qu'au clic (wireBoxControls suit l'injection)
+    /* Session locale encore valable : on masque l'accueil tout de suite
+       (la vérification serveur confirme ensuite) — pas de flash. */
+    if (pinApi() && pinApi().isLoggedIn && pinApi().isLoggedIn()) hideLanding();
     var tries = 0;
     var timer = setInterval(function () {
       tries++;
@@ -643,6 +773,7 @@
       if (form) form.addEventListener("submit", function (ev) { if (locked) { ev.preventDefault(); ev.stopPropagation(); openLogin(); } else touchActivity(true); }, true);
     });
   }
+  window.XchanGeGate = { version: "1.7.0", openLogin: openLogin, showLanding: showLanding };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

@@ -16,13 +16,73 @@
 <meta property="og:image:height" content="1600">
 <meta property="og:image:type" content="image/webp">
 <meta property="og:image:alt" content="XchanGe — L'échange est la clé">
-<meta http-equiv="refresh" content="0; url=fil.html">
-<script>window.location.replace("fil.html");</script>
-<style>body{background:#000;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:48px 16px;margin:0}h1{font-size:28px;margin:0 0 8px}p{color:#bbb}a{color:#e10600;font-weight:700}</style>
+<script src="assets/js/xchange-login-form.js" defer></script>
+<script src="assets/js/fame-pin.js" defer></script>
+<script src="assets/js/fame-trusted-device.js" defer></script>
+<script src="assets/js/xchange-access-gate.js" defer></script>
+<style>
+  *{box-sizing:border-box}
+  body{background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;text-align:center}
+  .landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px 32px;gap:0}
+  .landing-logo{width:110px;height:110px}
+  .landing-name{font-size:44px;font-weight:800;margin:14px 0 0;letter-spacing:.5px}
+  .landing-slogan{color:#e10600;font-weight:700;font-size:20px;margin:6px 0 0}
+  .landing-slogan-en{color:#bbb;font-size:15px;margin:4px 0 0}
+  .landing-lede{max-width:560px;color:#e8e8e8;font-size:17px;line-height:1.6;margin:22px 0 0}
+  .landing-features{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:560px}
+  .landing-features li{border:1px solid #e10600;color:#fff;font-size:14px;padding:6px 12px}
+  .landing-cta{display:inline-block;margin-top:28px;background:#e10600;color:#fff;font-weight:700;font-size:19px;border:1px solid #e10600;padding:14px 44px;min-height:52px;cursor:pointer;font-family:inherit;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  .landing-cta:hover{background:#ff1a1a}
+  .landing-required{color:#bbb;font-size:14px;margin:14px 0 0}
+  .landing-follow{margin:10px 0 0}
+  .landing-follow a{color:#e10600;font-weight:700;font-size:14px}
+  .landing-operator{color:#999;font-size:14px;line-height:1.6;margin:26px 0 0}
+  .landing-updated{color:#777;font-size:12px;margin:8px 0 0}
+  .landing-lang{position:fixed;top:14px;right:14px;background:#000;color:#fff;border:1px solid #e10600;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+</style>
 </head>
-<body>
-<h1>XchanGe</h1>
-<p data-fr="Ouverture du fil…" data-en="Opening the feed…">Ouverture du fil…</p>
-<p><a href="fil.html" data-fr="Aller au fil" data-en="Go to the feed">Aller au fil</a></p>
+<body class="xchange" data-page="accueil" data-xchange-after-login="fil.html">
+<button class="landing-lang" type="button" data-lang-toggle>EN</button>
+<main>
+  <div class="landing" id="xchange-landing" data-xchange-landing>
+    <img class="landing-logo" src="assets/img/xchange-logo.webp" alt="XchanGe" width="110" height="110" onerror="this.style.display='none'">
+    <h1 class="landing-name">XchanGe</h1>
+    <p class="landing-slogan">L'échange est la clé</p>
+    <p class="landing-slogan-en">Exchange is the key</p>
+    <p class="landing-lede" data-fr="Publications courtes, reposts, réponses et tendances — avec profils, pages, groupes, événements, photos, vidéos, réactions et messagerie." data-en="Short posts, reposts, replies and trends — with profiles, pages, groups, events, photos, videos, reactions and messaging.">Publications courtes, reposts, réponses et tendances — avec profils, pages, groupes, événements, photos, vidéos, réactions et messagerie.</p>
+    <ul class="landing-features">
+      <li data-fr="Fil" data-en="Feed">Fil</li>
+      <li data-fr="Profils" data-en="Profiles">Profils</li>
+      <li data-fr="Pages" data-en="Pages">Pages</li>
+      <li data-fr="Groupes" data-en="Groups">Groupes</li>
+      <li data-fr="Événements" data-en="Events">Événements</li>
+      <li data-fr="Stories" data-en="Stories">Stories</li>
+      <li data-fr="Messagerie" data-en="Messages">Messagerie</li>
+    </ul>
+    <button class="landing-cta" type="button" data-xchange-login data-fr="Se connecter" data-en="Sign in">Se connecter</button>
+    <p class="landing-required" data-fr="Connexion requise pour utiliser XchanGe." data-en="Sign-in required to use XchanGe.">Connexion requise pour utiliser XchanGe.</p>
+    <p class="landing-follow"><a href="fil.html" data-fr="Aller au fil" data-en="Go to the feed">Aller au fil</a></p>
+    <p class="landing-operator" data-fr="XchanGe est un réseau social, un produit de Fame Software, opéré par The Fame Corporation — Trois-Rivières, Canada." data-en="XchanGe is a social network, a Fame Software product, operated by The Fame Corporation — Trois-Rivières, Canada.">XchanGe est un réseau social, un produit de Fame Software, opéré par The Fame Corporation — Trois-Rivières, Canada.</p>
+    <p class="landing-updated" data-fr="Page mise à jour le 8 décembre 2026." data-en="Page updated on 8 December 2026.">Page mise à jour le 8 décembre 2026.</p>
+  </div>
+</main>
+<script>
+/* Bascule FR/EN de l'accueil (sans dépendance : la page d'accueil ne
+   charge pas le traducteur automatique de l'application). */
+(function () {
+  "use strict";
+  var btn = document.querySelector("[data-lang-toggle]");
+  if (!btn) return;
+  btn.addEventListener("click", function () {
+    var toEn = (document.documentElement.lang || "fr").slice(0, 2) !== "en";
+    document.documentElement.lang = toEn ? "en" : "fr";
+    btn.textContent = toEn ? "FR" : "EN";
+    document.querySelectorAll("[data-fr]").forEach(function (el) {
+      var v = el.getAttribute(toEn ? "data-en" : "data-fr");
+      if (v !== null) el.textContent = v;
+    });
+  });
+})();
+</script>
 </body>
 </html>
