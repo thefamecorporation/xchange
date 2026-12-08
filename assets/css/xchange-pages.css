@@ -479,13 +479,15 @@ body.xchange .post .post-media-video {
 .feed-ad-slot .xchange-ad-card { margin: 0; }
 
 /* ==========================================================================
-   XchanGe — Affichage du profil v1.2.0 (8 déc. 2026)
-   Profil propre : photo de couverture en haut, photo de profil ronde qui
-   la chevauche, nom en gros sous la photo, identifiant à côté en moyen,
-   bio en dessous centrée en plus petits caractères, infos publiques,
-   publications avec les mêmes options que le fil. Aucun badge Créateur
-   à côté du nom ni de l'identifiant. Noir / rouge / blanc XchanGe.
-   Aucune mention de plateforme externe.
+   XchanGe — Affichage du profil v1.2.2 (8 déc. 2026, capture de Steve)
+   Style capture : nom en gros en haut, photo de profil ronde à bordure
+   rouge à gauche, identifiant à droite en moyen, pastille XG + badge en
+   dessous de l'identifiant, bio en dessous centrée en plus petits
+   caractères. Couverture en haut, infos publiques, publications avec
+   les mêmes options que le fil. La pastille vit uniquement dans son
+   emplacement dédié .profile-badge-slot — jamais à côté du nom ni de
+   l'identifiant. Noir / rouge / blanc XchanGe. Aucune mention de
+   plateforme externe.
    ========================================================================== */
 .profile-hero-card { padding: 0; overflow: hidden; }
 .profile-hero-card > p,
@@ -496,14 +498,31 @@ body.xchange .post .post-media-video {
   border-bottom: 3px solid #e10600;
 }
 .profile-cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* En-tête style capture : nom en haut, rangée photo + identifiant/badge,
+   bio en dessous. */
 .profile-identity {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 0 20px;
-  margin-top: -60px;
+  padding: 16px 20px 0;
 }
+.profile-identity-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 12px;
+}
+.profile-identity-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  min-width: 0;
+}
+/* Photo ronde à bordure rouge (capture, 8 déc. 2026). */
 .profile-avatar {
   flex: 0 0 auto;
   width: 120px;
@@ -511,23 +530,15 @@ body.xchange .post .post-media-video {
   border-radius: 50%;
   object-fit: cover;
   background: #111;
-  border: 4px solid #000;
-  outline: 2px solid #e10600;
+  border: 3px solid #e10600;
 }
-.profile-identity-text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 4px 10px;
-  min-width: 0;
-  padding-bottom: 8px;
-}
-/* Nom en gros sous la photo, identifiant à côté en moyen (8 déc. 2026). */
-.profile-hero-card .profile-name { font-size: 26px; margin: 0; overflow-wrap: anywhere; }
-.profile-handle { margin: 0; color: #bbb; font-weight: 700; font-size: 18px; }
+/* Nom en gros en haut (capture, 8 déc. 2026). */
+.profile-hero-card .profile-name { font-size: 30px; margin: 0; overflow-wrap: anywhere; }
+/* Identifiant à droite en moyen, pastille XG + badge en dessous. */
+.profile-handle { margin: 0; color: #fff; font-weight: 700; font-size: 20px; }
+.profile-badge-slot:empty { display: none; }
 /* Bio en dessous, centrée, en plus petits caractères (8 déc. 2026). */
-.profile-bio { flex: 1 1 100%; margin: 8px 0 0; text-align: center; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-bio { margin: 12px 0 0; text-align: center; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .profile-hero-card .profile-infos { padding: 16px 20px 0; }
 .profile-hero-card .profile-infos dd { overflow-wrap: anywhere; }
 /* Liens sociaux du profil v1.2.1 (8 déc. 2026, Steve) : chaque lien sur

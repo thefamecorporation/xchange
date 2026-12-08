@@ -1,5 +1,5 @@
 /* ==========================================================================
-   XchanGe — Édition du profil v1.2.1 (8 déc. 2026)
+   XchanGe — Édition du profil v1.2.2 (8 déc. 2026, capture de Steve)
    Steve peut modifier TOUTES les informations de son profil :
    photo de couverture, photo, nom, identifiant, biographie, ville
    actuelle, date de naissance, numéro de téléphone, site Web et liens
@@ -159,6 +159,34 @@
   }
   function t(fr, en) { return lang() === "en" ? en : fr; }
 
+  /* Pastille XG + badge sous l'identifiant (style capture, 8 déc. 2026).
+     Les injecteurs (creator-account.js, badges.js) sautent les cartes de
+     profil : c'est ce module, qui rend le profil, qui remplit
+     l'emplacement dédié .profile-badge-slot, jamais à côté du nom. */
+  function badgePillHtml(badge) {
+    if (typeof window !== "undefined" && window.XchanGeBadges &&
+        typeof window.XchanGeBadges.badgeHTML === "function") {
+      return window.XchanGeBadges.badgeHTML(badge);
+    }
+    var labels = { diamond: t("Diamant", "Diamond"), gold: t("Or", "Gold"),
+      silver: t("Argent", "Silver"), blue: t("Bleu", "Blue"),
+      green: t("Vert", "Green"), white: t("Standard", "Standard") };
+    return "<span class='badge badge-" + badge + "'><span class='badge-xg'>XG</span>" +
+      "<span class='badge-label'>" + (labels[badge] || badge) + "</span></span>";
+  }
+  function badgeForHandle(handle) {
+    if (typeof window !== "undefined" && window.XchanGeBadges &&
+        typeof window.XchanGeBadges.getBadgeForHandle === "function") {
+      return window.XchanGeBadges.getBadgeForHandle(handle);
+    }
+    return handle && String(handle).toLowerCase() === "stevefame" ? "diamond" : "white";
+  }
+  function renderBadgeSlot(slotId, handle) {
+    var slot = document.getElementById(slotId);
+    if (!slot) return;
+    slot.innerHTML = handle ? badgePillHtml(badgeForHandle(handle)) : "";
+  }
+
   /* Remplit la carte « Votre profil » avec le profil enregistré. */
   function renderMyProfile(p) {
     var card = document.getElementById("my-profile-card");
@@ -173,6 +201,7 @@
       nameEl.removeAttribute("data-en");
     }
     set("my-profile-handle", p.handle ? "@" + p.handle : "");
+    renderBadgeSlot("my-profile-badge", p.handle);
     set("my-profile-bio", p.bio);
     set("my-profile-city", p.city);
     set("my-profile-birthdate", p.birthdate);
@@ -206,6 +235,7 @@
     var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v || ""; };
     set("creator-name", p.name || "Steve Fame");
     set("creator-handle", p.handle ? "@" + p.handle : "@SteveFame");
+    renderBadgeSlot("creator-badge", p.handle || "SteveFame");
     set("creator-bio", p.bio);
     var photo = document.getElementById("creator-photo-img");
     if (photo && p.photo) photo.src = p.photo;

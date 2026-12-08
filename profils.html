@@ -61,12 +61,15 @@
 <div class="profile-card card profile-hero-card" id="my-profile-card">
           <div class="profile-cover"><img class="profile-cover-img" id="my-profile-cover" src="" alt="" hidden></div>
           <div class="profile-identity">
-            <img class="profile-avatar" id="my-profile-photo" src="" alt="" hidden>
-            <div class="profile-identity-text">
-              <h3 class="profile-name" id="my-profile-name" data-fr="Votre profil" data-en="Your profile">Votre profil</h3>
-              <p class="profile-handle" id="my-profile-handle"></p>
-              <p class="profile-bio" id="my-profile-bio"></p>
+            <h3 class="profile-name" id="my-profile-name" data-fr="Votre profil" data-en="Your profile">Votre profil</h3>
+            <div class="profile-identity-row">
+              <img class="profile-avatar" id="my-profile-photo" src="" alt="" hidden>
+              <div class="profile-identity-side">
+                <p class="profile-handle" id="my-profile-handle"></p>
+                <div class="profile-badge-slot" id="my-profile-badge"></div>
+              </div>
             </div>
+            <p class="profile-bio" id="my-profile-bio"></p>
           </div>
           <div id="my-profile-filled" hidden>
             <dl class="profile-fields profile-infos">
@@ -143,12 +146,15 @@
         <div class="profile-card card profile-hero-card profile-card--steve" id="creator-profile">
           <div class="profile-cover"><img class="profile-cover-img" id="creator-cover" src="" alt="" hidden></div>
           <div class="profile-identity">
-            <img class="profile-avatar creator-photo" id="creator-photo-img" src="assets/img/stevefame-profile.jpg" alt="Photo de profil de Steve Fame (@SteveFame)" width="160" height="160">
-            <div class="profile-identity-text">
-              <h3 class="profile-name"><span id="creator-name">Steve Fame</span></h3>
-              <p class="profile-handle" id="creator-handle">@SteveFame</p>
-              <p class="profile-bio" id="creator-bio"></p>
+            <h3 class="profile-name"><span id="creator-name">Steve Fame</span></h3>
+            <div class="profile-identity-row">
+              <img class="profile-avatar creator-photo" id="creator-photo-img" src="assets/img/stevefame-profile.jpg" alt="Photo de profil de Steve Fame (@SteveFame)" width="160" height="160">
+              <div class="profile-identity-side">
+                <p class="profile-handle" id="creator-handle">@SteveFame</p>
+                <div class="profile-badge-slot" id="creator-badge"><span class="badge badge-diamond" data-badge="diamond" title="Badge diamant — vos posts sont vus par tous"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label">Diamant</span></span></div>
+              </div>
             </div>
+            <p class="profile-bio" id="creator-bio"></p>
           </div>
           <dl class="profile-fields profile-infos">
             <dt data-fr="Statut" data-en="Status">Statut</dt><dd data-fr="Réservé à Steve — compte créateur" data-en="Reserved for Steve — creator account">Réservé à Steve — compte créateur</dd>
