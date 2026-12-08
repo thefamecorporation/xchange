@@ -623,3 +623,58 @@ body[data-page="fil"] .xchange-main { padding: 0 20px; border-right: 0; }
    de connexion — sans toucher aux badges, aux prix ni au reste. */
 body.xchange .exchange-product { color: #c9c9c9; font-size: 15px; margin: 6px 0 0; }
 body.xchange .fame-pin-product { color: #9a9a9a; font-size: .85rem; margin: 8px 0 0; }
+
+/* ==========================================================================
+   XchanGe — Messagerie chiffrée de bout en bout v1.0.0 (8 déc. 2026)
+   Noir / rouge Fame. Le cadenas est partout : bannière, fil, bouton Envoyer.
+   ========================================================================== */
+.e2ee-banner { background: #0a0a0a; border: 2px solid #e10600; color: #fff;
+  font-weight: 700; font-size: 16px; line-height: 1.45; padding: 12px 14px;
+  margin: 12px 0; }
+.e2ee-status { color: #ffb3b3; font-size: 14px; min-height: 20px; margin: 4px 0 10px; }
+.e2ee-key-panel { background: #111; border: 1px solid #e10600; padding: 14px;
+  margin: 0 0 14px; }
+.e2ee-key-title { color: #fff; font-size: 18px; margin: 0 0 8px; }
+.e2ee-key-note { color: #c9c9c9; font-size: 14px; line-height: 1.5; margin: 6px 0; }
+.e2ee-key-form label { display: block; color: #fff; font-size: 14px; margin: 8px 0 4px; }
+.e2ee-key-form input { width: 100%; max-width: 320px; background: #000; color: #fff;
+  border: 1px solid #666; padding: 10px; font-size: 16px; box-sizing: border-box; }
+.e2ee-key-form input:focus { border-color: #e10600; outline: none; }
+.e2ee-btn { background: #222; color: #fff; border: 1px solid #e10600;
+  padding: 10px 14px; font-size: 15px; cursor: pointer; margin: 6px 6px 0 0; }
+.e2ee-btn-primary { background: #e10600; font-weight: 700; }
+.e2ee-btn-danger { border-color: #e10600; color: #ffb3b3; }
+.e2ee-safety { color: #fff; font-size: 14px; }
+.e2ee-safety code { font-family: monospace; font-size: 13px; color: #7dff9b;
+  overflow-wrap: anywhere; }
+.e2ee-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px;
+  align-items: start; }
+.e2ee-new-conv { display: flex; gap: 8px; margin-bottom: 10px; }
+.e2ee-new-conv input { flex: 1; min-width: 0; background: #000; color: #fff;
+  border: 1px solid #666; padding: 10px; font-size: 16px; }
+.e2ee-new-conv input:focus { border-color: #e10600; outline: none; }
+.e2ee-conv { display: block; width: 100%; text-align: left; background: #111;
+  color: #fff; border: 1px solid #333; border-left: 4px solid #e10600;
+  padding: 12px; font-size: 16px; cursor: pointer; margin-bottom: 8px; }
+.e2ee-conv-open { background: #1e0505; border-color: #e10600; }
+.e2ee-thread { background: #0a0a0a; border: 1px solid #333; padding: 14px; min-height: 320px; }
+.e2ee-thread-head h3 { color: #fff; font-size: 18px; margin: 0 0 4px; }
+.e2ee-thread-sub { color: #9a9a9a; font-size: 13px; margin: 0 0 12px; }
+.e2ee-thread-locked, .e2ee-thread-empty { color: #c9c9c9; font-size: 15px; }
+.e2ee-messages { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.e2ee-bubble { max-width: 85%; padding: 10px 12px; border: 1px solid #333;
+  background: #161616; }
+.e2ee-bubble-me { align-self: flex-end; background: #2a0505; border-color: #e10600; }
+.e2ee-bubble-them { align-self: flex-start; }
+.e2ee-bubble-text { color: #fff; font-size: 16px; white-space: pre-wrap;
+  overflow-wrap: anywhere; margin: 0 0 4px; }
+.e2ee-bubble-unreadable { color: #ffb3b3; font-size: 15px; margin: 0 0 4px; }
+.e2ee-bubble-meta { color: #9a9a9a; font-size: 12px; margin: 0; }
+.e2ee-composer { display: flex; gap: 8px; align-items: flex-end; }
+.e2ee-composer textarea { flex: 1; min-width: 0; background: #000; color: #fff;
+  border: 1px solid #666; padding: 10px; font-size: 16px; resize: vertical; }
+.e2ee-composer textarea:focus { border-color: #e10600; outline: none; }
+@media (max-width: 860px) {
+  .e2ee-layout { grid-template-columns: 1fr; }
+  .e2ee-bubble { max-width: 92%; }
+}

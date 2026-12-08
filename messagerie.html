@@ -24,6 +24,8 @@
 <script src="assets/js/xchange-profile-edit.js" defer></script>
 <script src="assets/js/xchange-publier.js" defer></script>
 <script src="assets/js/xchange-stories.js" defer></script>
+<script src="assets/js/xchange-e2ee.js" defer></script>
+<script src="assets/js/xchange-messagerie.js" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 
 </head>
@@ -64,7 +66,21 @@
 
   <section id="messagerie">
         <h2 data-fr="Messagerie" data-en="Messages">Messagerie</h2>
-        <p class="empty-state" data-fr="Aucune conversation pour l'instant." data-en="No conversations yet.">Aucune conversation pour l'instant.</p>
+        <p class="e2ee-banner" data-fr="🔒 Chiffré de bout en bout : seuls vous et votre destinataire pouvez lire vos messages. Ni le serveur, ni The Fame Corporation ne peuvent les lire. Les groupes ne sont pas encore chiffrés." data-en="🔒 End-to-end encrypted: only you and your recipient can read your messages. Neither the server nor The Fame Corporation can read them. Groups are not encrypted yet.">🔒 Chiffré de bout en bout : seuls vous et votre destinataire pouvez lire vos messages. Ni le serveur, ni The Fame Corporation ne peuvent les lire. Les groupes ne sont pas encore chiffrés.</p>
+        <p class="e2ee-status" id="e2ee-status" role="status" aria-live="polite"></p>
+        <div id="e2ee-key-panel" class="e2ee-key-panel" aria-label="Clé de chiffrement"></div>
+        <div class="e2ee-layout">
+          <div class="e2ee-conversations">
+            <form id="e2ee-new-conv" class="e2ee-new-conv">
+              <label class="sr-only" for="e2ee-new-handle" data-fr="Identifiant du contact" data-en="Contact handle">Identifiant du contact</label>
+              <input id="e2ee-new-handle" type="text" autocomplete="off" placeholder="@identifiant" data-fr-placeholder="Nouvelle conversation : @identifiant" data-en-placeholder="New conversation: @handle">
+              <button type="submit" class="e2ee-btn e2ee-btn-primary" data-fr="＋ Conversation" data-en="+ Conversation">＋ Conversation</button>
+            </form>
+            <div id="e2ee-conv-list" class="e2ee-conv-list" role="list" aria-label="Conversations"></div>
+            <p class="empty-state" data-fr="Aucune conversation pour l'instant." data-en="No conversations yet.">Aucune conversation pour l'instant.</p>
+          </div>
+          <div id="e2ee-thread" class="e2ee-thread" aria-live="polite"></div>
+        </div>
       </section>
 
 <section class="fame-pin" id="fame-pin" aria-label="Double vérification par PIN">
