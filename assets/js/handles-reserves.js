@@ -164,6 +164,22 @@
      bloqué, badge or après vérification préalable approuvée par
      Steve lui-même. @Spotify était DÉJÀ bloqué (COMPANY_NAMES).
      Total bloqué : 2 196 → 2 197.
+   - Même jour, 8 déc. 2026 : @Nirvana (« Nirvana ») et
+     @Metallica (« Metallica »), ajoutés par Steve dans le même
+     lot, étaient DÉJÀ bloqués (CELEBRITY_NAMES, groupes de
+     rock) — aucun ajout nécessaire pour eux. Total bloqué
+     inchangé : 2 197.
+   - COMPTES CERTIFIÉS SEULEMENT (précision de Steve, 8 déc.
+     2026) : pour @Nirvana et @Metallica comme pour la
+     re-vérification en général, seuls les comptes certifiés
+     comptent pour le blocage. Vérifié le 8 déc. 2026 :
+     @Metallica certifié partout (Instagram, X, Facebook,
+     TikTok, YouTube — « all of our official social media
+     channels are verified », Metallica) ; @Nirvana certifié
+     (Facebook facebook.com/Nirvana, coche bleue, 24 M
+     d'abonnés ; X @Nirvana, compte vérifié). Les comptes
+     non certifiés (ex. @nirvana.sons sur Instagram, sans
+     badge vérifié) ne comptent pas.
    - Vérification côté client (démo locale) : le backend devra appliquer
      les mêmes règles côté serveur avant la mise en ligne réelle.
    Aucune donnée réelle, aucune fausse affirmation. */
