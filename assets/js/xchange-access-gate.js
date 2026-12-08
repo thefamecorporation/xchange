@@ -14,7 +14,7 @@
  * petits liens (mot de passe oublié, PIN oublié, se reconnecter) et ligne
  * de sécurité « Encrypted Session • Quantum TLS 1.4 • … ». Connexion
  * obligatoire inchangée (aucun skip, fermeture = « Connexion requise »),
- * comptes unifiés, déconnexion auto 1 h, une seule connexion par compte,
+ * comptes unifiés, déconnexion auto 1 h, compte déjà connecté = entrée directe,
  * appareil de confiance intact. La vérification des 2 PIN reste en deux
  * temps (courriel + mot de passe, puis PIN 1 + PIN 2 côte à côte) comme
  * l'exige le contrat serveur ; fame-pin.js n'est pas modifié.
@@ -25,6 +25,27 @@
  * qu'après 1 h VRAIMENT sans interaction. Règle de Steve : session
  * gardée tant que l'utilisateur interagit, déconnexion auto seulement
  * après 1 h sans interaction, jamais avant.
+ * v1.5.2 (8 déc. 2026) : la boîte de connexion ne bloque JAMAIS une
+ * session active. Règle de Steve (capture 02:34) : si le compte est déjà
+ * connecté, on entre directement, sans blocage. Le refus « Compte déjà
+ * connecté » est supprimé : un autre onglet qui détient le verrou ne
+ * bloque plus cet onglet — cet onglet reprend la session et entre. Un
+ * autre onglet qui prend le verrou ne verrouille plus l'onglet actif.
+ * Un refus serveur 409 already_connected n'ajoute plus de blocage côté
+ * boîte (le formulaire reste utilisable, le message du serveur
+ * s'affiche) ; la cause racine — session serveur encore valable 15 min
+ * après une déconnexion locale — est réglée par fame-pin.js v1.1.2
+ * (POST /api/accounts/logout à la déconnexion). La règle « une seule
+ * connexion par compte » ne bloque plus personne côté client : le
+ * verrou localStorage ne sert plus qu'à marquer l'onglet courant
+ * (dernier onglet gagnant).
+ * v1.5.3 (8 déc. 2026) : bouton « Se déconnecter » dans la boîte de
+ * connexion (Steve). Si le compte est déjà connecté, l'utilisateur se
+ * déconnecte proprement depuis la boîte — FamePin.logout() révoque la
+ * session serveur (fame-pin.js v1.1.2) puis efface le jeton local — et
+ * la boîte revient au formulaire de connexion : reconnexion immédiate,
+ * plus de blocage « déjà connecté ». Le bouton est visible dès que la
+ * boîte est ouverte.
  * - La boîte de connexion flottante s'ouvre AUTOMATIQUEMENT à l'ouverture
  *   de la page quand l'utilisateur n'est pas connecté / compte non vérifié.
  * - Connexion OBLIGATOIRE, SANS CONTOURNEMENT : aucun bouton « Passer »,
@@ -41,12 +62,14 @@
  *   RECONNEXION MANUELLE. Aucune reconnexion automatique silencieuse n'est
  *   tentée. La déconnexion n'a lieu qu'après 1 h sans interaction — jamais
  *   pendant que l'utilisateur interagit, jamais avant l'heure.
- * - UNE SEULE CONNEXION par compte et par application : si le même compte
- *   essaie de se connecter une deuxième fois, la 2e connexion est REFUSÉE
- *   avec « Ce compte est déjà connecté sur cette application ». Garde-fou
- *   côté client UNIQUEMENT entre onglets du même navigateur (verrou
- *   localStorage + battement de coeur) : la vraie unicité doit être appliquée
- *   CÔTÉ SERVEUR (travail backend, Kit1).
+ * - COMPTE DÉJÀ CONNECTÉ = ENTRÉE DIRECTE (v1.5.2, Steve 8 déc. 2026) :
+ *   si le même compte est déjà connecté (autre onglet, autre appareil),
+ *   la boîte ne bloque JAMAIS : on entre directement, sans message de
+ *   refus. Le verrou localStorage ne sert plus qu'à marquer l'onglet
+ *   courant (dernier onglet gagnant, battement de coeur) : il ne refuse
+ *   plus rien. Un refus serveur 409 already_connected n'ajoute plus de
+ *   blocage côté boîte. La vraie unicité par compte, si Steve la veut
+ *   un jour, doit être appliquée CÔTÉ SERVEUR (travail backend, Kit1).
  * - Accès bloqué tant qu'aucun compte actif n'est VÉRIFIÉ CÔTÉ SERVEUR
  *   (GET /api/pin/status avec X-Login-Session). Si le serveur ne peut pas
  *   vérifier, l'accès reste bloqué avec un message clair.
@@ -91,16 +114,15 @@
   var lastActivityWrite = 0;
   var locked = true, verifiedOnce = false, overlay = null, pinSection = null, pinPlaceholder = null, reconnectMode = false;
   var idleAutoLogout = false; // déconnexion auto 1 h sans utilisation en cours
-  var conflictEmail = ""; // 2e connexion refusée : courriel en conflit
 
-  /* ---- session unique : verrou même navigateur (garde-fou seulement) ---- */
+  /* ---- session : marqueur d'onglet courant (v1.5.2) ----
+     Le verrou localStorage ne REFUSE plus rien : il marque seulement
+     quel onglet détient la session en ce moment (dernier onglet
+     gagnant). Un compte déjà connecté entre directement, sans blocage. */
   var LOCK_KEY = "xchange-session-lock-v1";
-  var LOCK_STALE_MS = 180000; // verrou périmé après 3 min sans battement (onglet fermé / planté)
-  var LOCK_HB_MS = 30000;
   var tabId = "tab-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
   var lockOwner = false;
   function readLock() { try { var raw = window.localStorage.getItem(LOCK_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
-  function lockFresh(l) { return !!(l && l.app === APP && l.hb && (Date.now() - l.hb) < LOCK_STALE_MS); }
   function claimLock(email) {
     try { window.localStorage.setItem(LOCK_KEY, JSON.stringify({ app: APP, email: email, tab: tabId, hb: Date.now() })); } catch (e) {}
     lockOwner = true;
@@ -116,11 +138,6 @@
     if (l && l.tab === tabId) { try { window.localStorage.removeItem(LOCK_KEY); } catch (e) {} }
     lockOwner = false;
   }
-  function otherTabHoldsLock(email) {
-    if (!email) return false;
-    var l = readLock();
-    return !!(l && lockFresh(l) && l.tab !== tabId && l.email === email && l.app === APP);
-  }
 
   var STR = {
     fr: {
@@ -132,13 +149,12 @@
       closeBlocked: "Connexion requise : XchanGe est réservé aux comptes inscrits et actifs.",
       sessionExpired: "Votre session a expiré après 1 heure sans activité (ou n'est plus valable côté serveur). Cliquez sur « Se reconnecter ».",
       autoLoggedOut: "Vous avez été déconnecté après 1 heure sans utilisation. Reconnectez-vous pour reprendre.",
-      alreadyConnectedTitle: "Compte déjà connecté",
-      alreadyConnected: "Ce compte est déjà connecté sur cette application.",
       forgotPassword: "Mot de passe oublié : contactez l'administrateur (Steve) — seul lui peut réinitialiser votre mot de passe.",
       forgotPin: "PIN oubliés : seul l'administrateur (Steve) peut réinitialiser vos PIN. Contactez-le par votre canal habituel.",
       forgotPasswordLink: "Mot de passe oublié",
       forgotPinLink: "PIN oublié",
       reconnectLink: "Se reconnecter",
+      logout: "Se déconnecter",
       showPassword: "Afficher le mot de passe",
       hidePassword: "Masquer le mot de passe"
     },
@@ -151,13 +167,12 @@
       closeBlocked: "Sign-in required: XchanGe is for registered, active accounts only.",
       sessionExpired: "Your session expired after 1 hour without activity (or is no longer valid on the server). Click “Reconnect”.",
       autoLoggedOut: "You were signed out after 1 hour without use. Reconnect to resume.",
-      alreadyConnectedTitle: "Account already signed in",
-      alreadyConnected: "This account is already signed in on this application.",
       forgotPassword: "Forgot your password? Contact the administrator (Steve) — only he can reset your password.",
       forgotPin: "Forgot your PINs? Only the administrator (Steve) can reset your PINs. Contact him through your usual channel.",
       forgotPasswordLink: "Forgot password",
       forgotPinLink: "Forgot PIN",
       reconnectLink: "Reconnect",
+      logout: "Log out",
       showPassword: "Show password",
       hidePassword: "Hide password"
     }
@@ -247,6 +262,8 @@
       "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(5){grid-column:2;grid-row:3}" +
       "#fame-login-modal-overlay #fame-pin #fame-pin-verify>:nth-child(6){grid-column:2;grid-row:4}" +
       "#fame-login-modal-overlay .fame-login-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:14px 0 8px}" +
+      "#fame-login-modal-overlay .fame-gate-logout{display:block;width:100%;min-height:48px;margin:4px 0 8px;background:transparent;color:#ffffff;border:1px solid #e10600;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}" +
+      "#fame-login-modal-overlay .fame-gate-logout:active,#fame-login-modal-overlay .fame-gate-logout:focus{background:#e10600;outline:none}" +
       "#fame-login-modal-overlay .fame-login-link{background:none;border:none;color:#d8d8d8;font-size:.82rem;font-family:inherit;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:2px}" +
       "#fame-login-modal-overlay .fame-login-link:hover{color:#ffffff}" +
       "#fame-login-modal-overlay .fame-login-secure{text-align:center;color:#777777;font-size:.72rem;margin:0;line-height:1.4}" +
@@ -287,6 +304,7 @@
       '<button type="button" class="fame-login-link" id="xchange-gate-forgot-pin"></button>' +
       '<button type="button" class="fame-login-link" id="xchange-gate-reconnect"></button>' +
       "</div>" +
+      '<button type="button" class="fame-gate-logout" id="xchange-gate-logout"></button>' +
       '<p class="fame-login-secure">Encrypted Session • Quantum TLS 1.4 • Do not share your access credentials</p>' +
       "</div>";
     document.body.appendChild(overlay);
@@ -295,6 +313,14 @@
        « Connexion requise ». La reconnexion manuelle passe par le lien
        « Se reconnecter » (même action que l'ancien bouton). */
     overlay.querySelector("#xchange-gate-reconnect").addEventListener("click", function () { verify(true); });
+    /* Bouton Déconnexion v1.5.3 (Steve) : déconnexion propre depuis la
+       boîte — révocation serveur + jeton local effacé (fame-pin.js
+       v1.1.2) — puis la boîte revient au formulaire de connexion, prête
+       pour une reconnexion immédiate. Aucun blocage « déjà connecté ». */
+    overlay.querySelector("#xchange-gate-logout").addEventListener("click", function () {
+      var pin = pinApi();
+      if (pin && typeof pin.logout === "function") { try { pin.logout(); } catch (e) {} }
+    });
     overlay.querySelector("#xchange-gate-forgot-password").addEventListener("click", function () { setStatus(t("forgotPassword"), true); });
     overlay.querySelector("#xchange-gate-forgot-pin").addEventListener("click", function () {
       var forgot = $("fame-pin-forgot-btn");
@@ -315,11 +341,11 @@
     reconnectMode = (mode === "reconnect");
     var req = o.querySelector("#xchange-gate-required");
     if (reconnectMode) req.textContent = t("reconnectRequired");
-    else if (mode === "already-connected") req.textContent = t("alreadyConnectedTitle");
     else req.textContent = t("required");
     o.querySelector("#xchange-gate-forgot-password").textContent = t("forgotPasswordLink");
     o.querySelector("#xchange-gate-forgot-pin").textContent = t("forgotPinLink");
     o.querySelector("#xchange-gate-reconnect").textContent = t("reconnectLink");
+    o.querySelector("#xchange-gate-logout").textContent = t("logout");
   }
 
   function mountPinSection() {
@@ -388,9 +414,6 @@
     if (reason === "session-expired" || reason === "auto-logout") {
       applyLabels("reconnect"); mountPinSection();
       setStatus(t(reason === "auto-logout" ? "autoLoggedOut" : "sessionExpired"), true);
-    } else if (reason === "already-connected") {
-      applyLabels("already-connected"); mountPinSection();
-      setStatus(t("alreadyConnected"), true);
     } else {
       applyLabels(); mountPinSection();
       setStatus(t(reason === "session-invalid" ? "sessionInvalid" : reason === "server-down" ? "serverDown" : "notLoggedIn"), true);
@@ -421,18 +444,6 @@
     lock("auto-logout");
   }
 
-  /* 2e connexion REFUSÉE : le compte est déjà connecté ailleurs (autre
-     onglet de ce navigateur — garde-fou client — ou autre appareil dès
-     que le serveur appliquera la règle). On déconnecte localement CET
-     onglet (la 2e tentative) et on bloque avec le message clair. La 1re
-     session n'est jamais déconnectée. */
-  function refuseSecondLogin(email) {
-    conflictEmail = email || "";
-    var pin = pinApi();
-    if (pin && pin.logout) { try { pin.logout(); } catch (e) {} }
-    lock("already-connected");
-  }
-
   function verify(openIfLocked) {
     var pin = pinApi();
     if (!pin || !pin.isLoggedIn) return Promise.resolve("pending");
@@ -444,9 +455,11 @@
       .then(function (res) {
         verifiedOnce = true;
         if (res.ok && res.data && typeof res.data.role === "string") {
-          if (otherTabHoldsLock(email)) { refuseSecondLogin(email); return "already-connected"; }
+          /* v1.5.2 : compte déjà connecté = entrée directe. Même si un
+             autre onglet détient le verrou, cet onglet reprend la session
+             et entre — la boîte ne bloque jamais une session active. */
           var td = trusted(); if (td) td.noteVerified(email, res.data.role);
-          claimLock(email); // session unique : cet onglet devient titulaire
+          claimLock(email); // cet onglet devient titulaire (dernier gagnant)
           unlock(); return "open";
         }
         if (res.status === 401 || res.status === 404) {
@@ -536,23 +549,16 @@
     document.addEventListener("fame-pin:logout", function () {
       var td = trusted();
       if (td && td.handleLogoutEvent()) { setTimeout(function () { verify(true); }, 400); return; } // appareil de confiance : la déconnexion est annulée, on revérifie
-      if (conflictEmail) { conflictEmail = ""; setTimeout(function () { lock("already-connected"); }, 400); return; }
       if (idleAutoLogout) { idleAutoLogout = false; setTimeout(function () { lock("auto-logout"); }, 400); return; }
       clearSessionMarkers(); setTimeout(function () { verify(true); }, 400);
     });
-    /* Refus serveur d'une 2e connexion (quand le backend l'appliquera) :
-       FamePin n'émet pas encore cet événement — voir SPEC SERVEUR. */
-    document.addEventListener("fame-pin:login-failed", function (ev) {
-      var code = ev && ev.detail && ev.detail.code;
-      if (code === "already_connected") lock("already-connected");
-    });
-    /* Un autre onglet vient de prendre la session unique de ce compte. */
-    window.addEventListener("storage", function (ev) {
-      if (ev.key !== LOCK_KEY || locked) return;
-      var pin = pinApi();
-      var email = (pin && pin.getEmail && pin.getEmail()) || "";
-      if (email && otherTabHoldsLock(email)) lock("already-connected");
-    });
+    /* Refus serveur 409 already_connected (v1.5.2) : la boîte n'ajoute
+       AUCUN blocage. Le formulaire reste utilisable et affiche le message
+       du serveur ; l'utilisateur peut réessayer. La cause racine (session
+       serveur encore valable après une déconnexion locale) est réglée par
+       fame-pin.js v1.1.2 (POST /api/accounts/logout à la déconnexion). */
+    /* v1.5.2 : un autre onglet qui prend le verrou ne verrouille plus
+       cet onglet — une session active n'est jamais bloquée par la boîte. */
     window.addEventListener("pagehide", function () { releaseLock(); });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden || !verifiedOnce) return;

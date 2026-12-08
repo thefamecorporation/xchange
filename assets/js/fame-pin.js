@@ -1,5 +1,15 @@
 /* fame-pin.js — double vérification par PIN (2e facteur)
- * Module client partagé des 6 applications Fame Software + 4 portails (v1.1.1).
+ * Module client partagé des 6 applications Fame Software + 4 portails (v1.1.2).
+ *
+ * v1.1.2 (2026-12-08) : révocation serveur à la déconnexion. logout()
+ *   appelle POST /api/accounts/logout (en-tête X-Login-Session, joint par
+ *   api()) AVANT d'effacer le jeton local, pour que la session serveur
+ *   soit révoquée tout de suite : sans elle, la session restait valable
+ *   15 min et une reconnexion immédiate était rejetée (409
+ *   already_connected). Appel non bloquant : la déconnexion locale a lieu
+ *   dans tous les cas (serveur muet, route absente, 401). La déconnexion
+ *   efface aussi tout affichage de verrouillage (hideLock), donc la boîte
+ *   de connexion est utilisable dès 1 seconde après la déconnexion.
  *
  * v1.1.1 (2026-12-07) : la connexion / création de compte (1er facteur)
  *   ne dépend plus de la sonde PIN (/api/health). Avant, quand la sonde
@@ -659,6 +669,18 @@
 
   function logout() {
     if (modalOpen) closeModal(false);
+    /* Révocation serveur immédiate (v1.1.2, 8 déc. 2026) : sans elle, la
+       session serveur reste valable 15 min et une reconnexion immédiate
+       est rejetée (409 already_connected). Appel non bloquant : la
+       déconnexion locale a lieu dans tous les cas. L'en-tête
+       X-Login-Session est joint par api() : il faut appeler AVANT
+       logoutLocal(), qui efface le jeton. */
+    try {
+      if (readStored(LOGIN_KEY)) {
+        var revoke = apiJSON("/api/accounts/logout", { method: "POST" });
+        if (revoke && typeof revoke.catch === "function") revoke.catch(function () {});
+      }
+    } catch (e) {}
     logoutLocal();
     pinSet = false;
     hideLock();
@@ -1157,7 +1179,7 @@
   }
 
   global.FamePin = {
-    version: "1.1.0",
+    version: "1.1.2",
     init: init,
     openPinBox: openModal,
     closePinBox: closeModal,

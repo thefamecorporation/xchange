@@ -67,10 +67,13 @@
 (function () {
   "use strict";
   var feed = document.getElementById("feed");
+  /* Fil que-posts (8 déc. 2026) : le compositeur a été retiré de fil.html —
+     la publication passe par le bouton Publier (xchange-publier.js). Le fil
+     ne dépend plus du compositeur : il s'affiche même sans lui. */
   var composer = document.getElementById("composer");
-  if (!feed || !composer) return;
-  var textarea = document.getElementById("composer-text");
-  var count = document.getElementById("char-count");
+  if (!feed) return;
+  var textarea = composer ? document.getElementById("composer-text") : null;
+  var count = composer ? document.getElementById("char-count") : null;
   var KEY = "xchange-local-posts-v1";
   var posts = [];
   try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
@@ -116,6 +119,57 @@
       return "<img class='post-media-img' src='" + esc(m.src) + "' alt=''>";
     }).join("") + "</div>";
   }
+  /* Défilement infini (8 déc. 2026) : 25 posts par bloc. Chaque bloc
+     montre 25 posts du pool local (ce navigateur, sans serveur) ; quand
+     le pool est épuisé, les blocs suivants se régénèrent : le pool est
+     re-parcouru dans un ordre décalé (rotation de 7 par bloc), à
+     l'infini. Aucun post inventé. Le premier bloc ne régénère jamais :
+     avec moins de 25 posts locaux, il montre le pool tel quel. */
+  var PAGE_SIZE = 25;
+  var shownCount = PAGE_SIZE;
+  var feedObserver = null;
+  function displayPosts(ranked) {
+    var out = [];
+    var n = ranked.length;
+    if (!n) return out;
+    var blocks = Math.ceil(shownCount / PAGE_SIZE);
+    for (var b = 0; b < blocks; b++) {
+      var start = b * PAGE_SIZE;
+      if (start < n) {
+        /* Bloc réel (éventuellement incomplet en fin de pool). */
+        for (var i = start; i < Math.min(start + PAGE_SIZE, n); i++) out.push(ranked[i]);
+      } else {
+        /* Bloc régénéré : le pool re-parcouru, décalé de 7 par bloc. */
+        var shift = (b * 7) % n;
+        for (var j = 0; j < PAGE_SIZE; j++) out.push(ranked[(j + shift) % n]);
+      }
+    }
+    return out.slice(0, shownCount);
+  }
+  function loadMore() {
+    shownCount += PAGE_SIZE;
+    render(currentFilter);
+  }
+  function observeSentinel(sentinel) {
+    if (feedObserver) { try { feedObserver.disconnect(); } catch (e) {} feedObserver = null; }
+    if (typeof window === "undefined") return;
+    if (typeof window.IntersectionObserver !== "undefined") {
+      feedObserver = new window.IntersectionObserver(function (entries) {
+        if (entries && entries[0] && entries[0].isIntersecting) loadMore();
+      }, { rootMargin: "200px" });
+      feedObserver.observe(sentinel);
+      return;
+    }
+    /* Repli sans IntersectionObserver : défilement de la fenêtre. */
+    if (window.addEventListener && !window.__xchangeFeedScroll) {
+      window.__xchangeFeedScroll = true;
+      window.addEventListener("scroll", function () {
+        var s2 = document.querySelector(".feed-sentinel");
+        if (!s2 || typeof s2.getBoundingClientRect !== "function") return;
+        if (s2.getBoundingClientRect().top < (window.innerHeight || 800) + 200) loadMore();
+      }, { passive: true });
+    }
+  }
   function render(filter) {
     feed.innerHTML = "";
     var shown = posts.filter(function (p) { return !filter || p.text.toLowerCase().indexOf(filter.toLowerCase()) !== -1; });
@@ -123,11 +177,13 @@
     if (!shown.length) {
       var empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = t({ fr: "Aucune publication pour l'instant. Écrivez la première ci-dessus.", en: "No posts yet. Write the first one above." });
+      empty.textContent = t({ fr: "Aucune publication pour l'instant. Appuyez sur Publier pour écrire la première.", en: "No posts yet. Tap Post to write the first one." });
       feed.appendChild(empty);
       return;
     }
-    shown.forEach(function (p) {
+    var visible = displayPosts(shown);
+    var adSlot = 0;
+    visible.forEach(function (p, i) {
       var art = document.createElement("article");
       art.className = "post";
       var why = "";
@@ -146,29 +202,40 @@
       var trBtnLabel = t({ fr: "Traduire", en: "Translate" }) + " (" + (target === "en" ? "EN" : "FR") + ")";
       var badge = p.badge || "white";
       var vote = p.vote || (p.liked ? "like" : null);
-      /* Icône XG en haut à droite du post, aux couleurs du badge de
-         l'utilisateur (8 déc. 2026) : ouvre Modifier / Effacer / Republier. */
-      var menuHtml = "<button type='button' class='post-menu-btn badge badge-" + esc(badge) + "' data-badge='" + esc(badge) + "' aria-label='" + esc(t({ fr: "Options du post", en: "Post options" })) + "' aria-expanded='false' aria-haspopup='true'><span class='badge-xg'>XG</span></button>" +
+      /* Barre latérale d'actions (8 déc. 2026) : une seule colonne,
+         un symbole par option, tous les boutons de la même taille
+         (44 × 44, CSS .post-action-btn). Les libellés passent en
+         aria-label / title — l'écran ne montre que le symbole. */
+      var sideHtml =
+        "<div class='post-actions-side' role='group' aria-label='" + esc(t({ fr: "Actions du post", en: "Post actions" })) + "'>" +
+        "<button type='button' class='post-action-btn" + (vote === "like" ? " on" : "") + "' data-vote='like' aria-label='" + esc(t({ fr: "J'aime", en: "Like" })) + "' title='" + esc(t({ fr: "J'aime", en: "Like" })) + "'>👍</button>" +
+        "<button type='button' class='post-action-btn" + (vote === "dislike" ? " on" : "") + "' data-vote='dislike' aria-label='" + esc(t({ fr: "Je n'aime pas", en: "Dislike" })) + "' title='" + esc(t({ fr: "Je n'aime pas", en: "Dislike" })) + "'>👎</button>" +
+        "<button type='button' class='post-action-btn" + (vote === "neutral" ? " on" : "") + "' data-vote='neutral' aria-label='" + esc(t({ fr: "Neutre", en: "Neutral" })) + "' title='" + esc(t({ fr: "Neutre", en: "Neutral" })) + "'>😐</button>" +
+        "<button type='button' class='post-action-btn' data-act='reply' aria-label='" + esc(t({ fr: "Commenter", en: "Comment" })) + "' title='" + esc(t({ fr: "Commenter", en: "Comment" })) + "'>💬<span class='post-action-count'>" + p.replies.length + "</span></button>" +
+        "<button type='button' class='post-action-btn' data-act='repost' aria-label='" + esc(t({ fr: "Republier", en: "Repost" })) + "' title='" + esc(t({ fr: "Republier", en: "Repost" })) + "'>↻</button>" +
+        "<button type='button' class='post-action-btn' data-act='quote' aria-label='" + esc(t({ fr: "Citer", en: "Quote" })) + "' title='" + esc(t({ fr: "Citer", en: "Quote" })) + "'>❝</button>" +
+        "<button type='button' class='post-action-btn' data-act='share' aria-label='" + esc(t({ fr: "Partager", en: "Share" })) + "' title='" + esc(t({ fr: "Partager", en: "Share" })) + "'>↗</button>" +
+        "<button type='button' class='post-action-btn' data-act='translate' aria-label='" + esc(trBtnLabel) + "' title='" + esc(trBtnLabel) + "'>🌐</button></div>";
+      /* Bouton du badge sous le texte (8 déc. 2026) : la pastille du
+         badge de l'auteur ouvre Modifier / Effacer / Republier.
+         L'icône XG en haut à droite du post est retirée. */
+      var badgeLabel = { diamond: t({ fr: "Diamant", en: "Diamond" }), gold: t({ fr: "Or", en: "Gold" }), silver: t({ fr: "Argent", en: "Silver" }), blue: t({ fr: "Bleu", en: "Blue" }), green: t({ fr: "Vert", en: "Green" }), white: t({ fr: "Standard", en: "Standard" }) }[badge] || badge;
+      var badgePill = "";
+      if (window.XchanGeBadges && typeof window.XchanGeBadges.badgeHTML === "function") {
+        try { badgePill = window.XchanGeBadges.badgeHTML(badge); } catch (e) { badgePill = ""; }
+      }
+      if (!badgePill) {
+        badgePill = "<span class='badge badge-" + esc(badge) + "'><span class='badge-xg'>XG</span><span class='badge-label'>" + esc(badgeLabel) + "</span></span>";
+      }
+      var badgeHtml = "<div class='post-badge-wrap'><button type='button' class='post-badge-btn' aria-label='" + esc(t({ fr: "Options du post", en: "Post options" })) + "' aria-expanded='false' aria-haspopup='true'>" + badgePill + "</button>" +
         "<div class='post-menu' hidden>" +
         "<button type='button' data-menu-act='edit'>" + esc(t({ fr: "Modifier", en: "Edit" })) + "</button>" +
         "<button type='button' data-menu-act='delete'>" + esc(t({ fr: "Effacer", en: "Delete" })) + "</button>" +
-        "<button type='button' data-menu-act='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + "</button></div>";
-      art.innerHTML = menuHtml + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + mediaHtml(p) + "<p class='post-author'>" + esc(authorLabel) + "</p><time>" + esc(p.date) + "</time>" + why +
+        "<button type='button' data-menu-act='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + "</button></div></div>";
+      art.innerHTML = sideHtml + "<div class='post-body'>" + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + "<p class='post-author'>" + esc(authorLabel) + "</p><time>" + esc(p.date) + "</time>" + why +
         "<div class='post-translation' hidden></div>" +
-        "<div class='post-actions'>" +
-        "<div class='post-actions-left' role='group' aria-label='" + esc(t({ fr: "Votre avis", en: "Your reaction" })) + "'>" +
-        "<button type='button' data-vote='like' class='" + (vote === "like" ? "on" : "") + "'>👍 " + esc(t({ fr: "J'aime", en: "Like" })) + "</button>" +
-        "<button type='button' data-vote='dislike' class='" + (vote === "dislike" ? "on" : "") + "'>👎 " + esc(t({ fr: "Je n'aime pas", en: "Dislike" })) + "</button>" +
-        "<button type='button' data-vote='neutral' class='" + (vote === "neutral" ? "on" : "") + "'>😐 " + esc(t({ fr: "Neutre", en: "Neutral" })) + "</button></div>" +
-        "<div class='post-actions-mid'><button type='button' data-act='reply'>💬 " + p.replies.length + " " + esc(t({ fr: "Commenter", en: "Comment" })) + "</button></div>" +
-        "<div class='post-actions-right'>" +
-        "<button type='button' data-act='repost'>↻ " + esc(t({ fr: "Republier", en: "Repost" })) + "</button>" +
-        "<button type='button' data-act='quote'>❝ " + esc(t({ fr: "Citer", en: "Quote" })) + "</button>" +
-        "<button type='button' data-act='share'>↗ " + esc(t({ fr: "Partager", en: "Share" })) + "</button>" +
-        "<button type='button' data-act='translate'>" + esc(trBtnLabel) + "</button>" +
-        "<button type='button' data-act='delete'>✕</button></div></div>" +
         "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") +
-        "<form class='reply-form'><input maxlength='280' placeholder='" + esc(t({ fr: "Répondre…", en: "Reply…" })) + "'><button type='submit' class='btn'>OK</button></form></div>";
+        "<form class='reply-form'><input maxlength='280' placeholder='" + esc(t({ fr: "Répondre…", en: "Reply…" })) + "'><button type='submit' class='btn'>OK</button></form></div></div>";
       art.querySelectorAll("[data-vote]").forEach(function (b) {
         b.addEventListener("click", function () {
           var v = b.getAttribute("data-vote");
@@ -196,7 +263,7 @@
       art.querySelector("[data-act='translate']").addEventListener("click", function () {
         var box = art.querySelector(".post-translation");
         var btn = art.querySelector("[data-act='translate']");
-        if (!box.hidden) { box.hidden = true; box.innerHTML = ""; btn.textContent = trBtnLabel; return; }
+        if (!box.hidden) { box.hidden = true; box.innerHTML = ""; btn.classList.remove("on"); btn.setAttribute("aria-label", trBtnLabel); btn.setAttribute("title", trBtnLabel); return; }
         var tgt = tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en");
         box.hidden = false;
         box.innerHTML = "<p class='post-translation-note'>" + esc(t({ fr: "Traduction en cours…", en: "Translating…" })) + "</p>";
@@ -207,17 +274,18 @@
         tr.translate(p.text, tgt).then(function (translated) {
           box.innerHTML = "<p class='post-translation-label'>" + esc(t({ fr: "Traduction automatique (", en: "Automatic translation (" })) + (tgt === "en" ? "EN" : "FR") + ") :</p><p class='post-translation-text'>" + esc(translated) + "</p>" +
             "<button type='button' class='post-translation-hide'>" + esc(t({ fr: "Masquer la traduction", en: "Hide translation" })) + "</button>";
-          btn.textContent = t({ fr: "Masquer la traduction", en: "Hide translation" });
+          btn.classList.add("on");
+          btn.setAttribute("aria-label", t({ fr: "Masquer la traduction", en: "Hide translation" }));
+          btn.setAttribute("title", t({ fr: "Masquer la traduction", en: "Hide translation" }));
           box.querySelector(".post-translation-hide").addEventListener("click", function () {
-            box.hidden = true; box.innerHTML = ""; btn.textContent = trBtnLabel;
+            box.hidden = true; box.innerHTML = ""; btn.classList.remove("on"); btn.setAttribute("aria-label", trBtnLabel); btn.setAttribute("title", trBtnLabel);
           });
         }).catch(function () {
           box.innerHTML = "<p class='post-translation-note'>" + esc(t({ fr: "Traduction automatique indisponible pour le moment — le texte original reste affiché.", en: "Automatic translation unavailable right now — the original text stays shown." })) + "</p>";
         });
       });
-      art.querySelector("[data-act='delete']").addEventListener("click", function () { posts = posts.filter(function (x) { return x !== p; }); save(); render(currentFilter); });
       (function () {
-        var btn = art.querySelector(".post-menu-btn");
+        var btn = art.querySelector(".post-badge-btn");
         var menu = art.querySelector(".post-menu");
         if (!btn || !menu) return;
         function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
@@ -225,7 +293,7 @@
           e.stopPropagation();
           var open = menu.hidden;
           document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
-          document.querySelectorAll(".post-menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+          document.querySelectorAll(".post-badge-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
           menu.hidden = !open;
           btn.setAttribute("aria-expanded", open ? "true" : "false");
         });
@@ -268,15 +336,15 @@
       if (typeof document !== "undefined" && !document.__xchangeMenuCloser) {
         document.__xchangeMenuCloser = true;
         document.addEventListener("click", function (e) {
-          if (!e.target.closest || !e.target.closest(".post-menu, .post-menu-btn")) {
+          if (!e.target.closest || !e.target.closest(".post-menu, .post-badge-btn")) {
             document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
-            document.querySelectorAll(".post-menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+            document.querySelectorAll(".post-badge-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
           }
         });
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape") {
             document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
-            document.querySelectorAll(".post-menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+            document.querySelectorAll(".post-badge-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
           }
         });
       }
@@ -286,12 +354,41 @@
         if (input.value.trim()) { p.replies.push(input.value.trim()); save(); render(currentFilter); }
       });
       feed.appendChild(art);
+      /* All in one fil (8 déc. 2026) : une publicité tous les 5 posts,
+         dans le même flux que les posts des utilisateurs — un seul fil
+         pour tout, pas de section séparée. */
+      if ((i + 1) % 5 === 0) {
+        var slot = document.createElement("div");
+        slot.className = "feed-ad-slot";
+        slot.setAttribute("data-ad-slot", String(adSlot));
+        adSlot++;
+        feed.appendChild(slot);
+      }
     });
+    /* Sentinelle du défilement infini : dès qu'elle entre dans la
+       fenêtre, le bloc suivant de 25 posts s'affiche. */
+    var sentinel = document.createElement("div");
+    sentinel.className = "feed-sentinel";
+    sentinel.setAttribute("aria-hidden", "true");
+    feed.appendChild(sentinel);
+    observeSentinel(sentinel);
+    /* Remplir les emplacements publicitaires du fil (module publicités). */
+    if (typeof window !== "undefined" && window.XchanGeAds && typeof window.XchanGeAds.fillFeedSlots === "function") {
+      try { window.XchanGeAds.fillFeedSlots(); } catch (e) {}
+    }
   }
 
   var currentFilter = "";
-  textarea.addEventListener("input", function () { count.textContent = String(textarea.value.length); });
-  composer.addEventListener("submit", function (e) {
+  /* Rafraîchissement sans rechargement (feuille Publier sans compositeur) :
+     relit les posts locaux puis re-rend le fil. */
+  function refreshFeed() {
+    try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
+    shownCount = PAGE_SIZE;
+    render(currentFilter);
+  }
+  if (typeof window !== "undefined") window.XchanGeFeed = { refresh: refreshFeed, loadMore: loadMore, pageSize: PAGE_SIZE };
+  if (textarea && count) textarea.addEventListener("input", function () { count.textContent = String(textarea.value.length); });
+  if (composer && textarea) composer.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = textarea.value; /* publication illimitée : aucun maximum de caractères */
     var media = (typeof window !== "undefined" && Array.isArray(window.XchanGePendingMedia))

@@ -704,15 +704,13 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  function render() {
-    if (!cardEl) return;
-    var ad = ADS[current];
-    var lang = ad.lang || adLang || pageLang(); // langue de l'image : FR/EN en alternance.
+  /* Carte d'une publicité (HTML) : même contenu pour la section
+     Publicités et pour les emplacements du fil. */
+  function adCardHTML(ad, lang) {
     var isEn = lang === "en";
     var badge = badgeHTML(ad.badge);
     var title = isEn ? ad.titleEn : ad.titleFr;
-    cardEl.innerHTML =
-      '<p class="xchange-ad-kicker">' +
+    return '<p class="xchange-ad-kicker">' +
         '<span data-ad-lang-label>' + (isEn ? "Ad" : "Publicité") + " · " + lang.toUpperCase() + "</span>" +
         '<span class="xchange-ad-organic">' + (isEn ? "Organic — no payment" : "Organique — aucun paiement") + "</span>" +
       "</p>" +
@@ -724,6 +722,36 @@
         '<a href="' + esc(R3R_URL) + '">R3R Production</a>' +
       "</p>" +
       '<p class="xchange-ad-handle">' + esc(ad.handle) + "</p>";
+  }
+
+  /* Emplacements publicitaires du fil (8 déc. 2026, all in one fil) :
+     un post comme une publicité apparaît dans le même fil — les posts
+     des utilisateurs et les publicités s'alternent dans le même flux.
+     fame.js insère un <div class="feed-ad-slot" data-ad-slot="k"> tous
+     les 5 posts ; cette fonction le remplit avec la publicité k (tour de
+     rôle dans ADS, déterministe : le même emplacement montre toujours la
+     même publicité, même après un re-rendu du fil). */
+  function fillFeedSlots() {
+    if (typeof document === "undefined") return 0;
+    var slots = document.querySelectorAll(".feed-ad-slot");
+    var filled = 0;
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var idx = parseInt(slot.getAttribute("data-ad-slot") || "0", 10) || 0;
+      var ad = ADS[idx % ADS.length];
+      slot.innerHTML = '<article class="xchange-ad-card card">' + adCardHTML(ad, pageLang()) + "</article>";
+      slot.setAttribute("data-ad-filled", String(idx % ADS.length));
+      filled++;
+    }
+    return filled;
+  }
+
+  function render() {
+    if (!cardEl) return;
+    var ad = ADS[current];
+    var lang = ad.lang || adLang || pageLang(); // langue de l'image : FR/EN en alternance.
+    var isEn = lang === "en";
+    cardEl.innerHTML = adCardHTML(ad, lang);
     if (counterEl) counterEl.textContent = (current + 1) + " / " + ADS.length;
     if (dotsEl) {
       var dots = dotsEl.querySelectorAll("[data-ad-dot]");
@@ -886,6 +914,8 @@
     R3R_URL: R3R_URL,
     msUntilNextSlot: msUntilNextSlot,
     getNextChangeAt: function () { return new Date(Date.now() + msUntilNextSlot()); },
+    adCardHTML: adCardHTML,
+    fillFeedSlots: fillFeedSlots,
     getCurrent: function () { return ADS[current]; },
     getIndex: function () { return current; },
     next: next,

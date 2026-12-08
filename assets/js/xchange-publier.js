@@ -7,12 +7,13 @@
    par son site / son application.
    Fonctionnement (local seulement, comme les publications existantes) :
    - Le bouton flottant ouvre une feuille de publication (texte illimité
-     + photos/vidéos). Sur fil.html, la publication passe par le
-     compositeur (fame.js la sauve et re-rend le fil). Ailleurs, le post
-     est sauvé dans la même clé locale puis on ouvre le Fil.
-   - Les boutons 📷 Photo / 🎬 Vidéo du compositeur ouvrent un sélecteur
+     + photos/vidéos). Sur fil.html (sans compositeur depuis le 8 déc. 2026),
+     le post est sauvé dans la clé locale puis le fil est re-rendu en place
+     par window.XchanGeFeed.refresh() (fame.js). Ailleurs, le post est sauvé
+     dans la même clé locale puis on ouvre le Fil.
+   - Les boutons 📷 Photo / 🎬 Vidéo de la feuille ouvrent un sélecteur
      de fichiers ; les médias sont gardés dans window.XchanGePendingMedia
-     et joints au post par fame.js à l'envoi.
+     et joints au post à l'envoi.
    - Photos : réduites à 1280 px max (JPEG). Vidéos : 8 Mo max, telles
      quelles. Si le stockage du navigateur est plein, la publication
      est refusée avec un message — rien n'est perdu silencieusement.
@@ -302,12 +303,24 @@
       var composer = document.getElementById("composer");
       var composerText = document.getElementById("composer-text");
       if (composer && composerText) {
-        /* Sur le Fil : on passe par le compositeur (fame.js sauve + re-rend). */
+        /* Sur une page avec compositeur : on passe par lui (fame.js sauve + re-rend). */
         composerText.value = text;
         try { composerText.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
         closeSheet();
         if (sheetText) sheetText.value = "";
         composer.requestSubmit ? composer.requestSubmit() : composer.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        return;
+      }
+      /* Fil que-posts (8 déc. 2026) : plus de compositeur sur fil.html.
+         On sauve puis on re-rend le fil en place, sans recharger la page. */
+      if (typeof window !== "undefined" && window.XchanGeFeed && typeof window.XchanGeFeed.refresh === "function") {
+        var resFeed = savePost(buildPost(text, media));
+        if (!resFeed.ok) { say(resFeed.error); return; }
+        window.XchanGePendingMedia = [];
+        try { document.dispatchEvent(new CustomEvent("xchange-media-cleared")); } catch (e) {}
+        closeSheet();
+        if (sheetText) sheetText.value = "";
+        window.XchanGeFeed.refresh();
         return;
       }
       var res = savePost(buildPost(text, media));

@@ -356,45 +356,74 @@ body.xchange .post .post-media-video {
 }
 
 /* ==========================================================================
-   XchanGe — Icône XG d'options sur chaque post v1.0.0 (8 déc. 2026)
-   En haut à droite du post, aux couleurs du badge de l'utilisateur
-   (classes .badge-* / .badge-xg existantes) : Modifier, Effacer, Republier.
+   XchanGe — Barre latérale d'actions + bouton du badge v2.0.0 (8 déc. 2026)
+   Une seule barre latérale par post : un symbole par option, tous les
+   boutons de la même taille (44 × 44). Le bouton du badge, sous le texte
+   en haut du post, ouvre Modifier / Effacer / Republier. L'icône XG en
+   haut à droite du post est retirée.
    ========================================================================== */
 
-/* Le texte du post laisse la place à l'icône XG en haut à droite. */
-body.xchange .post .post-text { padding-right: 56px; }
+/* Le post est une rangée : barre latérale à gauche, contenu à droite. */
+body.xchange .post { display: flex; gap: 12px; }
+.post-body { flex: 1 1 auto; min-width: 0; }
 
-/* Icône XG : ronde, aux couleurs du badge (fond/dégradé de .badge-xg). */
-.post-menu-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 5;
+/* Barre latérale : une colonne, boutons tous de la même taille. */
+.post-actions-side {
+  flex: 0 0 52px;
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding-top: 4px;
+}
+.post-action-btn {
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
-  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  background: #111;
+  color: #fff;
+  border: 1px solid #333;
+  border-radius: 8px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
 }
-.post-menu-btn .badge-xg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-size: 12px;
+.post-action-btn:active, .post-action-btn:focus { border-color: #e10600; outline: none; }
+.post-action-btn.on { background: #e10600; border-color: #e10600; }
+/* Nombre de réponses sur le bouton Commenter (le bouton reste 44 × 44). */
+.post-action-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #e10600;
+  color: #fff;
+  font-size: 11px;
   font-weight: 800;
+  line-height: 18px;
+  text-align: center;
 }
+
+/* Bouton du badge sous le texte : la pastille du badge ouvre le menu. */
+.post-badge-wrap { position: relative; display: inline-block; margin: 0 0 12px; }
+.post-badge-btn { padding: 0; background: transparent; border: 0; cursor: pointer; }
+.post-badge-btn:focus { outline: 2px solid #e10600; outline-offset: 2px; }
 
 /* Menu d'options du post : Modifier / Effacer / Republier. */
 .post-menu {
   position: absolute;
-  top: 62px;
-  right: 12px;
+  top: calc(100% + 6px);
+  left: 0;
   z-index: 6;
   min-width: 180px;
   background: #0a0a0a;
@@ -436,27 +465,16 @@ body.xchange .post .post-text { padding-right: 56px; }
 .post-edit-actions .btn { min-height: 44px; padding: 8px 16px; font-weight: 700; }
 
 /* ==========================================================================
-   XchanGe — Barre d'actions des posts en 3 zones v1.0.0 (8 déc. 2026)
-   À gauche en bas : J'aime / Je n'aime pas / Neutre (un seul choix).
-   Au milieu en dessous : Commenter. À droite en bas : Republier / Citer.
+   XchanGe — Défilement infini du fil v1.0.0 (8 déc. 2026)
+   25 posts par bloc ; la sentinelle en bas du fil déclenche le bloc
+   suivant, à l'infini (les blocs se régénèrent par rotation du pool).
    ========================================================================== */
-.post-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.post-actions-left,
-.post-actions-mid,
-.post-actions-right {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.post-actions-mid { flex: 1 1 auto; justify-content: center; }
-.post-actions-left { justify-content: flex-start; }
-.post-actions-right { justify-content: flex-end; }
+.feed-sentinel { height: 1px; }
+
+/* Emplacement publicitaire dans le fil (all in one fil) : la carte
+   publicitaire reprend les styles .xchange-ad-card (fame.css). */
+.feed-ad-slot { margin: 0 0 16px; }
+.feed-ad-slot .xchange-ad-card { margin: 0; }
 
 /* ==========================================================================
    XchanGe — Affichage du profil v1.1.0 (8 déc. 2026)
@@ -524,3 +542,9 @@ body.xchange .post .post-text { padding-right: 56px; }
    ========================================================================== */
 body[data-page="fil"] .xchange-layout { display: block; }
 body[data-page="fil"] .xchange-main { padding: 0 20px; border-right: 0; }
+
+/* XchanGe, un produit de Fame Software (8 déc. 2026) : mention affichée
+   dans le hero de l'accueil, le pied de page des 10 pages et la boîte
+   de connexion — sans toucher aux badges, aux prix ni au reste. */
+body.xchange .exchange-product { color: #c9c9c9; font-size: 15px; margin: 6px 0 0; }
+body.xchange .fame-pin-product { color: #9a9a9a; font-size: .85rem; margin: 8px 0 0; }
