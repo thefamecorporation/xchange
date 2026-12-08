@@ -730,6 +730,18 @@ body.xchange .fame-pin-product { color: #9a9a9a; font-size: .85rem; margin: 8px 
   overflow-wrap: anywhere; margin: 0 0 4px; }
 .e2ee-bubble-unreadable { color: #ffb3b3; font-size: 15px; margin: 0 0 4px; }
 .e2ee-bubble-meta { color: #9a9a9a; font-size: 12px; margin: 0; }
+/* Identité de l'expéditeur dans un message (Steve, 8 déc. 2026) :
+   photo, nom, identifiant et badge — comme sur les posts. */
+.e2ee-byline { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.e2ee-byline-photo { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #e10600; object-fit: cover; flex-shrink: 0; }
+.e2ee-byline-names { display: flex; flex-direction: column; line-height: 1.25; }
+.e2ee-byline-name { color: #fff; font-weight: 700; font-size: 16px; }
+.e2ee-byline-handle { color: #9a9a9a; font-size: 13px; }
+.e2ee-badge-pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e10600; border-radius: 999px; color: #fff; font-size: 13px; padding: 3px 10px 3px 3px; margin-left: auto; white-space: nowrap; }
+.e2ee-badge-xg { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #bfe6ff; color: #062a44; font-size: 11px; font-weight: 700; }
+.e2ee-conv { display: flex; align-items: center; gap: 8px; }
+.e2ee-conv-photo { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #e10600; object-fit: cover; flex-shrink: 0; }
+.e2ee-thread-note { color: #9a9a9a; font-size: 13px; margin: 0; }
 .e2ee-composer { display: flex; gap: 8px; align-items: flex-end; }
 .e2ee-composer textarea { flex: 1; min-width: 0; background: #000; color: #fff;
   border: 1px solid #666; padding: 10px; font-size: 16px; resize: vertical; }

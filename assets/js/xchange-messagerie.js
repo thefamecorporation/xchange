@@ -1,7 +1,15 @@
-/* XchanGe — Messagerie chiffrée de bout en bout v1.0.0 (8 déc. 2026).
+/* XchanGe — Messagerie chiffrée de bout en bout v1.1.0 (8 déc. 2026).
    Interface de la messagerie : le texte en clair n'existe qu'en mémoire,
    le temps d'afficher un fil ouvert. Tout ce qui est stocké ou envoyé est
    une enveloppe chiffrée (voir xchange-e2ee.js).
+   v1.1.0 — MESSAGE DE BIENVENUE AUTOMATIQUE (Steve, 8 déc. 2026) :
+   à l'inscription, XchanGe envoie automatiquement un message de
+   bienvenue (FR + EN, promotion du premier mois gratuit) dans la boîte
+   de messages du nouvel utilisateur. Il apparaît comme une conversation
+   « @XchanGe » en tête de liste. C'est un message SYSTÈME, identique
+   pour tous — pas un échange privé : il n'est pas chiffré de bout en
+   bout (rien de privé à protéger), on ne peut pas y répondre, et il
+   reste lisible même messagerie verrouillée. Voir xchange-bienvenue.js.
    - 1-à-1 : chiffré de bout en bout. Groupes : PAS chiffrés en v1
      (clés de groupe v2, spec serveur) — l'interface l'affiche clairement.
    - Envoi serveur : POST /api/xchange/messages (enveloppe seule). Tant que
@@ -22,7 +30,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var SERVER = "https://fame-server.thastevefame.workers.dev";
   var ID_KEY = "xchange-e2ee-identity-v1";
   var SALT_KEY = "xchange-e2ee-salt-v1";
@@ -32,6 +40,9 @@
   var PUBKEYS_KEY = "xchange-e2ee-pubkeys-v1";
   var SELF_HANDLE = "__self__";
   var SELF_LABEL = "Mes notes chiffrées";
+  var SYSTEM_HANDLE = "@XchanGe";
+  var SYSTEM_LABEL = "XchanGe";
+  var WELCOME_KEY = "xchange-welcome-v1";
   var POLL_MS = 30000;
 
   var E2EE = null;
@@ -136,6 +147,33 @@
   function saveOutbox(list) { saveJSON(OUTBOX_KEY, list); }
   function loadContacts() { return loadJSON(CONTACTS_KEY, [SELF_HANDLE]); }
   function saveContacts(list) { saveJSON(CONTACTS_KEY, list); }
+
+  /* Message de bienvenue automatique de XchanGe (v1.1.0, Steve,
+     8 déc. 2026) : enregistré à l'inscription par xchange-bienvenue.js.
+     Message système identique pour tous — pas un échange privé chiffré. */
+  function loadWelcome() {
+    try {
+      if (typeof window !== "undefined" && window.XchanGeBienvenue &&
+          typeof window.XchanGeBienvenue.get === "function") {
+        return window.XchanGeBienvenue.get();
+      }
+      var raw = storeGet(WELCOME_KEY);
+      if (!raw) return null;
+      var rec = JSON.parse(raw);
+      if (!rec || typeof rec.ts !== "number") return null;
+      return { ts: rec.ts, read: rec.read === true,
+        textFr: (window.XchanGeBienvenue && window.XchanGeBienvenue.TEXT_FR) || "",
+        textEn: (window.XchanGeBienvenue && window.XchanGeBienvenue.TEXT_EN) || "" };
+    } catch (e) { return null; }
+  }
+  function markWelcomeRead() {
+    try {
+      if (typeof window !== "undefined" && window.XchanGeBienvenue &&
+          typeof window.XchanGeBienvenue.markRead === "function") {
+        window.XchanGeBienvenue.markRead();
+      }
+    } catch (e) { /* lecture seule : jamais de blocage */ }
+  }
 
   /* ---------- Transport serveur (enveloppes seules, jamais de texte). ---------- */
   function serverSend(envelope) {
@@ -543,10 +581,24 @@
     if (!list) return;
     list.innerHTML = "";
     var contacts = loadContacts();
-    contacts.forEach(function (handle) {
-      var label = handle === SELF_HANDLE ? SELF_LABEL : handle;
+    /* Conversation système XchanGe (message de bienvenue automatique) :
+       en tête de liste quand le message a été envoyé à l'inscription. */
+    var welcome = loadWelcome();
+    var shown = contacts.slice();
+    if (welcome && shown.indexOf(SYSTEM_HANDLE) === -1) shown.unshift(SYSTEM_HANDLE);
+    shown.forEach(function (handle) {
+      var label = handle === SELF_HANDLE ? SELF_LABEL
+        : handle === SYSTEM_HANDLE ? SYSTEM_LABEL : handle;
+      var unread = handle === SYSTEM_HANDLE && welcome && !welcome.read ? " ●" : "";
       var item = el("button", "e2ee-conv" + (handle === openHandle ? " e2ee-conv-open" : ""),
-        (handle === SELF_HANDLE ? "🔒 " : "") + label);
+        (handle === SELF_HANDLE ? "🔒 " : handle === SYSTEM_HANDLE ? "" : "") + label + unread);
+      /* Photo de l'expéditeur dans la liste (Steve, 8 déc. 2026) : le
+         logo XchanGe devant la conversation système, comme la photo de
+         profil devant chaque message. */
+      if (handle === SYSTEM_HANDLE) {
+        item.innerHTML = '<img class="e2ee-conv-photo" src="assets/img/xchange-logo.webp" alt="" onerror="this.style.display=\'none\'">' +
+          '<span>' + label + unread + '</span>';
+      }
       item.type = "button";
       item.addEventListener("click", function () {
         openHandle = handle;
@@ -563,15 +615,53 @@
     if (!thread) return;
     thread.innerHTML = "";
     var handle = openHandle;
-    var label = handle === SELF_HANDLE ? SELF_LABEL : handle;
+    var label = handle === SELF_HANDLE ? SELF_LABEL
+      : handle === SYSTEM_HANDLE ? SYSTEM_LABEL : handle;
     var head = el("div", "e2ee-thread-head");
-    head.appendChild(el("h3", "", "🔒 " + label));
+    head.appendChild(el("h3", "", (handle === SYSTEM_HANDLE ? "✉ " : "🔒 ") + label));
     var sub = el("p", "e2ee-thread-sub",
       handle === SELF_HANDLE
         ? "Chiffré de bout en bout — lisible par vous seul, sur cet appareil."
+        : handle === SYSTEM_HANDLE
+        ? "Message automatique de XchanGe — envoyé à votre inscription."
         : "Chiffré de bout en bout — seul " + handle + " peut lire ces messages.");
     head.appendChild(sub);
     thread.appendChild(head);
+    /* Conversation système XchanGe (message de bienvenue automatique) :
+       lisible sans déverrouiller la clé — ce n'est pas un échange privé
+       chiffré, mais un message système identique pour tous. Pas de
+       compositeur : on ne répond pas au compte système. */
+    if (handle === SYSTEM_HANDLE) {
+      var welcome = loadWelcome();
+      if (!welcome) {
+        thread.appendChild(el("p", "e2ee-thread-empty", "Aucun message de XchanGe pour l'instant."));
+        return;
+      }
+      markWelcomeRead();
+      /* Identité de l'expéditeur (Steve, 8 déc. 2026) : comme tous les
+         messages, le message de bienvenue affiche la photo, le nom,
+         l'identifiant et le badge de l'expéditeur — ici XchanGe, badge
+         Diamant (produit de Fame Software, diamant gratuit). */
+      var byline = el("div", "e2ee-byline");
+      byline.innerHTML =
+        '<img class="e2ee-byline-photo" src="assets/img/xchange-logo.webp" alt="XchanGe" onerror="this.style.display=\'none\'">' +
+        '<span class="e2ee-byline-names"><span class="e2ee-byline-name">XchanGe</span>' +
+        '<span class="e2ee-byline-handle">@XchanGe</span></span>' +
+        '<span class="e2ee-badge-pill"><span class="e2ee-badge-xg">XG</span> Diamant</span>';
+      thread.appendChild(byline);
+      var box = el("div", "e2ee-messages");
+      var bubble = el("div", "e2ee-bubble e2ee-bubble-them");
+      if (welcome.textFr) bubble.appendChild(el("p", "e2ee-bubble-text", welcome.textFr));
+      if (welcome.textEn) bubble.appendChild(el("p", "e2ee-bubble-text", welcome.textEn));
+      bubble.appendChild(el("p", "e2ee-bubble-meta",
+        new Date(welcome.ts).toLocaleString("fr-CA") + " — Message automatique de XchanGe"));
+      box.appendChild(bubble);
+      thread.appendChild(box);
+      thread.appendChild(el("p", "e2ee-thread-note",
+        "Message système de XchanGe, envoyé automatiquement à votre inscription. Vous ne pouvez pas répondre au compte système."));
+      renderContacts();
+      return;
+    }
     if (!identity) {
       thread.appendChild(el("p", "e2ee-thread-locked",
         "Verrouillé : déverrouillez votre clé ci-dessus pour lire et envoyer des messages."));
@@ -640,6 +730,10 @@
           return;
         }
       }
+      if (handle.toLowerCase() === SYSTEM_HANDLE.toLowerCase()) {
+        setStatus("Le compte système XchanGe ne reçoit pas de messages — il envoie seulement le message de bienvenue automatique.");
+        return;
+      }
       var contacts = loadContacts();
       if (contacts.indexOf(handle) === -1) {
         contacts.push(handle);
@@ -686,6 +780,10 @@
       try { FamePin.onLogout(lockIdentity); } catch (e) {}
     }
     document.addEventListener("fame-pin-logout", lockIdentity);
+    /* Message de bienvenue (v1.1.0) : s'il arrive pendant que la page
+       est déjà ouverte (inscription dans la boîte de connexion), la
+       conversation @XchanGe apparaît dans la liste sans recharger. */
+    document.addEventListener("xchange:bienvenue", function () { renderContacts(); });
     renderAll();
   }
 

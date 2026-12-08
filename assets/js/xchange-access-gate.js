@@ -71,6 +71,14 @@
  * petit lien comme les autres — il appelle toujours pin.logout()).
  * Connexion obligatoire, comptes unifiés, déconnexion auto 1 h,
  * jamais de blocage « déjà connecté » : inchangés.
+ * v1.6.1 (8 déc. 2026) : NOUVEAUX UTILISATEURS, PREMIER MOIS GRATUIT
+ * (Steve) — à la création du compte (événement fame-pin:pins-set avec
+ * created=true, fin de l'inscription), la date d'inscription est
+ * enregistrée en local (« xchange-account-registered-at-v1 ») : c'est
+ * elle qui déclenche la visibilité maximale du premier mois dans
+ * l'algorithme du fil (xchange-feed-algorithm.js v1.1.0). Enregistrée
+ * une seule fois — jamais écrasée ensuite. Le serveur reste la source
+ * de vérité (accounts.created_at) quand le backend livrera les routes.
  * - La boîte de connexion flottante s'ouvre AUTOMATIQUEMENT à l'ouverture
  *   de la page quand l'utilisateur n'est pas connecté / compte non vérifié.
  * - Connexion OBLIGATOIRE, SANS CONTOURNEMENT : aucun bouton « Passer »,
@@ -576,6 +584,23 @@
       } else if (tries > 40) { clearInterval(timer); lock("server-down"); }
     }, 500);
     document.addEventListener("fame-pin:login", function () { resetPasswordEye(); setTimeout(function () { verify(true); }, 300); });
+    /* v1.6.1 — NOUVEAUX UTILISATEURS, PREMIER MOIS GRATUIT (Steve,
+       8 déc. 2026) : à la création du compte (PIN définis pour la
+       première fois, fin de l'inscription), on enregistre la date
+       d'inscription en local — une seule fois, jamais écrasée. C'est
+       cette date qui donne la visibilité maximale du premier mois dans
+       l'algorithme du fil. Sans elle, pas de boost (on n'invente rien).
+       Le serveur (accounts.created_at) deviendra la source de vérité. */
+    document.addEventListener("fame-pin:pins-set", function (ev) {
+      try {
+        if (!ev || !ev.detail || ev.detail.created !== true) return;
+        if (typeof window === "undefined" || !window.localStorage) return;
+        var key = "xchange-account-registered-at-v1";
+        if (!window.localStorage.getItem(key)) {
+          window.localStorage.setItem(key, String(Date.now()));
+        }
+      } catch (e) { /* stockage indisponible : pas de date locale */ }
+    });
     document.addEventListener("fame-pin:logout", function () {
       var td = trusted();
       if (td && td.handleLogoutEvent()) { setTimeout(function () { verify(true); }, 400); return; } // appareil de confiance : la déconnexion est annulée, on revérifie

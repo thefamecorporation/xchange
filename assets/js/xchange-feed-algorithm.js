@@ -1,4 +1,19 @@
-/* XchanGe — Algorithme du fil d'actualité par badge v1.0.0 (7 déc. 2026).
+/* XchanGe — Algorithme du fil d'actualité par badge v1.1.0 (8 déc. 2026).
+ *
+ * v1.1.0 — NOUVEAUX UTILISATEURS, PREMIER MOIS GRATUIT (Steve, 8 déc. 2026) :
+ *   pendant le premier mois après son inscription (30 jours), les posts
+ *   d'un nouvel utilisateur apparaissent sur TOUS les fils d'actualités
+ *   gratuitement — visibilité maximale, comme un badge Diamant temporaire
+ *   (Pour vous, Abonnements et Tendances, abonnés ou non). Après 30 jours,
+ *   l'algorithme régulier par badge reprend. La date d'inscription vient
+ *   du post (authorRegisteredAt, fourni par le serveur) ou, en démo locale,
+ *   de window.XchanGeAccounts.getRegisteredAt(handle) ou de la clé
+ *   localStorage « xchange-account-registered-at-v1 » (enregistrée par le
+ *   gate à la création du compte, événement fame-pin:pins-set created).
+ *   Sans date d'inscription connue : PAS de boost — on n'invente rien,
+ *   l'algorithme régulier s'applique. Le plafond anti-noyade des diamants
+ *   (max 3 dans le top 10) s'applique aussi aux nouveaux utilisateurs,
+ *   pour qu'ils ne noient pas le fil.
  *
  * Modèle AUTO-STRUCTURÉ : le fil se reconstruit seul à chaque affichage,
  * à partir d'une seule table de règles (BADGE_REACH). Aucune curation
@@ -50,7 +65,9 @@
  *
  * FORME DES DONNÉES :
  *   post = { id, authorHandle, badge?, text, createdAt (ms ou ISO),
- *            likes?, reposts?, replies? (nombre ou tableau) }
+ *            likes?, reposts?, replies? (nombre ou tableau),
+ *            authorRegisteredAt? (ms ou ISO — date d'inscription de
+ *            l'auteur, fournie par le serveur), authorIsNew? (bool) }
  *   viewer = { handle?, following?: [identifiants], isCreator?: bool }
  *   tab = "pour-vous" | "abonnements" | "tendances"
  * Exposé via window.XchanGeFeedAlgorithm (navigateur) et module.exports (Node).
@@ -58,7 +75,13 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
+
+  /* Nouveaux utilisateurs (Steve, 8 déc. 2026) : visibilité maximale
+     gratuite pendant le premier mois après l'inscription. */
+  var NEW_USER_DAYS = 30;
+  var NEW_USER_WINDOW_MS = NEW_USER_DAYS * 24 * 3600000;
+  var NEW_USER_STORAGE_KEY = "xchange-account-registered-at-v1";
 
   /* --- Table des règles : UNE seule source de vérité --- */
   var BADGE_REACH = {
@@ -161,6 +184,70 @@
     return "white";
   }
 
+  /* Date d'inscription de l'auteur d'un post (ms depuis l'époque).
+     Ordre des sources : 1) champ du post (authorRegisteredAt, fourni
+     par le serveur — Kit1 : accounts.created_at) et ses alias ;
+     2) registre des comptes window.XchanGeAccounts.getRegisteredAt ;
+     3) en démo locale, la date enregistrée par le gate à la création
+     du compte de CE navigateur (« vous »). 0 = inconnue : sans date,
+     pas de boost nouveau compte — on n'invente rien. */
+  function parseMs(value) {
+    if (value === undefined || value === null || value === "") return 0;
+    var ms = (typeof value === "number") ? value : Date.parse(value);
+    return isNaN(ms) ? 0 : ms;
+  }
+
+  function authorRegisteredAt(post) {
+    if (!post) return 0;
+    var ms = parseMs(post.authorRegisteredAt) || parseMs(post.authorJoinedAt) ||
+      parseMs(post.authorCreatedAt);
+    if (ms) return ms;
+    var handle = post.authorHandle || post.author || post.handle;
+    if (typeof window !== "undefined" && window.XchanGeAccounts &&
+        typeof window.XchanGeAccounts.getRegisteredAt === "function") {
+      try { ms = parseMs(window.XchanGeAccounts.getRegisteredAt(handle)); if (ms) return ms; } catch (e) {}
+    }
+    if (typeof window !== "undefined" && normalizeHandle(handle) === "vous") {
+      try {
+        var stored = window.localStorage && window.localStorage.getItem(NEW_USER_STORAGE_KEY);
+        ms = parseMs(stored);
+        if (ms) return ms;
+      } catch (e) { /* stockage indisponible : pas de date locale */ }
+    }
+    return 0;
+  }
+
+  /* Nouvel utilisateur : inscrit depuis moins de 30 jours (premier
+     mois, gratuit). Un drapeau explicite authorIsNew sur le post prime
+     (le serveur peut le poser) ; sinon c'est la date qui décide. */
+  function isNewUser(post, now) {
+    if (!post) return false;
+    if (post.authorIsNew === true) return true;
+    if (post.authorIsNew === false) return false;
+    now = now || Date.now();
+    var registered = authorRegisteredAt(post);
+    if (!registered) return false;
+    var age = now - registered;
+    return age >= 0 && age < NEW_USER_WINDOW_MS;
+  }
+
+  /* Jours restants de visibilité gratuite (0 si le mois est fini). */
+  function newUserDaysLeft(post, now) {
+    if (!post) return 0;
+    if (post.authorIsNew === true && !authorRegisteredAt(post)) return NEW_USER_DAYS;
+    now = now || Date.now();
+    var registered = authorRegisteredAt(post);
+    if (!registered) return 0;
+    var left = Math.ceil((registered + NEW_USER_WINDOW_MS - now) / 86400000);
+    return left > 0 ? left : 0;
+  }
+
+  /* Badge effectif : diamant temporaire pour un nouvel utilisateur,
+     sinon le badge réel du compte. */
+  function effectiveBadge(post, now) {
+    return isNewUser(post, now) ? "diamond" : getBadge(post);
+  }
+
   function replyCount(post) {
     if (!post) return 0;
     if (Array.isArray(post.replies)) return post.replies.length;
@@ -204,7 +291,7 @@
   /* Score déterministe d'un post pour un lecteur donné. */
   function scorePost(post, viewer, now) {
     now = now || Date.now();
-    var badge = getBadge(post);
+    var badge = effectiveBadge(post, now);
     var rule = BADGE_REACH[badge];
     var eng = engagement(post);
     var age = ageHours(post, now);
@@ -214,7 +301,7 @@
     if (isOwnPost(post, viewer)) score += 5;
     var velocity = eng / Math.max(1, age);
     var trend = velocity * (rule.weight / 50);
-    return { badge: badge, score: score, trend: trend, engagement: eng, ageHours: age, freshness: freshness };
+    return { badge: badge, isNew: isNewUser(post, now), score: score, trend: trend, engagement: eng, ageHours: age, freshness: freshness };
   }
 
   /* Portée d'un post pour un lecteur : où il a le droit d'apparaître. */
@@ -233,6 +320,21 @@
       return { badge: badge, pourVous: true, abonnements: true, tendances: true,
         reason: "own", reasonFr: "Votre propre publication.",
         reasonEn: "Your own post." };
+    }
+
+    /* NOUVEAU COMPTE, PREMIER MOIS GRATUIT (Steve, 8 déc. 2026) :
+       visibilité maximale sur tous les fils, comme un diamant
+       temporaire — abonnés ou non, Pour vous, Abonnements, Tendances.
+       Après 30 jours, l'algorithme régulier par badge reprend. */
+    if (isNewUser(post, now)) {
+      var daysLeft = newUserDaysLeft(post, now);
+      return { badge: "diamond", isNew: true, newUserDaysLeft: daysLeft,
+        pourVous: true, abonnements: true, tendances: true, discovery: true,
+        reason: "new-user",
+        reasonFr: "Nouveau compte — visibilité gratuite pendant le premier mois" +
+          (daysLeft > 0 ? " (" + daysLeft + " jour" + (daysLeft > 1 ? "s" : "") + " restant" + (daysLeft > 1 ? "s" : "") + ")." : "."),
+        reasonEn: "New account — free visibility during the first month" +
+          (daysLeft > 0 ? " (" + daysLeft + " day" + (daysLeft > 1 ? "s" : "") + " left)." : ".") };
     }
 
     /* Abonnements : suivi, ou diamant (partout, même sans abonnement). */
@@ -289,12 +391,17 @@
     var aud = audienceFor(post, viewer, now);
     var langEn = false;
     try { langEn = typeof document !== "undefined" && document.documentElement && document.documentElement.lang === "en"; } catch (e) {}
-    var badgeLabel = langEn ? BADGE_REACH[s.badge].labelEn : BADGE_REACH[s.badge].labelFr;
+    /* Libellé du VRAI badge du compte (pas du diamant temporaire) :
+       un nouveau compte blanc reste blanc, avec visibilité Diamant
+       temporaire pendant son premier mois gratuit. */
+    var realBadge = getBadge(post);
+    var badgeLabel = langEn ? BADGE_REACH[realBadge].labelEn : BADGE_REACH[realBadge].labelFr;
     var why = langEn ? aud.reasonEn : aud.reasonFr;
     var text = (langEn ? "Shown because: " : "Affiché parce que : ") + why +
       " — " + badgeLabel + " · score " + Math.round(s.score) +
       " · engagement " + s.engagement;
-    return { badge: s.badge, score: s.score, trend: s.trend, engagement: s.engagement, text: text };
+    if (s.isNew) text += langEn ? " · new account, first month free (temporary Diamond visibility)" : " · nouveau compte, premier mois gratuit (visibilité Diamant temporaire)";
+    return { badge: s.badge, isNew: s.isNew, score: s.score, trend: s.trend, engagement: s.engagement, text: text };
   }
 
   /* Déduplication : même auteur + même texte à moins de 24 h -> plus récent. */
@@ -355,7 +462,7 @@
     var kept = [];
     var deferred = [];
     top.forEach(function (p) {
-      var badge = getBadge(p);
+      var badge = effectiveBadge(p, now);
       var max = BADGE_REACH[badge].maxPerTop10;
       var author = normalizeHandle(p.authorHandle || p.author || p.handle);
       counts[author] = counts[author] || 0;
@@ -375,7 +482,7 @@
       for (var i = 0; i < Math.min(10, ordered.length); i++) {
         var a = normalizeHandle(ordered[i].authorHandle || ordered[i].author || ordered[i].handle);
         seen[a] = (seen[a] || 0) + 1;
-        if (seen[a] > BADGE_REACH[getBadge(ordered[i])].maxPerTop10) { excessIdx = i; break; }
+        if (seen[a] > BADGE_REACH[effectiveBadge(ordered[i], now)].maxPerTop10) { excessIdx = i; break; }
       }
       if (excessIdx === -1) break;
       var excessAuthor = normalizeHandle(ordered[excessIdx].authorHandle || ordered[excessIdx].author || ordered[excessIdx].handle);
@@ -420,19 +527,23 @@
   function reachSummary(post, now) {
     now = now || Date.now();
     var badge = getBadge(post);
-    var rule = BADGE_REACH[badge];
+    var isNew = isNewUser(post, now);
+    var rule = BADGE_REACH[isNew ? "diamond" : badge];
     var eng = engagement(post);
     var age = ageHours(post, now);
-    var discovery = rule.nonFollowers ||
+    var discovery = isNew || rule.nonFollowers ||
       (rule.discoveryNeedsEngagement > 0 && eng >= rule.discoveryNeedsEngagement) ||
       (rule.discoveryMaxAgeHours !== null && age <= rule.discoveryMaxAgeHours);
     return {
       badge: badge,
+      isNew: isNew,
+      newUserDaysLeft: isNew ? newUserDaysLeft(post, now) : 0,
       followers: true,
       nonFollowersDiscovery: discovery,
       pourVous: true,
-      tendances: (badge === "diamond" || badge === "gold") ? true : eng >= (rule.tendancesNeedsEngagement || 0),
-      reachFr: rule.reachFr, reachEn: rule.reachEn
+      tendances: (badge === "diamond" || badge === "gold" || isNew) ? true : eng >= (rule.tendancesNeedsEngagement || 0),
+      reachFr: isNew ? "Nouveau compte — visible partout gratuitement pendant le premier mois, puis algorithme régulier." : rule.reachFr,
+      reachEn: isNew ? "New account — visible everywhere free during the first month, then the regular algorithm." : rule.reachEn
     };
   }
 
@@ -441,7 +552,14 @@
     BADGE_REACH: BADGE_REACH,
     BREAKOUT_ENGAGEMENT: BREAKOUT_ENGAGEMENT,
     MAX_AGE_DAYS_DISCOVERY: MAX_AGE_DAYS_DISCOVERY,
+    NEW_USER_DAYS: NEW_USER_DAYS,
+    NEW_USER_WINDOW_MS: NEW_USER_WINDOW_MS,
+    NEW_USER_STORAGE_KEY: NEW_USER_STORAGE_KEY,
     getBadge: getBadge,
+    authorRegisteredAt: authorRegisteredAt,
+    isNewUser: isNewUser,
+    newUserDaysLeft: newUserDaysLeft,
+    effectiveBadge: effectiveBadge,
     engagement: engagement,
     ageHours: ageHours,
     scorePost: scorePost,
