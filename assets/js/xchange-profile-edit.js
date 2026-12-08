@@ -1,9 +1,11 @@
 /* ==========================================================================
-   XchanGe — Édition du profil v1.0.0 (8 déc. 2026)
+   XchanGe — Édition du profil v1.1.0 (8 déc. 2026)
    Steve peut modifier TOUTES les informations de son profil :
-   photo, nom, identifiant, biographie, ville actuelle, date de naissance,
-   numéro de téléphone, site Web et liens vers d'autres réseaux sociaux.
-   Les champs vides restent vides : rien n'est inventé.
+   photo de couverture, photo, nom, identifiant, biographie, ville
+   actuelle, date de naissance, numéro de téléphone, site Web et liens
+   vers d'autres réseaux sociaux. L'affichage du profil (couverture,
+   photo ronde, nom, infos, publications) est dans profils.html +
+   xchange-pages.css. Les champs vides restent vides : rien n'est inventé.
    Sauvegarde locale seulement (localStorage, ce navigateur) — comme les
    publications, le backend serveur qui synchronisera les profils est à
    venir (Kit1). L'identifiant est vérifié avec XchanGeHandles.checkHandle
@@ -22,10 +24,10 @@
   var MAX_PHOTO_BYTES = 2 * 1024 * 1024;
   var MAX_PHOTO_PX = 320;
 
-  var FIELDS = ["name", "handle", "bio", "photo", "city", "birthdate", "phone", "website"];
+  var FIELDS = ["name", "handle", "bio", "photo", "cover", "city", "birthdate", "phone", "website"];
 
   function blankProfile() {
-    return { name: "", handle: "", bio: "", photo: "", city: "", birthdate: "",
+    return { name: "", handle: "", bio: "", photo: "", cover: "", city: "", birthdate: "",
       phone: "", website: "", social: ["", "", ""] };
   }
 
@@ -105,14 +107,16 @@
       if (s && !validUrl(s)) errors["social" + i] = "Lien invalide : commencez par https://.";
     });
     if (p.photo && p.photo.length > 400000) errors.photo = "Photo trop lourde : choisissez une image plus petite.";
+    if (p.cover && p.cover.length > 400000) errors.cover = "Photo de couverture trop lourde : choisissez une image plus petite.";
     return { ok: Object.keys(errors).length === 0, errors: errors };
   }
 
-  /* Photo : fichier -> data URL JPEG 320 px max (évite de remplir le stockage). */
-  function fileToPhoto(file, done) {
+  /* Photo : fichier -> data URL JPEG (avatar 320 px max, couverture 1280 px max). */
+  function fileToPhoto(file, done, maxPx) {
     if (!file) { done(null, null); return; }
     if (file.size > MAX_PHOTO_BYTES) { done(null, "Fichier trop lourd : 2 Mo maximum."); return; }
     if (!/^image\//.test(file.type || "")) { done(null, "Choisissez un fichier image."); return; }
+    var limit = maxPx || MAX_PHOTO_PX;
     var reader = new FileReader();
     reader.onerror = function () { done(null, "Impossible de lire cette image."); };
     reader.onload = function () {
@@ -120,7 +124,7 @@
       img.onerror = function () { done(null, "Impossible de lire cette image."); };
       img.onload = function () {
         try {
-          var scale = Math.min(1, MAX_PHOTO_PX / Math.max(img.width, img.height));
+          var scale = Math.min(1, limit / Math.max(img.width, img.height));
           var c = document.createElement("canvas");
           c.width = Math.max(1, Math.round(img.width * scale));
           c.height = Math.max(1, Math.round(img.height * scale));
@@ -145,12 +149,21 @@
     var card = document.getElementById("my-profile-card");
     if (!card) return;
     var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v || ""; };
-    set("my-profile-name", p.name);
+    /* Le nom est dans un h3 avec data-fr : on retire ces attributs une
+       fois le nom affiché, sinon la bascule FR/EN l'écraserait. */
+    var nameEl = document.getElementById("my-profile-name");
+    if (nameEl) {
+      nameEl.textContent = p.name || t("Votre profil", "Your profile");
+      nameEl.removeAttribute("data-fr");
+      nameEl.removeAttribute("data-en");
+    }
     set("my-profile-handle", p.handle ? "@" + p.handle : "");
     set("my-profile-bio", p.bio);
     set("my-profile-city", p.city);
     set("my-profile-birthdate", p.birthdate);
     set("my-profile-phone", p.phone);
+    var cover = document.getElementById("my-profile-cover");
+    if (cover) { cover.src = p.cover || ""; cover.hidden = !p.cover; }
     var site = document.getElementById("my-profile-website");
     if (site) { site.textContent = p.website || ""; site.href = p.website || ""; }
     var social = document.getElementById("my-profile-social");
@@ -194,24 +207,61 @@
     if (city) city.textContent = p.city || "";
     var phone = document.getElementById("creator-phone");
     if (phone) phone.textContent = p.phone || "";
+    var cover = document.getElementById("creator-cover");
+    if (cover) { cover.src = p.cover || ""; cover.hidden = !p.cover; }
+  }
+
+  /* « Mes publications » : les posts locaux de ce navigateur, sur le profil. */
+  function renderMyPosts() {
+    var list = document.getElementById("my-profile-posts-list");
+    if (!list) return;
+    var empty = document.getElementById("my-profile-posts-empty");
+    var posts = [];
+    try { posts = JSON.parse(localStorage.getItem("xchange-local-posts-v1") || "[]"); } catch (e) { posts = []; }
+    if (!Array.isArray(posts)) posts = [];
+    list.innerHTML = "";
+    if (empty) empty.hidden = posts.length > 0;
+    posts.slice(0, 20).forEach(function (p) {
+      var art = document.createElement("article");
+      art.className = "profile-post-item";
+      var txt = document.createElement("p");
+      txt.className = "profile-post-text";
+      txt.textContent = p.text || "";
+      art.appendChild(txt);
+      if (Array.isArray(p.media) && p.media.length && p.media[0].src) {
+        var thumb = document.createElement(p.media[0].type === "video" ? "video" : "img");
+        thumb.className = "profile-post-thumb";
+        thumb.src = p.media[0].src;
+        if (p.media[0].type === "video") { thumb.muted = true; thumb.preload = "metadata"; }
+        art.appendChild(thumb);
+      }
+      var when = document.createElement("time");
+      when.textContent = p.date || "";
+      art.appendChild(when);
+      list.appendChild(art);
+    });
   }
 
   function fillForm(form, p) {
     var set = function (name, v) { var el = form.querySelector('[name="' + name + '"]'); if (el) el.value = v || ""; };
     set("name", p.name); set("handle", p.handle); set("bio", p.bio);
     set("photoUrl", p.photo && p.photo.indexOf("data:") !== 0 ? p.photo : "");
+    set("coverUrl", p.cover && p.cover.indexOf("data:") !== 0 ? p.cover : "");
     set("city", p.city); set("birthdate", p.birthdate); set("phone", p.phone);
     set("website", p.website);
     ["social0", "social1", "social2"].forEach(function (n, i) { set(n, (p.social || [])[i]); });
     var preview = form.querySelector("[data-photo-preview]");
     if (preview) { preview.src = p.photo || ""; preview.hidden = !p.photo; }
+    var coverPreview = form.querySelector("[data-cover-preview]");
+    if (coverPreview) { coverPreview.src = p.cover || ""; coverPreview.hidden = !p.cover; }
   }
 
   function readForm(form) {
     var val = function (name) { var el = form.querySelector('[name="' + name + '"]'); return el ? el.value.trim() : ""; };
     var p = blankProfile();
     p.name = val("name"); p.handle = normalizeHandle(val("handle")); p.bio = val("bio");
-    p.photo = val("photoUrl"); p.city = val("city"); p.birthdate = val("birthdate");
+    p.photo = val("photoUrl"); p.cover = val("coverUrl");
+    p.city = val("city"); p.birthdate = val("birthdate");
     p.phone = val("phone"); p.website = val("website");
     p.social = [val("social0"), val("social1"), val("social2")];
     return p;
@@ -234,13 +284,16 @@
     if (mine) renderMyProfile(mine);
     var creator = load(CREATOR_KEY);
     if (creator) renderCreatorOverrides(creator);
+    renderMyPosts();
 
     var openBtn = document.getElementById("edit-my-profile-btn");
     var creatorBtn = document.getElementById("edit-creator-profile-btn");
     var cancelBtn = document.getElementById("profile-edit-cancel");
     var clearBtn = document.getElementById("profile-edit-clear");
     var fileInput = form.querySelector('[name="photoFile"]');
+    var coverInput = form.querySelector('[name="coverFile"]');
     var preview = form.querySelector("[data-photo-preview]");
+    var coverPreview = form.querySelector("[data-cover-preview]");
 
     function openEditor(which) {
       scope = which;
@@ -249,7 +302,7 @@
         ? t("Modifier le profil de Steve Fame", "Edit Steve Fame's profile")
         : t("Modifier mon profil", "Edit my profile");
       if (which === "creator") {
-        var base = load(CREATOR_KEY) || { name: "Steve Fame", handle: "SteveFame", bio: "", photo: "", city: "", birthdate: "", phone: "", website: "", social: ["", "", ""] };
+        var base = load(CREATOR_KEY) || { name: "Steve Fame", handle: "SteveFame", bio: "", photo: "", cover: "", city: "", birthdate: "", phone: "", website: "", social: ["", "", ""] };
         fillForm(form, base);
       } else {
         fillForm(form, load(KEY) || blankProfile());
@@ -279,11 +332,23 @@
         say("");
       });
     });
+    if (coverInput) coverInput.addEventListener("change", function () {
+      var file = coverInput.files && coverInput.files[0];
+      fileToPhoto(file, function (dataUrl, err) {
+        if (err) { say(err, true); return; }
+        if (coverPreview) { coverPreview.src = dataUrl || ""; coverPreview.hidden = !dataUrl; }
+        var urlInput = form.querySelector('[name="coverUrl"]');
+        if (urlInput && dataUrl) urlInput.value = "";
+        form.dataset.coverData = dataUrl || "";
+        say("");
+      }, 1280);
+    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var p = readForm(form);
       if (form.dataset.photoData) p.photo = form.dataset.photoData;
+      if (form.dataset.coverData) p.cover = form.dataset.coverData;
       var checker = (typeof window !== "undefined" && window.XchanGeHandles) ? window.XchanGeHandles.checkHandle : null;
       var v = validateProfile(p, checker);
       if (!v.ok) {
@@ -296,7 +361,9 @@
       var key = scope === "creator" ? CREATOR_KEY : KEY;
       if (!save(key, p)) { say(t("Impossible d'enregistrer : stockage indisponible.", "Could not save: storage unavailable."), true); return; }
       form.dataset.photoData = "";
+      form.dataset.coverData = "";
       if (scope === "creator") renderCreatorOverrides(p); else renderMyProfile(p);
+      renderMyPosts();
       form.hidden = true;
       say(t("Profil enregistré dans ce navigateur.", "Profile saved in this browser."));
     });

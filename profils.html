@@ -65,14 +65,18 @@
   <section id="profils">
         <h2 data-fr="Profils" data-en="Profiles">Profils</h2>
         <p class="section-intro" data-fr="Créez votre profil : photo, biographie, liens et vos publications." data-en="Create your profile: photo, bio, links and your posts.">Créez votre profil : photo, biographie, liens et vos publications.</p>
-<div class="profile-card card" id="my-profile-card">
-          <img class="profile-photo" id="my-profile-photo" src="" alt="" hidden>
-          <h3 data-fr="Votre profil" data-en="Your profile">Votre profil</h3>
+<div class="profile-card card profile-hero-card" id="my-profile-card">
+          <div class="profile-cover"><img class="profile-cover-img" id="my-profile-cover" src="" alt="" hidden></div>
+          <div class="profile-identity">
+            <img class="profile-avatar" id="my-profile-photo" src="" alt="" hidden>
+            <div class="profile-identity-text">
+              <h3 class="profile-name" id="my-profile-name" data-fr="Votre profil" data-en="Your profile">Votre profil</h3>
+              <p class="profile-handle" id="my-profile-handle"></p>
+              <p class="profile-bio" id="my-profile-bio"></p>
+            </div>
+          </div>
           <div id="my-profile-filled" hidden>
-            <dl class="profile-fields">
-              <dt data-fr="Nom" data-en="Name">Nom</dt><dd id="my-profile-name"></dd>
-              <dt data-fr="Identifiant" data-en="Handle">Identifiant</dt><dd id="my-profile-handle"></dd>
-              <dt data-fr="Biographie" data-en="Bio">Biographie</dt><dd id="my-profile-bio"></dd>
+            <dl class="profile-fields profile-infos">
               <dt data-fr="Ville actuelle" data-en="Current city">Ville actuelle</dt><dd id="my-profile-city"></dd>
               <dt data-fr="Date de naissance" data-en="Date of birth">Date de naissance</dt><dd id="my-profile-birthdate"></dd>
               <dt data-fr="Téléphone" data-en="Phone">Téléphone</dt><dd id="my-profile-phone"></dd>
@@ -81,6 +85,12 @@
               <dt data-fr="Abonnés" data-en="Followers">Abonnés</dt><dd></dd>
               <dt data-fr="Abonnements" data-en="Following">Abonnements</dt><dd></dd>
             </dl>
+            <div class="profile-posts">
+              <h4 data-fr="Mes publications" data-en="My posts">Mes publications</h4>
+              <div id="my-profile-posts-list"></div>
+              <p class="note" id="my-profile-posts-empty" data-fr="Aucune publication pour l'instant." data-en="No posts yet.">Aucune publication pour l'instant.</p>
+              <p><a class="btn" href="fil.html" data-fr="Voir le fil" data-en="See the feed">Voir le fil</a></p>
+            </div>
           </div>
           <p class="note" id="my-profile-empty" data-fr="Aucun profil créé pour l'instant." data-en="No profile created yet.">Aucun profil créé pour l'instant.</p>
           <p><button type="button" class="btn" id="edit-my-profile-btn" data-fr="Modifier mon profil" data-en="Edit my profile">Modifier mon profil</button></p>
@@ -92,6 +102,12 @@
             <img class="profile-edit-photo-preview" data-photo-preview src="" alt="" hidden>
             <label for="pe-photo-url" data-fr="Ou adresse de la photo (URL)" data-en="Or photo address (URL)">Ou adresse de la photo (URL)</label>
             <input type="url" id="pe-photo-url" name="photoUrl" placeholder="https://">
+            <label for="pe-cover-file" data-fr="Photo de couverture" data-en="Cover photo">Photo de couverture</label>
+            <input type="file" id="pe-cover-file" name="coverFile" accept="image/*">
+            <img class="profile-edit-photo-preview" data-cover-preview src="" alt="" hidden>
+            <label for="pe-cover-url" data-fr="Ou adresse de la photo de couverture (URL)" data-en="Or cover photo address (URL)">Ou adresse de la photo de couverture (URL)</label>
+            <input type="url" id="pe-cover-url" name="coverUrl" placeholder="https://">
+
             <label for="pe-name" data-fr="Nom" data-en="Name">Nom</label>
             <input type="text" id="pe-name" name="name" maxlength="60" autocomplete="name">
             <label for="pe-handle" data-fr="Identifiant" data-en="Handle">Identifiant</label>
@@ -131,10 +147,14 @@
           </form>
         </div>
 
-        <div class="profile-card card profile-card--steve" id="creator-profile">
-          <img class="creator-photo" id="creator-photo-img" src="assets/img/stevefame-profile.jpg" alt="Photo de profil de Steve Fame (@SteveFame)" width="160" height="160">
-          <h3>@SteveFame <span class="badge badge-verified" data-fr="✓ Vérifié — Créateur" data-en="✓ Verified — Creator">✓ Vérifié — Créateur</span> <span class="badge badge-diamond" data-badge="diamond"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Créateur — Diamant" data-en="Creator — Diamond">Créateur — Diamant</span></span></h3>
-          <dl class="profile-fields">
+        <div class="profile-card card profile-hero-card profile-card--steve" id="creator-profile">
+          <div class="profile-cover"><img class="profile-cover-img" id="creator-cover" src="" alt="" hidden></div>
+          <div class="profile-identity">
+                      <img class="profile-avatar creator-photo" id="creator-photo-img" src="assets/img/stevefame-profile.jpg" alt="Photo de profil de Steve Fame (@SteveFame)" width="160" height="160">
+          <h3 class="profile-name">@SteveFame <span class="badge badge-verified" data-fr="✓ Vérifié — Créateur" data-en="✓ Verified — Creator">✓ Vérifié — Créateur</span> <span class="badge badge-diamond" data-badge="diamond"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Créateur — Diamant" data-en="Creator — Diamond">Créateur — Diamant</span></span></h3>
+            <p class="profile-bio" id="creator-bio"></p>
+            </div>
+          <dl class="profile-fields profile-infos">
             <dt data-fr="Identifiant" data-en="Handle">Identifiant</dt><dd>@SteveFame</dd>
             <dt data-fr="Nom" data-en="Name">Nom</dt><dd id="creator-name">Steve Fame</dd>
             <dt data-fr="Statut" data-en="Status">Statut</dt><dd data-fr="Réservé à Steve — compte créateur" data-en="Reserved for Steve — creator account">Réservé à Steve — compte créateur</dd>
@@ -142,7 +162,6 @@
             <dt data-fr="Fondateur de" data-en="Founder of">Fondateur de</dt><dd>The Fame Corporation, Fame Software, R3R Production</dd>
             <dt data-fr="Membre depuis" data-en="Member since">Membre depuis</dt><dd data-fr="7 décembre 2026" data-en="December 7, 2026">7 décembre 2026</dd>
             <dt data-fr="Compte" data-en="Account">Compte</dt><dd data-fr="Compte créateur local (démo) — vérification serveur à venir" data-en="Local creator account (demo) — server verification coming soon">Compte créateur local (démo) — vérification serveur à venir</dd>
-            <dt data-fr="Biographie" data-en="Bio">Biographie</dt><dd id="creator-bio"></dd>
             <dt data-fr="Ville actuelle" data-en="Current city">Ville actuelle</dt><dd id="creator-city"></dd>
             <dt data-fr="Téléphone" data-en="Phone">Téléphone</dt><dd id="creator-phone"></dd>
             <dt data-fr="Site Web" data-en="Website">Site Web</dt><dd><a id="creator-website" href="" rel="noopener"></a></dd>
