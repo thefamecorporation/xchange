@@ -78,7 +78,14 @@
      par Steve dans le même lot, était DÉJÀ bloqué — aucun ajout
      nécessaire pour lui. @Microsoft (« Microsoft »), ajouté par
      Steve dans le même lot, était DÉJÀ bloqué (COMPANY_NAMES) —
-     aucun ajout nécessaire pour lui non plus.
+     aucun ajout nécessaire pour lui non plus. @FBI ajouté
+     (WORLD_ORGANIZATION_NAMES, agence fédérale américaine) :
+     bloqué, badge bleu après vérification préalable approuvée par
+     Steve lui-même. Total bloqué : 2 185 → 2 186.
+   - Même jour, 8 déc. 2026 : @CIA ajouté (WORLD_ORGANIZATION_NAMES,
+     agence américaine Central Intelligence Agency) : bloqué,
+     badge bleu après vérification préalable approuvée par Steve
+     lui-même. Total bloqué : 2 186 → 2 187.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -1183,6 +1190,15 @@
   "CIJ",
   "Cour internationale de justice",
   "Interpol",
+  // @FBI — ordre de Steve, 8 déc. 2026 (même lot que les rappeurs
+  // US) : agence fédérale américaine (Federal Bureau of
+  // Investigation), bloquée, badge bleu après vérification
+  // préalable approuvée par Steve lui-même.
+  "FBI",
+  // @CIA — ordre de Steve, 8 déc. 2026 (même lot) : agence
+  // américaine (Central Intelligence Agency), bloquée, badge bleu
+  // après vérification préalable approuvée par Steve lui-même.
+  "CIA",
   "Commonwealth",
   "African Union",
   "Union africaine",
