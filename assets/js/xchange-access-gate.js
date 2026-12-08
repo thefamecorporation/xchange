@@ -18,6 +18,13 @@
  * appareil de confiance intact. La vérification des 2 PIN reste en deux
  * temps (courriel + mot de passe, puis PIN 1 + PIN 2 côte à côte) comme
  * l'exige le contrat serveur ; fame-pin.js n'est pas modifié.
+ * v1.5.1 (8 déc. 2026) : l'activité qui garde la session n'est plus
+ * seulement le clic et la touche — la molette / le défilement, la saisie
+ * et le collage comptent aussi. Un utilisateur qui lit et fait défiler
+ * le fil, ou qui colle du texte, reste connecté : la session ne se ferme
+ * qu'après 1 h VRAIMENT sans interaction. Règle de Steve : session
+ * gardée tant que l'utilisateur interagit, déconnexion auto seulement
+ * après 1 h sans interaction, jamais avant.
  * - La boîte de connexion flottante s'ouvre AUTOMATIQUEMENT à l'ouverture
  *   de la page quand l'utilisateur n'est pas connecté / compte non vérifié.
  * - Connexion OBLIGATOIRE, SANS CONTOURNEMENT : aucun bouton « Passer »,
@@ -28,10 +35,12 @@
  *   Tout passe par FamePin (assets/fame-pin.js v1.1.1) : ce fichier ne fait que
  *   vérifier la session et verrouiller l'interface.
  * - DÉCONNEXION AUTOMATIQUE après 1 HEURE SANS UTILISATION (aucune activité :
- *   clic, touche, envoi). Tant qu'il y a utilisation, la session reste active
- *   sans limite côté client. Après 1 h sans utilisation : vraie déconnexion
- *   (FamePin.logout) + boîte de RECONNEXION MANUELLE. Aucune reconnexion
- *   automatique silencieuse n'est tentée.
+ *   clic, touche, molette / défilement, saisie, collage, envoi). Tant qu'il y a
+ *   utilisation, la session reste active sans limite côté client. Après 1 h
+ *   sans utilisation : vraie déconnexion (FamePin.logout) + boîte de
+ *   RECONNEXION MANUELLE. Aucune reconnexion automatique silencieuse n'est
+ *   tentée. La déconnexion n'a lieu qu'après 1 h sans interaction — jamais
+ *   pendant que l'utilisateur interagit, jamais avant l'heure.
  * - UNE SEULE CONNEXION par compte et par application : si le même compte
  *   essaie de se connecter une deuxième fois, la 2e connexion est REFUSÉE
  *   avec « Ce compte est déjà connecté sur cette application ». Garde-fou
@@ -53,7 +62,7 @@
  *   de l'onglet (dans la limite de la session serveur), pas de bouton
  *   Déconnexion, sur le téléphone enregistré de Steve seulement.
  *
- * LIMITE HONNÊTE (serveur actuel, v1.3.41) : les jetons FamePin vivent en
+ * LIMITE HONNÊTE (serveur actuel, v1.3.44) : les jetons FamePin vivent en
  * sessionStorage et les sessions serveur durent 15 MIN FIXES
  * (expires_in_seconds:900, sans rafraîchissement). Conséquences : (1) fermer
  * l'onglet efface le jeton, donc la reconnexion complète reste nécessaire
@@ -559,8 +568,15 @@
       if (window.FameTrustedDevice) FameTrustedDevice.maybeRefresh(); // appareil de confiance : rafraîchissement anticipé (404 tant que le backend ne l'offre pas)
       verify(false);
     }, 60000);
+    /* Activité qui garde la session (v1.5.1) : clic, touche, molette /
+       défilement, saisie et collage. Un utilisateur qui lit et fait
+       défiler le fil reste connecté : seule 1 h VRAIMENT sans interaction
+       déclenche la déconnexion automatique. */
     document.addEventListener("pointerdown", onActivity);
     document.addEventListener("keydown", onActivity);
+    document.addEventListener("wheel", onActivity, { passive: true });
+    document.addEventListener("input", onActivity);
+    document.addEventListener("paste", onActivity);
     ["composer", "handle-form"].forEach(function (id) {
       var form = $(id);
       if (form) form.addEventListener("submit", function (ev) { if (locked) { ev.preventDefault(); ev.stopPropagation(); openLogin(); } else touchActivity(true); }, true);
