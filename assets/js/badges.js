@@ -1,6 +1,8 @@
 /* XchanGe — Système de badges.
    - Steve, compte créateur @SteveFame = badge DIAMANT (◆).
-   - Les compagnies / entreprises vérifiées = badge OR (★).
+   - Les compagnies / entreprises vérifiées (hors produits de The Fame Corporation) = badge OR (★).
+   - Tous les comptes reliés aux produits de The Fame Corporation = badge DIAMANT (◆),
+     gratuitement (ordre de Steve, 7 déc. 2026) : leurs posts sont vus par tous.
    - Les célébrités vérifiées = badge OR (★) — même couleur, même niveau
      que les compagnies (switch du 7 déc. 2026, à la demande de Steve).
    - Les gouvernements = badge BLEU (⬢).
@@ -22,11 +24,11 @@
    Comptes LOCAUX (démo) : les profils sont affichés, mais il n'existe
    pas encore de vrais comptes serveur. Aucun mot de passe, aucun
    secret, aucune information sensible dans ce fichier.
-   PRODUITS DE STEVE — BADGES GRATUITS (7 déc. 2026, à la demande de
-   Steve) : tous les produits de The Fame Corporation / Fame Software /
-   R3R Production / XchanGe ont leurs badges GRATUITEMENT — diamant, or,
-   argent, bleu ou blanc selon leur catégorie, mais 0 $ dans tous les
-   cas. Voir STEVE_PRODUCTS, isSteveProduct() et priceForHandle() :
+   PRODUITS DE STEVE — BADGE DIAMANT GRATUIT (7 déc. 2026, ordre de
+   Steve) : tous les comptes reliés aux produits de The Fame Corporation
+   / Fame Software / R3R Production / XchanGe portent le badge DIAMANT,
+   gratuitement. Voir STEVE_PRODUCTS, isSteveProduct() et priceForHandle() :
+   le prix public (BADGE_PRICES) s'applique aux autres comptes seulement. Voir STEVE_PRODUCTS, isSteveProduct() et priceForHandle() :
    le prix public (BADGE_PRICES) s'applique aux autres comptes seulement.
    Ce module NE déverrouille RIEN et NE contourne PAS la boîte de
    connexion obligatoire. Fond noir seulement (styles dans fame.css). */
@@ -37,10 +39,10 @@
     diamond: {
       key: "diamond",
       symbol: "◆",
-      labelFr: "Créateur — Diamant",
-      labelEn: "Creator — Diamond",
-      titleFr: "Créateur — Badge diamant",
-      titleEn: "Creator — Diamond badge",
+      labelFr: "Diamant",
+      labelEn: "Diamond",
+      titleFr: "Badge diamant — vos posts sont vus par tous",
+      titleEn: "Diamond badge — your posts are seen by everyone",
       cssClass: "badge-diamond"
     },
     gold: {
@@ -90,16 +92,20 @@
   // - Argent 9,99 $/mois = Relay Pro 9,99 $/mois.
   // - Or 19,99 $/mois = WB1 Entreprise 19,99 $/mois.
   // - Bleu 24,99 $/mois = WB1 Premium 24,99 $/mois.
-  // - Diamant gratuit, réservé à Steve (@SteveFame, compte créateur) : pas à vendre.
+  // - Diamant disponible pour tous — prix public à confirmer par Steve
+  //   (aucun prix inventé : monthlyCad / annualCad = null → « À confirmer »).
+  //   Gratuit pour les produits de Steve (@SteveFame et les 15 autres
+  //   produits de The Fame Corporation). Avantage : vos posts sont vus
+  //   par tous, partout sur XchanGe (portée maximale, algorithme diamant).
   // - Blanc gratuit, inclus avec tout compte standard.
   // - PRODUITS DE STEVE GRATUITS : les prix ci-dessus s'appliquent aux
   //   autres comptes seulement. Pour un produit de Steve (voir
   //   STEVE_PRODUCTS / priceForHandle), le badge est gratuit, quel que
   //   soit son niveau (diamant, or, argent, bleu, blanc).
   var BADGE_PRICES = {
-    diamond: { key: "diamond", monthlyCad: 0, annualCad: 0, forSale: false,
-      noteFr: "Gratuit — réservé à Steve, compte créateur @SteveFame. Pas à vendre.",
-      noteEn: "Free — reserved for Steve, creator account @SteveFame. Not for sale." },
+    diamond: { key: "diamond", monthlyCad: null, annualCad: null, forSale: true,
+      noteFr: "Disponible pour tous — prix à confirmer par Steve. Gratuit pour les produits de The Fame Corporation. Avantage : vos posts sont vus par tous.",
+      noteEn: "Available to everyone — price to be confirmed by Steve. Free for The Fame Corporation products. Benefit: your posts are seen by everyone." },
     gold: { key: "gold", monthlyCad: 19.99, annualCad: 199.90, forSale: true,
       noteFr: "Compagnie ou célébrité vérifiée — vérification par Steve.",
       noteEn: "Verified company or celebrity — verification by Steve." },
@@ -115,6 +121,7 @@
   };
 
   function formatCad(amount) {
+    if (amount === null || amount === undefined) return lang() === "en" ? "To be confirmed" : "À confirmer";
     return amount === 0 ? "0 $" : amount.toFixed(2).replace(".", ",") + " $";
   }
 
@@ -127,6 +134,7 @@
     var p = BADGE_PRICES[badgeKey];
     if (!p) return "";
     var isEn = lang() === "en";
+    if (p.monthlyCad === null || p.monthlyCad === undefined) return isEn ? "To be confirmed" : "À confirmer";
     if (p.monthlyCad === 0) return isEn ? "Free" : "Gratuit";
     var amount = period === "annual" ? p.annualCad : p.monthlyCad;
     var per = period === "annual"
@@ -143,25 +151,26 @@
   // 7 applications (Relay, OMEGA AI, MarketPulse, Business Ultimum,
   // Bunkers OS Zeta, WB1, XchanGe), le label et ses 6 artistes
   // (Steve Fame, Fame Style, Chikas, El-Padré de la Cornus,
-  // King Cognac Bear, F.T.N.). Leurs badges sont gratuits, quel que
-  // soit le niveau (diamant, or, argent, bleu, blanc).
+  // King Cognac Bear, F.T.N.). Tous portent le badge DIAMANT,
+  // gratuitement (ordre de Steve, 7 déc. 2026) — leurs posts sont
+  // vus par tous, partout sur XchanGe (algorithme diamant).
   var STEVE_PRODUCTS = [
-    { handle: "thefamecorporation", name: "The Fame Corporation", badge: "gold" },
-    { handle: "famesoftware", name: "Fame Software", badge: "gold" },
-    { handle: "relay", name: "Relay", badge: "gold" },
-    { handle: "omegaai", name: "OMEGA AI", badge: "gold" },
-    { handle: "marketpulse", name: "MarketPulse", badge: "gold" },
-    { handle: "businessultimum", name: "Business Ultimum", badge: "gold" },
-    { handle: "bunkersoszeta", name: "Bunkers OS Zeta", badge: "gold" },
-    { handle: "wb1", name: "WB1", badge: "gold" },
-    { handle: "xchange", name: "XchanGe", badge: "gold" },
-    { handle: "r3rproduction", name: "R3R Production", badge: "gold" },
+    { handle: "thefamecorporation", name: "The Fame Corporation", badge: "diamond" },
+    { handle: "famesoftware", name: "Fame Software", badge: "diamond" },
+    { handle: "relay", name: "Relay", badge: "diamond" },
+    { handle: "omegaai", name: "OMEGA AI", badge: "diamond" },
+    { handle: "marketpulse", name: "MarketPulse", badge: "diamond" },
+    { handle: "businessultimum", name: "Business Ultimum", badge: "diamond" },
+    { handle: "bunkersoszeta", name: "Bunkers OS Zeta", badge: "diamond" },
+    { handle: "wb1", name: "WB1", badge: "diamond" },
+    { handle: "xchange", name: "XchanGe", badge: "diamond" },
+    { handle: "r3rproduction", name: "R3R Production", badge: "diamond" },
     { handle: "stevefame", name: "Steve Fame", badge: "diamond" },
-    { handle: "famestyle", name: "Fame Style", badge: "gold" },
-    { handle: "chikas", name: "Chikas", badge: "gold" },
-    { handle: "elpadredelacornus", name: "El-Padré de la Cornus", badge: "gold" },
-    { handle: "kingcognacbear", name: "King Cognac Bear", badge: "gold" },
-    { handle: "ftn", name: "F.T.N.", badge: "gold" }
+    { handle: "famestyle", name: "Fame Style", badge: "diamond" },
+    { handle: "chikas", name: "Chikas", badge: "diamond" },
+    { handle: "elpadredelacornus", name: "El-Padré de la Cornus", badge: "diamond" },
+    { handle: "kingcognacbear", name: "King Cognac Bear", badge: "diamond" },
+    { handle: "ftn", name: "F.T.N.", badge: "diamond" }
   ];
 
   function getSteveProduct(handleOrName) {
@@ -181,8 +190,8 @@
   function priceForHandle(handle, badgeKey, period) {
     if (isSteveProduct(handle)) {
       return { key: badgeKey, monthlyCad: 0, annualCad: 0, forSale: false, freeForSteveProduct: true,
-        noteFr: "Gratuit — produit de Steve (The Fame Corporation / Fame Software / R3R Production / XchanGe).",
-        noteEn: "Free — Steve's product (The Fame Corporation / Fame Software / R3R Production / XchanGe)." };
+        noteFr: "Gratuit — produit de Steve (The Fame Corporation / Fame Software / R3R Production / XchanGe), badge diamant.",
+        noteEn: "Free — Steve's product (The Fame Corporation / Fame Software / R3R Production / XchanGe), diamond badge." };
     }
     return getBadgePrice(badgeKey);
   }
@@ -192,7 +201,8 @@
     return priceLabel(badgeKey, period);
   }
 
-  // Comptes de compagnies / entreprises vérifiées — badge or.
+  // Comptes de compagnies / entreprises vérifiées — badge diamant
+  // (produits de The Fame Corporation, ordre de Steve, 7 déc. 2026).
   // Ce sont les compagnies de l'écosystème Fame / R3R. Leurs
   // identifiants sont réservés : aucun autre compte ne peut les prendre.
   var COMPANY_ACCOUNTS = [
@@ -203,7 +213,7 @@
       type: "company",
       typeFr: "Compagnie",
       typeEn: "Company",
-      badge: "gold",
+      badge: "diamond",
       badgeFree: true, // produit de Steve : badge gratuit.
       verified: true,
       url: "https://thefamecorporation.github.io/thefamecorporation/",
@@ -217,7 +227,7 @@
       type: "company",
       typeFr: "Compagnie",
       typeEn: "Company",
-      badge: "gold",
+      badge: "diamond",
       badgeFree: true, // produit de Steve : badge gratuit.
       verified: true,
       url: "https://thefamecorporation.github.io/famesoftware/",
@@ -231,7 +241,7 @@
       type: "company",
       typeFr: "Compagnie",
       typeEn: "Company",
-      badge: "gold",
+      badge: "diamond",
       badgeFree: true, // produit de Steve : badge gratuit.
       verified: true,
       url: "https://thefamecorporation.github.io/r3rproduction/",
@@ -245,7 +255,7 @@
       type: "company",
       typeFr: "Compagnie",
       typeEn: "Company",
-      badge: "gold",
+      badge: "diamond",
       badgeFree: true, // produit de Steve : badge gratuit.
       verified: true,
       url: "https://thefamecorporation.github.io/xchange/",
@@ -522,9 +532,10 @@
     return b === "diamond" || b === "gold" || b === "blue" || b === "silver";
   }
 
-  // Badge d'un identifiant : "diamond" pour @SteveFame (créateur),
-  // "gold" pour un compte de compagnie vérifiée ou une célébrité
-  // vérifiée, "blue" pour un gouvernement, "silver" pour un utilisateur
+  // Badge d'un identifiant : "diamond" pour @SteveFame (créateur)
+  // et pour tout compte relié à un produit de The Fame Corporation,
+  // "gold" pour une célébrité vérifiée (hors produits de Steve),
+  // "blue" pour un gouvernement, "silver" pour un utilisateur
   // vérifié, "white" pour tout autre compte standard dont
   // l'identifiant est disponible, null si l'identifiant est bloqué,
   // réservé ou invalide.
@@ -535,7 +546,8 @@
       return "diamond";
     }
     if (normalize(handle) === "stevefame") return "diamond";
-    if (getCompanyByHandle(handle)) return "gold";
+    if (getSteveProduct(handle)) return "diamond";
+    if (getCompanyByHandle(handle)) return "diamond";
     if (isGovernmentAccount(handle)) return "blue";
     if (isVerifiedCelebrity(handle)) return "gold";
     if (isVerifiedUser(handle)) return "silver";
@@ -548,8 +560,9 @@
     if (!name) return null;
     var norm = normalize(name);
     if (norm === "stevefame" || norm === "stevepronovost" || name === "Steve Fame") return "diamond";
+    if (getSteveProduct(name)) return "diamond";
     for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
-      if (normalize(COMPANY_ACCOUNTS[i].name) === norm) return "gold";
+      if (normalize(COMPANY_ACCOUNTS[i].name) === norm) return "diamond";
     }
     for (var g = 0; g < GOVERNMENT_ACCOUNTS.length; g++) {
       if (normalize(GOVERNMENT_ACCOUNTS[g].name) === norm ||
@@ -586,10 +599,20 @@
       if (text.indexOf("@SteveFame") !== -1 || text.indexOf("Steve Fame") !== -1) {
         badgeKey = "diamond";
       } else {
+        for (var sp = 0; sp < STEVE_PRODUCTS.length; sp++) {
+          var prod = STEVE_PRODUCTS[sp];
+          if (text.toLowerCase().indexOf("@" + prod.handle) !== -1 || text.indexOf(prod.name) !== -1) {
+            badgeKey = "diamond";
+            break;
+          }
+        }
+        if (badgeKey) {
+          // produit Steve trouvé : on saute la recherche des autres badges
+        } else {
         for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
           var c = COMPANY_ACCOUNTS[i];
           if (text.indexOf(c.handle) !== -1 || text.indexOf(c.name) !== -1) {
-            badgeKey = "gold";
+            badgeKey = "diamond";
             break;
           }
         }
@@ -632,6 +655,7 @@
               break;
             }
           }
+        }
         }
       }
       if (!badgeKey) return;
@@ -738,7 +762,7 @@
       var name = document.createElement("h3");
       name.textContent = c.handle + " ";
       var badgeSpan = document.createElement("span");
-      badgeSpan.innerHTML = goldBadgeHTML();
+      badgeSpan.innerHTML = diamondBadgeHTML();
       if (badgeSpan.firstChild) name.appendChild(badgeSpan.firstChild);
       card.appendChild(name);
       var dl = document.createElement("dl");
@@ -746,7 +770,7 @@
       var rows = [
         { fr: "Nom", en: "Name", v: c.name },
         { fr: "Type", en: "Type", v: lang() === "en" ? c.typeEn : c.typeFr },
-        { fr: "Statut", en: "Status", v: lang() === "en" ? "Verified company — Gold badge" : "Compagnie vérifiée — Badge or" }
+        { fr: "Statut", en: "Status", v: lang() === "en" ? "The Fame Corporation product — Diamond badge" : "Produit de The Fame Corporation — Badge diamant" }
       ];
       rows.forEach(function (r) {
         var dt = document.createElement("dt");
