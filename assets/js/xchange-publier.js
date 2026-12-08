@@ -55,7 +55,7 @@
       date: new Date().toLocaleString(lang() === "en" ? "en-CA" : "fr-CA"),
       createdAt: Date.now(), authorHandle: "vous", badge: "white",
       liked: false, reposted: false, replies: [],
-      counts: { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0 },
+      counts: { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0, views: 0 },
       media: media || [] };
     /* Citation pure publiée telle quelle : on la lie à sa source pour
        qu'elle suive ses modifications (version unique). Si l'utilisateur

@@ -76,6 +76,11 @@
   var count = composer ? document.getElementById("char-count") : null;
   var KEY = "xchange-local-posts-v1";
   var posts = [];
+  /* Vues (8 déc. 2026, Steve) : posts déjà comptés dans cette lecture
+     (un chargement de la page) — un post compte 1 vue par lecture,
+     jamais plus, même après vote, republication ou modification. */
+  var __viewedInLoad = {};
+  var __viewsAdded = false;
   try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch (e) {} }
@@ -106,7 +111,7 @@
      interactions enregistrées dans ce navigateur (un seul vote par post
      et par navigateur, un seul choix à la fois ; une republication
      compte 1 pour la source). */
-  function emptyCounts() { return { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0 }; }
+  function emptyCounts() { return { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0, views: 0 }; }
   function ensurePostCounts(list) {
     var changed = false;
     list.forEach(function (p) {
@@ -118,7 +123,7 @@
         else if (p.liked) p.counts.like = 1;
         changed = true;
       } else {
-        ["like", "dislike", "sad", "angry", "repost"].forEach(function (k) {
+        ["like", "dislike", "sad", "angry", "repost", "views"].forEach(function (k) {
           if (typeof p.counts[k] !== "number" || p.counts[k] < 0) { p.counts[k] = 0; changed = true; }
         });
       }
@@ -218,7 +223,8 @@
       "<span class='post-stat' data-stat='dislike'>👎 <b>" + countNum(c.dislike) + "</b></span>" +
       "<span class='post-stat' data-stat='sad'>😢 <b>" + countNum(c.sad) + "</b></span>" +
       "<span class='post-stat' data-stat='angry'>😡 <b>" + countNum(c.angry) + "</b></span>" +
-      "<span class='post-stat' data-stat='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + " <b>" + countNum(c.repost) + "</b></span></p>";
+      "<span class='post-stat' data-stat='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + " <b>" + countNum(c.repost) + "</b></span>" +
+      "<span class='post-stat' data-stat='views'>👁 " + esc(t({ fr: "Vues", en: "Views" })) + " <b>" + countNum(c.views) + "</b></span></p>";
   }
   /* Défilement infini (8 déc. 2026, règle du 8 déc. 2026 : aucun doublon) :
      25 posts par bloc, en blocs successifs, tant qu'il reste des posts
@@ -281,6 +287,14 @@
     var visible = displayPosts(shown);
     var adSlot = 0;
     visible.forEach(function (p, i) {
+      /* Vues : +1 la première fois que le post s'affiche dans cette
+         lecture ; les réaffichages ne comptent pas. */
+      if (p && p.id && !__viewedInLoad[p.id]) {
+        __viewedInLoad[p.id] = true;
+        ensurePostCounts([p]);
+        p.counts.views = (p.counts.views || 0) + 1;
+        __viewsAdded = true;
+      }
       var art = document.createElement("article");
       art.className = "post";
       var why = "";
@@ -476,6 +490,8 @@
         feed.appendChild(slot);
       }
     });
+    /* Vues comptées dans cette lecture : on les sauve une fois. */
+    if (__viewsAdded) { __viewsAdded = false; save(); }
     if (visible.length < shown.length) {
       /* Il reste des posts non affichés : sentinelle du défilement
          infini — dès qu'elle entre dans la fenêtre, le bloc suivant

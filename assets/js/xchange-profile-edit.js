@@ -297,7 +297,7 @@
      Je n'aime pas / Triste / Fâché / Republier, affichés sous la barre
      rouge de chaque post. Même règle que sur le fil (fame.js) : local
      seulement, un seul vote par post et par navigateur. */
-  function emptyCounts() { return { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0 }; }
+  function emptyCounts() { return { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0, views: 0 }; }
   function ensurePostCounts(list) {
     var changed = false;
     list.forEach(function (p) {
@@ -308,7 +308,7 @@
         else if (p.liked) p.counts.like = 1;
         changed = true;
       } else {
-        ["like", "dislike", "sad", "angry", "repost"].forEach(function (k) {
+        ["like", "dislike", "sad", "angry", "repost", "views"].forEach(function (k) {
           if (typeof p.counts[k] !== "number" || p.counts[k] < 0) { p.counts[k] = 0; changed = true; }
         });
       }
@@ -395,7 +395,8 @@
       "<span class='post-stat' data-stat='dislike'>👎 <b>" + countNum(c.dislike) + "</b></span>" +
       "<span class='post-stat' data-stat='sad'>😢 <b>" + countNum(c.sad) + "</b></span>" +
       "<span class='post-stat' data-stat='angry'>😡 <b>" + countNum(c.angry) + "</b></span>" +
-      "<span class='post-stat' data-stat='repost'>" + esc(t("Republier", "Repost")) + " <b>" + countNum(c.repost) + "</b></span></p>";
+      "<span class='post-stat' data-stat='repost'>" + esc(t("Republier", "Repost")) + " <b>" + countNum(c.repost) + "</b></span>" +
+      "<span class='post-stat' data-stat='views'>👁 " + esc(t("Vues", "Views")) + " <b>" + countNum(c.views) + "</b></span></p>";
   }
 
   function profileBarHtml(p) {
@@ -587,6 +588,10 @@
     return art;
   }
 
+  /* Vues (8 déc. 2026, Steve) : comme sur le fil — 1 vue par lecture. */
+  var __viewedInLoad = {};
+  var __viewsAdded = false;
+
   function renderMyPosts() {
     var list = document.getElementById("my-profile-posts-list");
     if (!list) return;
@@ -595,8 +600,15 @@
     list.innerHTML = "";
     if (empty) empty.hidden = posts.length > 0;
     posts.slice(0, 20).forEach(function (p, i) {
+      if (p && p.id && !__viewedInLoad[p.id]) {
+        __viewedInLoad[p.id] = true;
+        ensurePostCounts([p]);
+        p.counts.views = (p.counts.views || 0) + 1;
+        __viewsAdded = true;
+      }
       list.appendChild(renderProfilePost(p, i));
     });
+    if (__viewsAdded) { __viewsAdded = false; savePosts(posts); }
   }
 
   function fillForm(form, p) {
