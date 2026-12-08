@@ -54,7 +54,9 @@
     var post = { id: newPostId(), text: String(text == null ? "" : text),
       date: new Date().toLocaleString(lang() === "en" ? "en-CA" : "fr-CA"),
       createdAt: Date.now(), authorHandle: "vous", badge: "white",
-      liked: false, reposted: false, replies: [], media: media || [] };
+      liked: false, reposted: false, replies: [],
+      counts: { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0 },
+      media: media || [] };
     /* Citation pure publiée telle quelle : on la lie à sa source pour
        qu'elle suive ses modifications (version unique). Si l'utilisateur
        a retouché le texte, pas de lien : c'est son propre post. */
@@ -251,6 +253,37 @@
     fab.appendChild(fabTxt);
     document.body.appendChild(fab);
 
+    /* Bouton Publier dans la barre d'onglets (8 déc. 2026, Steve :
+       capture 6677_33_e7ip.jpg — le bouton flottant chevauchait la barre
+       rouge des posts sur mobile). Sur cellulaire, Publier est ancré
+       dans la barre du bas : les posts ne passent jamais dessous et le
+       bouton flottant est masqué par CSS dès que ce bouton existe
+       (classe has-publish-tab sur <html>). Sur ordinateur, la barre
+       d'onglets est cachée et le bouton flottant reste. Si la barre
+       est absente, le bouton flottant reste visible (filet de sécurité). */
+    var tabbar = document.querySelector(".mobile-tabbar");
+    var tabBtn = null;
+    if (tabbar) {
+      tabBtn = document.createElement("button");
+      tabBtn.type = "button";
+      tabBtn.className = "publish-tab-btn";
+      tabBtn.setAttribute("aria-label", t("Publier", "Post"));
+      var tabIco = document.createElement("span");
+      tabIco.className = "publish-tab-ico";
+      tabIco.setAttribute("aria-hidden", "true");
+      tabIco.textContent = "＋";
+      tabBtn.appendChild(tabIco);
+      var tabTxt = document.createElement("span");
+      tabTxt.setAttribute("data-fr", "Publier");
+      tabTxt.setAttribute("data-en", "Post");
+      tabTxt.textContent = t("Publier", "Post");
+      tabBtn.appendChild(tabTxt);
+      var menuBtn = tabbar.querySelector("[data-tab-menu]");
+      if (menuBtn) tabbar.insertBefore(tabBtn, menuBtn);
+      else tabbar.appendChild(tabBtn);
+      document.documentElement.classList.add("has-publish-tab");
+    }
+
     /* --- Feuille de publication illimitée. --- */
     var sheet = document.createElement("div");
     sheet.className = "publish-sheet";
@@ -290,6 +323,10 @@
       applyPlaceholders();
       fabTxt.textContent = t("Publier", "Post");
       fab.setAttribute("aria-label", t("Publier", "Post"));
+      if (tabBtn) {
+        tabTxt.textContent = t("Publier", "Post");
+        tabBtn.setAttribute("aria-label", t("Publier", "Post"));
+      }
     });
 
     /* Citer un post (bouton ❝ sous le post) : la citation arrive dans
@@ -318,6 +355,7 @@
       if (typeof window !== "undefined") window.XchanGePendingQuote = null;
     }
     fab.addEventListener("click", openSheet);
+    if (tabBtn) tabBtn.addEventListener("click", openSheet);
     sheet.querySelector("[data-publish-close]").addEventListener("click", closeSheet);
     sheet.querySelector("[data-publish-photo]").addEventListener("click", function () { photoInput.click(); });
     sheet.querySelector("[data-publish-video]").addEventListener("click", function () { videoInput.click(); });

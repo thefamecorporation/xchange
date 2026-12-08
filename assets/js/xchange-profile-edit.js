@@ -21,8 +21,8 @@
    bouton texte rouge sous la barre, à droite ; pas de Commenter,
    pas de Copier / Partager), bouton du badge (Modifier / Effacer /
    Republier), texte en gros, médias, réponses. Même clé locale que
-   le fil. Citer (❝) retiré du profil le 8 déc. 2026 (Steve : sert à
-   rien) — le fil garde Citer.
+   le fil. Citer (❝) retiré partout le 8 déc. 2026 (Steve : le
+   bouton Citer est retiré de la barre rouge, fil comme profil).
    v1.2.1 : liens des réseaux sociaux affichés un par ligne, espacés,
    sans « https:// » (www.facebook.com/…) — le href garde l'adresse
    complète. Sur les profils seulement (votre profil + carte créateur).
@@ -270,7 +270,8 @@
      Traduction en bouton texte rouge sous la barre, à droite ; pas de
      Commenter, pas de Copier / Partager), bouton du badge (Modifier /
      Effacer / Republier), texte en gros en haut, médias, réponses.
-     Citer retiré du profil le 8 déc. 2026 (Steve : sert à rien).
+     Citer retiré partout le 8 déc. 2026 (Steve : bouton Citer
+     retiré de la barre rouge, fil comme profil).
      Même clé locale que le fil : une modification ici se voit sur le fil. */
   var POSTS_KEY = "xchange-local-posts-v1";
 
@@ -292,6 +293,29 @@
     });
     return changed;
   }
+  /* Statistiques du post (8 déc. 2026, Steve) : nombres de J'aime /
+     Je n'aime pas / Triste / Fâché / Republier, affichés sous la barre
+     rouge de chaque post. Même règle que sur le fil (fame.js) : local
+     seulement, un seul vote par post et par navigateur. */
+  function emptyCounts() { return { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0 }; }
+  function ensurePostCounts(list) {
+    var changed = false;
+    list.forEach(function (p) {
+      if (!p) return;
+      if (!p.counts || typeof p.counts !== "object") {
+        p.counts = emptyCounts();
+        if (p.vote && p.counts.hasOwnProperty(p.vote)) p.counts[p.vote] = 1;
+        else if (p.liked) p.counts.like = 1;
+        changed = true;
+      } else {
+        ["like", "dislike", "sad", "angry", "repost"].forEach(function (k) {
+          if (typeof p.counts[k] !== "number" || p.counts[k] < 0) { p.counts[k] = 0; changed = true; }
+        });
+      }
+    });
+    return changed;
+  }
+  function countNum(v) { var x = parseInt(v, 10); return (isNaN(x) || x < 0) ? 0 : x; }
   function rebuildQuoteText(oldQuote, newSourceText) {
     var m = /^« ([\s\S]*) » — ([\s\S]*)$/.exec(oldQuote || "");
     var by = m ? m[2] : "";
@@ -333,7 +357,10 @@
       if (!Array.isArray(posts)) return [];
       /* Toute lecture remet les copies liées à jour depuis leur source :
          l'ancienne version d'un post modifié ne s'affiche nulle part. */
-      if (ensurePostIds(posts) || syncLinkedCopies(posts)) savePosts(posts);
+      var __migrated = ensurePostIds(posts);
+      __migrated = ensurePostCounts(posts) || __migrated;
+      __migrated = syncLinkedCopies(posts) || __migrated;
+      if (__migrated) savePosts(posts);
       return posts;
     } catch (e) { return []; }
   }
@@ -354,11 +381,23 @@
   }
 
   /* Barre rouge des options v4.0.0 (8 déc. 2026, modèle de Steve) :
-     même que le fil, sauf Citer retiré (8 déc. 2026, Steve : sert à
-     rien) — une seule ligne, rouge, en bas de l'image (ou du texte
+     même que le fil (Citer retiré partout le 8 déc. 2026, Steve) —
+     une seule ligne, rouge, en bas de l'image (ou du texte
      sans média) : J'aime / Je n'aime pas / Triste / Fâché, Republier.
      Traduction en bouton texte rouge sous la barre, à droite.
      Pas de Commenter, pas de Copier / Partager. */
+  /* Statistiques du post (8 déc. 2026, Steve) : affichées sous la
+     barre rouge — J'aime, Je n'aime pas, Triste, Fâché, Republier. */
+  function profileStatsHtml(p) {
+    var c = (p && p.counts) || emptyCounts();
+    return "<p class='post-stats' aria-label='" + esc(t("Statistiques du post", "Post statistics")) + "'>" +
+      "<span class='post-stat' data-stat='like'>👍 <b>" + countNum(c.like) + "</b></span>" +
+      "<span class='post-stat' data-stat='dislike'>👎 <b>" + countNum(c.dislike) + "</b></span>" +
+      "<span class='post-stat' data-stat='sad'>😢 <b>" + countNum(c.sad) + "</b></span>" +
+      "<span class='post-stat' data-stat='angry'>😡 <b>" + countNum(c.angry) + "</b></span>" +
+      "<span class='post-stat' data-stat='repost'>" + esc(t("Republier", "Repost")) + " <b>" + countNum(c.repost) + "</b></span></p>";
+  }
+
   function profileBarHtml(p) {
     var vote = p.vote || (p.liked ? "like" : null);
     var tr = (typeof window !== "undefined" && window.XchanGeAutoTranslate) || null;
@@ -369,21 +408,28 @@
       "<button type='button' class='post-action-btn" + (vote === "dislike" ? " on" : "") + "' data-vote='dislike' aria-label='" + esc(t("Je n'aime pas", "Dislike")) + "' title='" + esc(t("Je n'aime pas", "Dislike")) + "'>👎</button>" +
       "<button type='button' class='post-action-btn" + (vote === "sad" ? " on" : "") + "' data-vote='sad' aria-label='" + esc(t("Triste", "Sad")) + "' title='" + esc(t("Triste", "Sad")) + "'>😢</button>" +
       "<button type='button' class='post-action-btn" + (vote === "angry" ? " on" : "") + "' data-vote='angry' aria-label='" + esc(t("Fâché", "Angry")) + "' title='" + esc(t("Fâché", "Angry")) + "'>😡</button>" +
-      "<button type='button' class='post-action-btn' data-act='repost' aria-label='" + esc(t("Republier", "Repost")) + "' title='" + esc(t("Republier", "Repost")) + "'>↻</button></div>" +
+      "<button type='button' class='post-action-btn post-action-repost' data-act='repost' aria-label='" + esc(t("Republier", "Repost")) + "' title='" + esc(t("Republier", "Repost")) + "'>" + esc(t("Republier", "Repost")) + "</button></div>" + profileStatsHtml(p) +
       "<button type='button' class='post-translate-link' data-act='translate' aria-label='" + esc(trBtnLabel) + "' title='" + esc(trBtnLabel) + "'>" + esc(trBtnLabel) + "</button>";
   }
 
   function profileBadgeHtml(p) {
     var badge = p.badge || "white";
     var badgeLabel = { diamond: t("Diamant", "Diamond"), gold: t("Or", "Gold"), silver: t("Argent", "Silver"), blue: t("Bleu", "Blue"), green: t("Vert", "Green"), white: t("Standard", "Standard") }[badge] || badge;
+    /* Pastille Standard (8 déc. 2026, Steve) : bouton ••• en haut à
+       droite du post au lieu de la pastille « Standard » sous le texte. */
+    var isStandard = badge === "white";
     var badgePill = "";
-    if (typeof window !== "undefined" && window.XchanGeBadges && typeof window.XchanGeBadges.badgeHTML === "function") {
-      try { badgePill = window.XchanGeBadges.badgeHTML(badge); } catch (e) { badgePill = ""; }
+    if (!isStandard) {
+      if (typeof window !== "undefined" && window.XchanGeBadges && typeof window.XchanGeBadges.badgeHTML === "function") {
+        try { badgePill = window.XchanGeBadges.badgeHTML(badge); } catch (e) { badgePill = ""; }
+      }
+      if (!badgePill) {
+        badgePill = "<span class='badge badge-" + esc(badge) + "'><span class='badge-xg'>XG</span><span class='badge-label'>" + esc(badgeLabel) + "</span></span>";
+      }
+    } else {
+      badgePill = "•••";
     }
-    if (!badgePill) {
-      badgePill = "<span class='badge badge-" + esc(badge) + "'><span class='badge-xg'>XG</span><span class='badge-label'>" + esc(badgeLabel) + "</span></span>";
-    }
-    return "<div class='post-badge-wrap'><button type='button' class='post-badge-btn' aria-label='" + esc(t("Options du post", "Post options")) + "' aria-expanded='false' aria-haspopup='true'>" + badgePill + "</button>" +
+    return "<div class='post-badge-wrap" + (isStandard ? " post-badge-standard" : "") + "'><button type='button' class='post-badge-btn' aria-label='" + esc(t("Options du post", "Post options")) + "' aria-expanded='false' aria-haspopup='true'>" + badgePill + "</button>" +
       "<div class='post-menu' hidden>" +
       "<button type='button' data-menu-act='edit'>" + esc(t("Modifier", "Edit")) + "</button>" +
       "<button type='button' data-menu-act='delete'>" + esc(t("Effacer", "Delete")) + "</button>" +
@@ -397,13 +443,14 @@
   function profileRepostCopy(p) {
     return { id: newPostId(), repostOf: p.id, text: p.text, date: profilePostDate(), createdAt: Date.now(),
       authorHandle: p.authorHandle || "vous", badge: p.badge || "white",
-      liked: false, reposted: false, replies: [],
+      liked: false, reposted: false, replies: [], counts: emptyCounts(),
       media: Array.isArray(p.media) ? p.media.slice() : [] };
   }
 
   function renderProfilePost(p, index) {
     var art = document.createElement("article");
     art.className = "post profile-post-item";
+    if ((p.badge || "white") === "white") art.classList.add("post-badge-corner");
     art.setAttribute("data-post-index", String(index));
     if (!Array.isArray(p.replies)) p.replies = [];
     var tr = (typeof window !== "undefined" && window.XchanGeAutoTranslate) || null;
@@ -421,13 +468,19 @@
         var posts = loadPosts();
         var cur = posts[index];
         if (!cur) return;
+        var old = cur.vote || (cur.liked ? "like" : null);
         cur.vote = (cur.vote === v) ? null : v;
         cur.liked = cur.vote === "like";
+        ensurePostCounts([cur]);
+        if (old && cur.counts[old] > 0) cur.counts[old] -= 1;
+        if (cur.vote) cur.counts[cur.vote] = (cur.counts[cur.vote] || 0) + 1;
         savePosts(posts); renderMyPosts();
       });
     });
     art.querySelector("[data-act='repost']").addEventListener("click", function () {
       var posts = loadPosts();
+      var cur = posts[index];
+      if (cur) { ensurePostCounts([cur]); cur.counts.repost = (cur.counts.repost || 0) + 1; }
       posts.unshift(profileRepostCopy(p));
       savePosts(posts); renderMyPosts();
     });
@@ -482,6 +535,8 @@
             savePosts(posts); renderMyPosts();
           }
         } else if (act === "repost") {
+          ensurePostCounts([cur]);
+          cur.counts.repost = (cur.counts.repost || 0) + 1;
           posts.unshift(profileRepostCopy(cur));
           savePosts(posts); renderMyPosts();
         } else if (act === "edit") {

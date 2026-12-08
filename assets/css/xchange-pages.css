@@ -367,7 +367,8 @@ body.xchange .post .post-media-video {
    Une seule ligne horizontale ROUGE par post, en bas de l'image — ou du
    texte s'il n'y a aucune image ni vidéo : un symbole par option, tous
    les boutons de la même taille (44 px de haut, largeur égale) : J'aime /
-   Je n'aime pas / Triste / Fâché, Republier, Citer. Traduction : bouton
+   Je n'aime pas / Triste / Fâché, puis « Republier » écrit à la fin
+   (8 déc. 2026, Steve : Citer retiré de la barre). Traduction : bouton
    texte rouge sous la barre, à droite (.post-translate-link). Pas de
    bouton Commenter, pas de Copier / Partager. Le bouton du badge, sous
    le texte en haut du post, ouvre Modifier / Effacer / Republier.
@@ -404,6 +405,14 @@ body.xchange .post .post-media-video {
 .post-action-btn:first-child { border-left: 0; }
 .post-action-btn:active, .post-action-btn:focus { background: rgba(0,0,0,.25); outline: none; }
 .post-action-btn.on { background: rgba(0,0,0,.35); }
+/* Bouton « Republier » à la fin de la barre rouge (8 déc. 2026, Steve) :
+   écrit en toutes lettres, plus large que les 4 icônes de réaction. */
+.post-action-repost { flex: 2 1 auto; font-size: 16px; font-weight: 800; }
+/* Statistiques du post sous la barre rouge (8 déc. 2026, Steve) :
+   J'aime, Je n'aime pas, Triste, Fâché, Republier — comptés. */
+.post-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; color: #c9c9c9; font-size: 14px; }
+.post-stat { white-space: nowrap; }
+.post-stat b { color: #fff; font-weight: 800; }
 /* Traduction (v4.0.0) : bouton texte ROUGE sous la barre, à droite —
    pas dans la barre rouge, pas d'icône globe. */
 .post-translate-link {
@@ -424,6 +433,19 @@ body.xchange .post .post-media-video {
 .post-badge-wrap { position: relative; display: inline-block; margin: 0 0 12px; }
 .post-badge-btn { padding: 0; background: transparent; border: 0; cursor: pointer; }
 .post-badge-btn:focus { outline: 2px solid #e10600; outline-offset: 2px; }
+
+/* Pastille Standard : bouton ••• en haut à droite du post (8 déc. 2026, Steve).
+   La pastille « Standard » est remplacée par ••• ; le menu
+   Modifier / Effacer / Republier s'ouvre sous le bouton, aligné à droite. */
+.post-badge-standard { position: absolute; top: 10px; right: 12px; margin: 0; }
+.post-badge-standard .post-badge-btn {
+  min-width: 44px; min-height: 44px; padding: 0 8px;
+  color: #fff; font-size: 22px; font-weight: 800; line-height: 1;
+  letter-spacing: 2px; background: transparent; border: 0; cursor: pointer;
+}
+.post-badge-standard .post-menu { left: auto; right: 0; }
+/* Le texte du post ne passe pas sous le bouton •••. */
+.post-badge-corner .post-text { padding-right: 48px; }
 
 /* Menu d'options du post : Modifier / Effacer / Republier. */
 .post-menu {
@@ -677,4 +699,31 @@ body.xchange .fame-pin-product { color: #9a9a9a; font-size: .85rem; margin: 8px 
 @media (max-width: 860px) {
   .e2ee-layout { grid-template-columns: 1fr; }
   .e2ee-bubble { max-width: 92%; }
+}
+
+/* Posts en pleine largeur sur mobile + bouton Publier ancré dans la
+   barre du bas (8 déc. 2026, Steve : capture 6677_33_e7ip.jpg — les posts
+   étaient étroits avec des marges à gauche et à droite, et le bouton
+   Publier flottant chevauchait la barre rouge des posts). */
+@media (max-width: 860px) {
+  /* Fil : le contenu principal perd ses marges latérales (16 px du main
+     + 20 px de .xchange-main) ; les posts touchent les bords de l'écran.
+     Le reste des pages garde ses marges. */
+  body[data-page="fil"] main { padding-left: 0; padding-right: 0; }
+  body[data-page="fil"] .xchange-main { padding: 0; }
+  /* Sur mobile la carte .post a 16 px de remplissage (xchange-mobile.css) :
+     le média doit déborder de 16 px, pas de 20/24 px, sinon il dépasse. */
+  body[data-page="fil"] .post .post-media { margin-left: -16px; margin-right: -16px; }
+  /* Profil : la liste des publications déborde jusqu'aux bords
+     (16 px du main + 16 px de la carte de profil). */
+  body[data-page="profils"] #my-profile-posts-list { margin-left: -32px; margin-right: -32px; }
+  body[data-page="profils"] #my-profile-posts-list .post-media { margin-left: -16px; margin-right: -16px; }
+  /* Publier est ancré dans la barre d'onglets : le bouton flottant est
+     masqué dès que le bouton d'onglet existe (classe has-publish-tab
+     posée par xchange-publier.js) — il ne chevauche plus jamais un post.
+     Sur ordinateur, la barre est cachée et le bouton flottant reste. */
+  html.has-publish-tab .publish-fab { display: none !important; }
+  html.has-publish-tab .mobile-tabbar .publish-tab-btn {
+    background: #e10600; color: #fff; font-weight: 800;
+  }
 }
