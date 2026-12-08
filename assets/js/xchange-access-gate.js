@@ -7,8 +7,10 @@
  * v1.5 — Boîte SIMPLE et COMPACTE, style Zeta Browser / Bunkers OS Zeta
  * Secure Login (Steve, 2026-12-07) : modale 340 px max, fond noir, bordure
  * fine rouge Fame #e10600, coins coupés en biseau (clip-path, 4 coins),
- * en-tête bouclier Fame Software + XCHANGE en capitales + « Connexion
- * requise » rouge, champs sombres avec icônes (courriel, mot de passe avec
+ * en-tête : les 3 logos officiels (Steve, 8 déc. 2026) — XchanGe au
+ * centre, Fame Software et The Fame Corporation de chaque côté — +
+ * « Connexion requise » rouge, champs sombres avec icônes (courriel,
+ * mot de passe avec
  * œil), case « Rester connecté », gros bouton rouge pleine largeur,
  * inscription repliée sous un séparateur (« Créer un compte »), pied en
  * petits liens (mot de passe oublié, PIN oublié, se reconnecter) et ligne
@@ -46,6 +48,18 @@
  * la boîte revient au formulaire de connexion : reconnexion immédiate,
  * plus de blocage « déjà connecté ». Le bouton est visible dès que la
  * boîte est ouverte.
+ * v1.5.4 (8 déc. 2026) : les 3 logos officiels dans la boîte de
+ * connexion (Steve) — XchanGe au centre (110 px, assets/img/
+ * xchange-logo.webp, déjà en ligne, identique au fichier envoyé par
+ * Steve), Fame Software à gauche et The Fame Corporation à droite
+ * (56 px chacun, liés depuis le dépôt thefamecorporation/
+ * thefamecorporation, assets/logos/ — même motif que les logos des
+ * produits sur le site Fame Software ; l'API GitHub refuse les
+ * binaires, on ne copie pas les fichiers). Le bouclier SVG dessiné et
+ * le texte « XCHANGE » en capitales sont retirés : le nom s'écrit
+ * partout « XchanGe » (même casse, partout dans l'application). Si
+ * un logo ne se charge pas, il se masque au lieu d'afficher une image
+ * cassée (onerror) — la boîte reste utilisable.
  * - La boîte de connexion flottante s'ouvre AUTOMATIQUEMENT à l'ouverture
  *   de la page quand l'utilisateur n'est pas connecté / compte non vérifié.
  * - Connexion OBLIGATOIRE, SANS CONTOURNEMENT : aucun bouton « Passer »,
@@ -214,10 +228,11 @@
       "#fame-login-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9995;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;box-sizing:border-box;overflow-y:auto}" +
       "#fame-login-modal-overlay[hidden]{display:none!important}" +
       "#fame-login-modal-overlay .fame-login-modal{background:#000000;color:#ffffff;border:1px solid #e10600;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);max-width:340px;width:100%;padding:16px 18px;box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}" +
-      "#fame-login-modal-overlay .fame-login-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 6px}" +
-      "#fame-login-modal-overlay .fame-login-shield{display:block;flex-shrink:0}" +
-      "#fame-login-modal-overlay .fame-login-brand-name{color:#e10600;font-weight:800;font-size:1.15rem;letter-spacing:.02em}" +
-      "#fame-login-modal-overlay .fame-login-app{text-align:center;color:#ffffff;font-weight:800;font-size:1.3rem;letter-spacing:.14em;margin:0 0 2px}" +
+      "#fame-login-modal-overlay .fame-login-logos{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 8px}" +
+      "#fame-login-modal-overlay .fame-login-logo{display:block;flex-shrink:0}" +
+      "#fame-login-modal-overlay .fame-login-logo-xchange{width:110px;height:110px}" +
+      "#fame-login-modal-overlay .fame-login-logo-famesoftware{width:56px;height:56px}" +
+      "#fame-login-modal-overlay .fame-login-logo-tfc{width:56px;height:56px}" +
       "#fame-login-modal-overlay .fame-login-required{text-align:center;color:#e10600;font-weight:700;font-size:.95rem;margin:0 0 10px}" +
       "#fame-login-modal-overlay .fame-login-status{color:#ffb000;font-size:.88rem;margin:0 0 10px;min-height:1.2em;text-align:center}" +
       "#fame-login-modal-overlay .fame-login-status.error{color:#ff8a80}" +
@@ -294,8 +309,11 @@
     overlay.hidden = true;
     overlay.innerHTML =
       '<div class="fame-login-modal" role="dialog" aria-modal="true" aria-labelledby="xchange-gate-app">' +
-      '<div class="fame-login-brand"><svg class="fame-login-shield" viewBox="0 0 48 56" width="32" height="38" aria-hidden="true" focusable="false"><path d="M24 2 44 9v15c0 13.5-8.5 23.5-20 30C12.5 47.5 4 37.5 4 24V9z" fill="rgba(225,6,0,.12)" stroke="#e10600" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 17h12M19 17v19M19 25.5h8" fill="none" stroke="#e10600" stroke-width="3" stroke-linecap="square"/></svg><span class="fame-login-brand-name">Fame Software</span></div>' +
-      '<div class="fame-login-app" id="xchange-gate-app">XCHANGE</div>' +
+      '<div class="fame-login-logos" id="xchange-gate-app" role="img" aria-label="XchanGe, un produit de Fame Software — The Fame Corporation">' +
+      '<img class="fame-login-logo fame-login-logo-famesoftware" src="https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/fame-software.png" alt="Fame Software" width="56" height="56" onerror="this.style.display=\'none\'">' +
+      '<img class="fame-login-logo fame-login-logo-xchange" src="assets/img/xchange-logo.webp" alt="XchanGe" width="110" height="110" onerror="this.style.display=\'none\'">' +
+      '<img class="fame-login-logo fame-login-logo-tfc" src="https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/the-fame-corporation.jpg" alt="The Fame Corporation" width="56" height="56" onerror="this.style.display=\'none\'">' +
+      '</div>' +
       '<div class="fame-login-required" id="xchange-gate-required"></div>' +
       '<p class="fame-login-status" id="xchange-gate-status" role="status" aria-live="polite"></p>' +
       '<div id="xchange-gate-pin-slot"></div>' +

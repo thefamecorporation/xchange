@@ -1,7 +1,8 @@
 /* ==========================================================================
-   XchanGe — Recherche globale dans l'en-tête v1.1.1 (8 déc. 2026)
+   XchanGe — Recherche globale dans l'en-tête v1.1.2 (8 déc. 2026)
    Une seule boîte de recherche, en haut, visible sur toutes les pages.
-   Cherche dans : les 10 sections, les 16 produits, les 15 profils
+   Cherche dans : les 9 sections (la page Accueil n'existe plus :
+   l'appli ouvre directement sur le fil), les 16 produits, les 15 profils
    historiques (badge vert) et les 6 badges. Aucun réseau, aucune donnée
    envoyée : l'index est local, les résultats sont des liens de pages.
    La boîte s'ouvre toujours vide : aucun texte pré-rempli, aucune
@@ -21,7 +22,6 @@
   "use strict";
 
   var SECTIONS = [
-    { fr: "Accueil", en: "Home", href: "index.html", keys: "accueil home échange exchange clé key" },
     { fr: "Fil", en: "Feed", href: "fil.html", keys: "fil feed publications posts tendances repost" },
     { fr: "Profils", en: "Profiles", href: "profils.html", keys: "profils profiles profil profile photo biographie bio liens" },
     { fr: "Tarifs", en: "Pricing", href: "tarifs.html", keys: "tarifs pricing badges prix diamant or argent bleu vert blanc" },

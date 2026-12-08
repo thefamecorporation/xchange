@@ -1,5 +1,5 @@
 /* ==========================================================================
-   XchanGe — Édition du profil v1.1.0 (8 déc. 2026)
+   XchanGe — Édition du profil v1.2.1 (8 déc. 2026)
    Steve peut modifier TOUTES les informations de son profil :
    photo de couverture, photo, nom, identifiant, biographie, ville
    actuelle, date de naissance, numéro de téléphone, site Web et liens
@@ -15,6 +15,14 @@
    celui de son propre profil (profil local seulement).
    Deux portées : "mine" (carte « Votre profil ») et "creator" (carte
    @SteveFame) — le même formulaire sert aux deux.
+   « Mes publications » : les posts du profil ont les MÊMES options que
+   sur le fil (8 déc. 2026, Steve) — barre latérale (J'aime / Je n'aime
+   pas / Neutre, Commenter, Republier, Citer, Partager, Traduire),
+   bouton du badge (Modifier / Effacer / Republier), texte en gros,
+   médias, réponses. Même clé locale que le fil.
+   v1.2.1 : liens des réseaux sociaux affichés un par ligne, espacés,
+   sans « https:// » (www.facebook.com/…) — le href garde l'adresse
+   complète. Sur les profils seulement (votre profil + carte créateur).
    ========================================================================== */
 (function () {
   "use strict";
@@ -85,6 +93,13 @@
     if (!v) return true;
     try { var u = new URL(v); return u.protocol === "http:" || u.protocol === "https:"; }
     catch (e) { return false; }
+  }
+
+  /* Texte affiché d'un lien : sans le protocole (8 déc. 2026, Steve) —
+     « https://www.facebook.com/… » s'affiche « www.facebook.com/… ».
+     Le href garde l'adresse complète, le lien reste cliquable. */
+  function displayUrl(url) {
+    return String(url || "").replace(/^https?:\/\//i, "");
   }
 
   function validPhone(v) {
@@ -171,9 +186,11 @@
       social.innerHTML = "";
       (p.social || []).filter(Boolean).forEach(function (url) {
         var a = document.createElement("a");
-        a.href = url; a.textContent = url; a.rel = "noopener";
+        /* Un lien par ligne, espacés (CSS .profile-social-link), texte
+           sans « https:// » — le href garde l'adresse complète. */
+        a.href = url; a.textContent = displayUrl(url); a.rel = "noopener";
+        a.className = "profile-social-link";
         social.appendChild(a);
-        social.appendChild(document.createTextNode(" "));
       });
     }
     var photo = document.getElementById("my-profile-photo");
@@ -188,6 +205,7 @@
   function renderCreatorOverrides(p) {
     var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v || ""; };
     set("creator-name", p.name || "Steve Fame");
+    set("creator-handle", p.handle ? "@" + p.handle : "@SteveFame");
     set("creator-bio", p.bio);
     var photo = document.getElementById("creator-photo-img");
     if (photo && p.photo) photo.src = p.photo;
@@ -198,9 +216,11 @@
       social.innerHTML = "";
       (p.social || []).filter(Boolean).forEach(function (url) {
         var a = document.createElement("a");
-        a.href = url; a.textContent = url; a.rel = "noopener";
+        /* Un lien par ligne, espacés (CSS .profile-social-link), texte
+           sans « https:// » — le href garde l'adresse complète. */
+        a.href = url; a.textContent = displayUrl(url); a.rel = "noopener";
+        a.className = "profile-social-link";
         social.appendChild(a);
-        social.appendChild(document.createTextNode(" "));
       });
     }
     var city = document.getElementById("creator-city");
@@ -211,34 +231,244 @@
     if (cover) { cover.src = p.cover || ""; cover.hidden = !p.cover; }
   }
 
-  /* « Mes publications » : les posts locaux de ce navigateur, sur le profil. */
+  /* « Mes publications » : les posts locaux de ce navigateur, sur le profil.
+     Mêmes options que sur le fil (8 déc. 2026, Steve) : barre latérale
+     (J'aime / Je n'aime pas / Neutre, Commenter, Republier, Citer,
+     Partager, Traduire), bouton du badge (Modifier / Effacer /
+     Republier), texte en gros en haut, médias, réponses. Même clé
+     locale que le fil : une modification ici se voit sur le fil. */
+  var POSTS_KEY = "xchange-local-posts-v1";
+
+  function loadPosts() {
+    try {
+      var posts = JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
+      return Array.isArray(posts) ? posts : [];
+    } catch (e) { return []; }
+  }
+
+  function savePosts(posts) {
+    try { localStorage.setItem(POSTS_KEY, JSON.stringify(posts)); return true; }
+    catch (e) { return false; }
+  }
+
+  function profileMediaHtml(p) {
+    var media = Array.isArray(p.media) ? p.media : [];
+    if (!media.length) return "";
+    return "<div class='post-media'>" + media.map(function (m) {
+      if (!m || !m.src) return "";
+      if (m.type === "video") return "<video class='post-media-video' src='" + esc(m.src) + "' controls preload='metadata'></video>";
+      return "<img class='post-media-img' src='" + esc(m.src) + "' alt=''>";
+    }).join("") + "</div>";
+  }
+
+  /* Barre horizontale des options (8 déc. 2026) : même que le fil —
+     une seule ligne, rouge, en bas de l'image (ou du texte sans média). */
+  function profileBarHtml(p) {
+    var vote = p.vote || (p.liked ? "like" : null);
+    var tr = (typeof window !== "undefined" && window.XchanGeAutoTranslate) || null;
+    var target = tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en");
+    var trBtnLabel = t("Traduire", "Translate") + " (" + (target === "en" ? "EN" : "FR") + ")";
+    return "<div class='post-actions-bar' role='group' aria-label='" + esc(t("Actions du post", "Post actions")) + "'>" +
+      "<button type='button' class='post-action-btn" + (vote === "like" ? " on" : "") + "' data-vote='like' aria-label='" + esc(t("J'aime", "Like")) + "' title='" + esc(t("J'aime", "Like")) + "'>👍</button>" +
+      "<button type='button' class='post-action-btn" + (vote === "dislike" ? " on" : "") + "' data-vote='dislike' aria-label='" + esc(t("Je n'aime pas", "Dislike")) + "' title='" + esc(t("Je n'aime pas", "Dislike")) + "'>👎</button>" +
+      "<button type='button' class='post-action-btn" + (vote === "neutral" ? " on" : "") + "' data-vote='neutral' aria-label='" + esc(t("Neutre", "Neutral")) + "' title='" + esc(t("Neutre", "Neutral")) + "'>😐</button>" +
+      "<button type='button' class='post-action-btn' data-act='reply' aria-label='" + esc(t("Commenter", "Comment")) + "' title='" + esc(t("Commenter", "Comment")) + "'>💬<span class='post-action-count'>" + (Array.isArray(p.replies) ? p.replies.length : 0) + "</span></button>" +
+      "<button type='button' class='post-action-btn' data-act='repost' aria-label='" + esc(t("Republier", "Repost")) + "' title='" + esc(t("Republier", "Repost")) + "'>↻</button>" +
+      "<button type='button' class='post-action-btn' data-act='quote' aria-label='" + esc(t("Citer", "Quote")) + "' title='" + esc(t("Citer", "Quote")) + "'>❝</button>" +
+      "<button type='button' class='post-action-btn' data-act='share' aria-label='" + esc(t("Partager", "Share")) + "' title='" + esc(t("Partager", "Share")) + "'>↗</button>" +
+      "<button type='button' class='post-action-btn' data-act='translate' aria-label='" + esc(trBtnLabel) + "' title='" + esc(trBtnLabel) + "'>🌐</button></div>";
+  }
+
+  function profileBadgeHtml(p) {
+    var badge = p.badge || "white";
+    var badgeLabel = { diamond: t("Diamant", "Diamond"), gold: t("Or", "Gold"), silver: t("Argent", "Silver"), blue: t("Bleu", "Blue"), green: t("Vert", "Green"), white: t("Standard", "Standard") }[badge] || badge;
+    var badgePill = "";
+    if (typeof window !== "undefined" && window.XchanGeBadges && typeof window.XchanGeBadges.badgeHTML === "function") {
+      try { badgePill = window.XchanGeBadges.badgeHTML(badge); } catch (e) { badgePill = ""; }
+    }
+    if (!badgePill) {
+      badgePill = "<span class='badge badge-" + esc(badge) + "'><span class='badge-xg'>XG</span><span class='badge-label'>" + esc(badgeLabel) + "</span></span>";
+    }
+    return "<div class='post-badge-wrap'><button type='button' class='post-badge-btn' aria-label='" + esc(t("Options du post", "Post options")) + "' aria-expanded='false' aria-haspopup='true'>" + badgePill + "</button>" +
+      "<div class='post-menu' hidden>" +
+      "<button type='button' data-menu-act='edit'>" + esc(t("Modifier", "Edit")) + "</button>" +
+      "<button type='button' data-menu-act='delete'>" + esc(t("Effacer", "Delete")) + "</button>" +
+      "<button type='button' data-menu-act='repost'>" + esc(t("Republier", "Repost")) + "</button></div></div>";
+  }
+
+  function profilePostDate() {
+    return new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA");
+  }
+
+  function profileRepostCopy(p) {
+    return { text: p.text, date: profilePostDate(), createdAt: Date.now(),
+      authorHandle: p.authorHandle || "vous", badge: p.badge || "white",
+      liked: false, reposted: false, replies: [],
+      media: Array.isArray(p.media) ? p.media.slice() : [] };
+  }
+
+  function renderProfilePost(p, index) {
+    var art = document.createElement("article");
+    art.className = "post profile-post-item";
+    art.setAttribute("data-post-index", String(index));
+    if (!Array.isArray(p.replies)) p.replies = [];
+    var tr = (typeof window !== "undefined" && window.XchanGeAutoTranslate) || null;
+    var trBtnLabel = t("Traduire", "Translate") + " (" + ((tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en")) === "en" ? "EN" : "FR") + ")";
+    art.innerHTML = "<div class='post-body'>" +
+      (p.text ? "<p class='post-text profile-post-text'>" + esc(p.text) + "</p>" : "") +
+      profileBadgeHtml(p) + profileMediaHtml(p) + profileBarHtml(p) +
+      "<p class='post-author'>" + esc(t("vous", "you")) + "</p><time>" + esc(p.date || "") + "</time>" +
+      "<div class='post-translation' hidden></div>" +
+      "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(typeof r === "string" ? r : (r && r.text) || "") + "</p>"; }).join("") +
+      "<form class='reply-form'><input maxlength='280' placeholder='" + esc(t("Répondre…", "Reply…")) + "'><button type='submit' class='btn'>OK</button></form></div></div>";
+    /* Vote : un seul choix à la fois, clic = annuler (comme le fil). */
+    art.querySelectorAll("[data-vote]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = b.getAttribute("data-vote");
+        var posts = loadPosts();
+        var cur = posts[index];
+        if (!cur) return;
+        cur.vote = (cur.vote === v) ? null : v;
+        cur.liked = cur.vote === "like";
+        savePosts(posts); renderMyPosts();
+      });
+    });
+    art.querySelector("[data-act='repost']").addEventListener("click", function () {
+      var posts = loadPosts();
+      posts.unshift(profileRepostCopy(p));
+      savePosts(posts); renderMyPosts();
+    });
+    art.querySelector("[data-act='quote']").addEventListener("click", function () {
+      var quote = "« " + (p.text || "") + " » — " + t("vous", "you");
+      if (typeof window !== "undefined" && window.XchanGePublier) {
+        try { document.dispatchEvent(new CustomEvent("xchange-quote", { detail: { quote: quote } })); return; } catch (e) {}
+      }
+      var posts = loadPosts();
+      posts.unshift({ text: quote, date: profilePostDate(), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: [] });
+      savePosts(posts); renderMyPosts();
+    });
+    art.querySelector("[data-act='reply']").addEventListener("click", function () {
+      var i = art.querySelector(".reply-form input");
+      if (i) i.focus();
+    });
+    art.querySelector("[data-act='share']").addEventListener("click", function () {
+      if (typeof navigator !== "undefined" && navigator.clipboard) navigator.clipboard.writeText(p.text || "").catch(function () {});
+    });
+    art.querySelector("[data-act='translate']").addEventListener("click", function () {
+      var box = art.querySelector(".post-translation");
+      var btn = art.querySelector("[data-act='translate']");
+      if (!box.hidden) { box.hidden = true; box.innerHTML = ""; btn.classList.remove("on"); btn.setAttribute("aria-label", trBtnLabel); btn.setAttribute("title", trBtnLabel); return; }
+      var tgt = tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en");
+      box.hidden = false;
+      box.innerHTML = "<p class='post-translation-note'>" + esc(t("Traduction en cours…", "Translating…")) + "</p>";
+      if (!tr || typeof tr.translate !== "function") {
+        box.innerHTML = "<p class='post-translation-note'>" + esc(t("Traduction automatique indisponible pour le moment — le texte original reste affiché.", "Automatic translation unavailable right now — the original text stays shown.")) + "</p>";
+        return;
+      }
+      tr.translate(p.text || "", tgt).then(function (translated) {
+        box.innerHTML = "<p class='post-translation-label'>" + esc(t("Traduction automatique (", "Automatic translation (")) + (tgt === "en" ? "EN" : "FR") + ") :</p><p class='post-translation-text'>" + esc(translated) + "</p>" +
+          "<button type='button' class='post-translation-hide'>" + esc(t("Masquer la traduction", "Hide translation")) + "</button>";
+        btn.classList.add("on");
+        btn.setAttribute("aria-label", t("Masquer la traduction", "Hide translation"));
+        btn.setAttribute("title", t("Masquer la traduction", "Hide translation"));
+        box.querySelector(".post-translation-hide").addEventListener("click", function () {
+          box.hidden = true; box.innerHTML = ""; btn.classList.remove("on"); btn.setAttribute("aria-label", trBtnLabel); btn.setAttribute("title", trBtnLabel);
+        });
+      }).catch(function () {
+        box.innerHTML = "<p class='post-translation-note'>" + esc(t("Traduction automatique indisponible pour le moment — le texte original reste affiché.", "Automatic translation unavailable right now — the original text stays shown.")) + "</p>";
+      });
+    });
+    /* Bouton du badge : Modifier / Effacer / Republier (comme le fil). */
+    (function () {
+      var btn = art.querySelector(".post-badge-btn");
+      var menu = art.querySelector(".post-menu");
+      if (!btn || !menu) return;
+      function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = menu.hidden;
+        document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
+        document.querySelectorAll(".post-badge-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+        menu.hidden = !open;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      menu.addEventListener("click", function (e) {
+        var act = e.target && e.target.getAttribute("data-menu-act");
+        if (!act) return;
+        closeMenu();
+        var posts = loadPosts();
+        var cur = posts[index];
+        if (!cur) return;
+        if (act === "delete") {
+          if (window.confirm(t("Effacer ce post ?", "Delete this post?"))) {
+            posts.splice(index, 1);
+            savePosts(posts); renderMyPosts();
+          }
+        } else if (act === "repost") {
+          posts.unshift(profileRepostCopy(cur));
+          savePosts(posts); renderMyPosts();
+        } else if (act === "edit") {
+          var textEl = art.querySelector(".post-text");
+          if (!textEl) return;
+          var ta = document.createElement("textarea");
+          ta.className = "post-edit-text";
+          ta.value = cur.text || "";
+          ta.rows = 4;
+          textEl.replaceWith(ta);
+          var bar = document.createElement("div");
+          bar.className = "post-edit-actions";
+          bar.innerHTML = "<button type='button' class='btn' data-edit-save>" + esc(t("Enregistrer", "Save")) + "</button>" +
+            "<button type='button' class='btn btn-ghost' data-edit-cancel>" + esc(t("Annuler", "Cancel")) + "</button>";
+          ta.after(bar);
+          ta.focus();
+          bar.querySelector("[data-edit-save]").addEventListener("click", function () {
+            if (!ta.value.trim() && !(Array.isArray(cur.media) && cur.media.length)) return;
+            cur.text = ta.value;
+            savePosts(posts); renderMyPosts();
+          });
+          bar.querySelector("[data-edit-cancel]").addEventListener("click", function () { renderMyPosts(); });
+        }
+      });
+    })();
+    /* Fermer le menu en cliquant ailleurs ou avec Échap (un seul écouteur). */
+    if (typeof document !== "undefined" && !document.__xchangeProfileMenuCloser) {
+      document.__xchangeProfileMenuCloser = true;
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest || !e.target.closest(".post-menu, .post-badge-btn")) {
+          document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
+          document.querySelectorAll(".post-badge-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
+          document.querySelectorAll(".post-badge-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+        }
+      });
+    }
+    art.querySelector(".reply-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = art.querySelector(".reply-form input");
+      if (!input || !input.value.trim()) return;
+      var posts = loadPosts();
+      var cur = posts[index];
+      if (!cur) return;
+      if (!Array.isArray(cur.replies)) cur.replies = [];
+      cur.replies.push(input.value.trim());
+      savePosts(posts); renderMyPosts();
+    });
+    return art;
+  }
+
   function renderMyPosts() {
     var list = document.getElementById("my-profile-posts-list");
     if (!list) return;
     var empty = document.getElementById("my-profile-posts-empty");
-    var posts = [];
-    try { posts = JSON.parse(localStorage.getItem("xchange-local-posts-v1") || "[]"); } catch (e) { posts = []; }
-    if (!Array.isArray(posts)) posts = [];
+    var posts = loadPosts();
     list.innerHTML = "";
     if (empty) empty.hidden = posts.length > 0;
-    posts.slice(0, 20).forEach(function (p) {
-      var art = document.createElement("article");
-      art.className = "profile-post-item";
-      var txt = document.createElement("p");
-      txt.className = "profile-post-text";
-      txt.textContent = p.text || "";
-      art.appendChild(txt);
-      if (Array.isArray(p.media) && p.media.length && p.media[0].src) {
-        var thumb = document.createElement(p.media[0].type === "video" ? "video" : "img");
-        thumb.className = "profile-post-thumb";
-        thumb.src = p.media[0].src;
-        if (p.media[0].type === "video") { thumb.muted = true; thumb.preload = "metadata"; }
-        art.appendChild(thumb);
-      }
-      var when = document.createElement("time");
-      when.textContent = p.date || "";
-      art.appendChild(when);
-      list.appendChild(art);
+    posts.slice(0, 20).forEach(function (p, i) {
+      list.appendChild(renderProfilePost(p, i));
     });
   }
 

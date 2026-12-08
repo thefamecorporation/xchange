@@ -1267,6 +1267,11 @@
     while ((node = walker.nextNode())) texts.push(node);
     texts.forEach(function (textNode) {
       var text = textNode.nodeValue || "";
+      /* Profil (8 déc. 2026, Steve) : aucun badge à côté du nom ni de
+         l'identifiant sur le profil — ni dans l'en-tête, ni dans les
+         infos. Le badge reste sur les posts et les mentions. */
+      var parent0 = textNode.parentNode;
+      if (parent0 && parent0.closest && parent0.closest(".profile-hero-card")) return;
       var badgeKey = null;
       if (text.indexOf("@SteveFame") !== -1 || text.indexOf("Steve Fame") !== -1) {
         badgeKey = "diamond";

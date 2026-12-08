@@ -234,15 +234,16 @@ body.xchange .post .post-text {
   font-weight: 700;
   line-height: 1.4;
 }
+/* Image / vidéo du post : pleine largeur de l'écran, auto-adaptée
+   (8 déc. 2026) — largeur 100 %, hauteur naturelle (ratio gardé),
+   sans plafond : l'image s'affiche toujours en pleine largeur. */
 body.xchange .post .post-media { margin: 0 0 12px; }
 body.xchange .post .post-media-img,
 body.xchange .post .post-media-video {
   display: block;
   width: 100%;
-  max-height: 420px;
-  object-fit: contain;
+  height: auto;
   background: #000;
-  border: 1px solid #333;
   margin-bottom: 8px;
 }
 
@@ -356,31 +357,27 @@ body.xchange .post .post-media-video {
 }
 
 /* ==========================================================================
-   XchanGe — Barre latérale d'actions + bouton du badge v2.0.0 (8 déc. 2026)
-   Une seule barre latérale par post : un symbole par option, tous les
-   boutons de la même taille (44 × 44). Le bouton du badge, sous le texte
-   en haut du post, ouvre Modifier / Effacer / Republier. L'icône XG en
-   haut à droite du post est retirée.
+   XchanGe — Barre horizontale des options + bouton du badge v3.0.0 (8 déc. 2026)
+   Une seule ligne horizontale ROUGE par post, en bas de l'image — ou du
+   texte s'il n'y a aucune image ni vidéo : un symbole par option, tous
+   les boutons de la même taille (44 px de haut, largeur égale). Le bouton
+   du badge, sous le texte en haut du post, ouvre Modifier / Effacer /
+   Republier. L'icône XG en haut à droite du post est retirée.
    ========================================================================== */
 
-/* Le post est une rangée : barre latérale à gauche, contenu à droite. */
-body.xchange .post { display: flex; gap: 12px; }
-.post-body { flex: 1 1 auto; min-width: 0; }
-
-/* Barre latérale : une colonne, boutons tous de la même taille. */
-.post-actions-side {
-  flex: 0 0 52px;
-  width: 52px;
+/* Barre horizontale des options (8 déc. 2026) : une seule ligne, ROUGE,
+   en bas de l'image — ou du texte s'il n'y a aucune image ni vidéo.
+   Un symbole par option, tous les boutons de la même taille (44 px de
+   haut, largeur égale). Remplace la barre latérale (8 déc. 2026). */
+.post-actions-bar {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-  padding-top: 4px;
+  background: #e10600;
+  margin: 0 0 12px;
 }
 .post-action-btn {
-  width: 44px;
+  flex: 1 1 0;
+  min-width: 0;
   height: 44px;
-  min-width: 44px;
   min-height: 44px;
   padding: 0;
   display: flex;
@@ -388,26 +385,28 @@ body.xchange .post { display: flex; gap: 12px; }
   justify-content: center;
   font-size: 20px;
   line-height: 1;
-  background: #111;
+  background: transparent;
   color: #fff;
-  border: 1px solid #333;
-  border-radius: 8px;
+  border: 0;
+  border-left: 1px solid rgba(255,255,255,.25);
   cursor: pointer;
   position: relative;
 }
-.post-action-btn:active, .post-action-btn:focus { border-color: #e10600; outline: none; }
-.post-action-btn.on { background: #e10600; border-color: #e10600; }
-/* Nombre de réponses sur le bouton Commenter (le bouton reste 44 × 44). */
+.post-action-btn:first-child { border-left: 0; }
+.post-action-btn:active, .post-action-btn:focus { background: rgba(0,0,0,.25); outline: none; }
+.post-action-btn.on { background: rgba(0,0,0,.35); }
+/* Nombre de réponses sur le bouton Commenter : pastille blanche sur
+   fond rouge (lisible), à l'intérieur du bouton. */
 .post-action-count {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: 2px;
+  right: 2px;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
   border-radius: 9px;
-  background: #e10600;
-  color: #fff;
+  background: #fff;
+  color: #e10600;
   font-size: 11px;
   font-weight: 800;
   line-height: 18px;
@@ -470,6 +469,9 @@ body.xchange .post { display: flex; gap: 12px; }
    suivant, à l'infini (les blocs se régénèrent par rotation du pool).
    ========================================================================== */
 .feed-sentinel { height: 1px; }
+/* Fin du fil (8 déc. 2026, aucun doublon) : tous les posts ont été
+   affichés une fois — la lecture s'arrête ici. */
+.feed-end { text-align: center; color: #9a9a9a; font-size: .9rem; padding: 18px 12px 26px; margin: 0; }
 
 /* Emplacement publicitaire dans le fil (all in one fil) : la carte
    publicitaire reprend les styles .xchange-ad-card (fame.css). */
@@ -477,10 +479,13 @@ body.xchange .post { display: flex; gap: 12px; }
 .feed-ad-slot .xchange-ad-card { margin: 0; }
 
 /* ==========================================================================
-   XchanGe — Affichage du profil v1.1.0 (8 déc. 2026)
+   XchanGe — Affichage du profil v1.2.0 (8 déc. 2026)
    Profil propre : photo de couverture en haut, photo de profil ronde qui
-   la chevauche, nom en gros, infos publiques, publications. Noir / rouge /
-   blanc XchanGe. Aucune mention de plateforme externe.
+   la chevauche, nom en gros sous la photo, identifiant à côté en moyen,
+   bio en dessous centrée en plus petits caractères, infos publiques,
+   publications avec les mêmes options que le fil. Aucun badge Créateur
+   à côté du nom ni de l'identifiant. Noir / rouge / blanc XchanGe.
+   Aucune mention de plateforme externe.
    ========================================================================== */
 .profile-hero-card { padding: 0; overflow: hidden; }
 .profile-hero-card > p,
@@ -493,8 +498,9 @@ body.xchange .post { display: flex; gap: 12px; }
 .profile-cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .profile-identity {
   display: flex;
-  gap: 16px;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   padding: 0 20px;
   margin-top: -60px;
 }
@@ -508,12 +514,26 @@ body.xchange .post { display: flex; gap: 12px; }
   border: 4px solid #000;
   outline: 2px solid #e10600;
 }
-.profile-identity-text { min-width: 0; padding-bottom: 8px; }
+.profile-identity-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 10px;
+  min-width: 0;
+  padding-bottom: 8px;
+}
+/* Nom en gros sous la photo, identifiant à côté en moyen (8 déc. 2026). */
 .profile-hero-card .profile-name { font-size: 26px; margin: 0; overflow-wrap: anywhere; }
-.profile-handle { margin: 4px 0; color: #bbb; font-weight: 700; }
-.profile-bio { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-handle { margin: 0; color: #bbb; font-weight: 700; font-size: 18px; }
+/* Bio en dessous, centrée, en plus petits caractères (8 déc. 2026). */
+.profile-bio { flex: 1 1 100%; margin: 8px 0 0; text-align: center; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .profile-hero-card .profile-infos { padding: 16px 20px 0; }
 .profile-hero-card .profile-infos dd { overflow-wrap: anywhere; }
+/* Liens sociaux du profil v1.2.1 (8 déc. 2026, Steve) : chaque lien sur
+   sa propre ligne, espacé des autres — jamais collés. Le texte affiché
+   est sans « https:// » (displayUrl dans xchange-profile-edit.js). */
+#my-profile-social .profile-social-link, #creator-social .profile-social-link { display: block; margin: 8px 0; }
 .profile-posts { padding: 8px 20px 20px; }
 .profile-posts h4 { font-size: 20px; margin: 8px 0 12px; }
 .profile-post-item {
@@ -521,8 +541,8 @@ body.xchange .post { display: flex; gap: 12px; }
   border-top: 1px solid #1c1c1c;
 }
 .profile-post-item:first-of-type { border-top: 0; }
-.profile-post-text { font-size: 18px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
-.profile-post-thumb { display: block; width: 120px; height: 120px; object-fit: cover; border: 1px solid #333; margin-bottom: 8px; }
+/* Texte des posts du profil : en gros comme sur le fil (20 px, 8 déc. 2026). */
+.profile-post-text { font-size: 20px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
 .profile-post-item time { color: #bbb; font-size: 14px; }
 
 @media (max-width: 860px) {
@@ -530,6 +550,7 @@ body.xchange .post { display: flex; gap: 12px; }
   .profile-identity { margin-top: -48px; }
   .profile-avatar { width: 96px; height: 96px; }
   .profile-hero-card .profile-name { font-size: 22px; }
+  .profile-handle { font-size: 16px; }
 }
 
 /* ==========================================================================

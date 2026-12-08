@@ -119,36 +119,31 @@
       return "<img class='post-media-img' src='" + esc(m.src) + "' alt=''>";
     }).join("") + "</div>";
   }
-  /* Défilement infini (8 déc. 2026) : 25 posts par bloc. Chaque bloc
-     montre 25 posts du pool local (ce navigateur, sans serveur) ; quand
-     le pool est épuisé, les blocs suivants se régénèrent : le pool est
-     re-parcouru dans un ordre décalé (rotation de 7 par bloc), à
-     l'infini. Aucun post inventé. Le premier bloc ne régénère jamais :
-     avec moins de 25 posts locaux, il montre le pool tel quel. */
+  /* Défilement infini (8 déc. 2026, règle du 8 déc. 2026 : aucun doublon) :
+     25 posts par bloc, en blocs successifs, tant qu'il reste des posts
+     non encore affichés. Chaque post n'apparaît qu'une seule fois par
+     lecture (une lecture = un chargement de la page) : quand le pool
+     local (ce navigateur, sans serveur) est épuisé, le fil s'arrête —
+     note « Vous avez tout vu » — et ne montre plus rien. Aucun post
+     inventé, aucun doublon, aucune régénération. */
   var PAGE_SIZE = 25;
   var shownCount = PAGE_SIZE;
   var feedObserver = null;
   function displayPosts(ranked) {
-    var out = [];
-    var n = ranked.length;
-    if (!n) return out;
-    var blocks = Math.ceil(shownCount / PAGE_SIZE);
-    for (var b = 0; b < blocks; b++) {
-      var start = b * PAGE_SIZE;
-      if (start < n) {
-        /* Bloc réel (éventuellement incomplet en fin de pool). */
-        for (var i = start; i < Math.min(start + PAGE_SIZE, n); i++) out.push(ranked[i]);
-      } else {
-        /* Bloc régénéré : le pool re-parcouru, décalé de 7 par bloc. */
-        var shift = (b * 7) % n;
-        for (var j = 0; j < PAGE_SIZE; j++) out.push(ranked[(j + shift) % n]);
-      }
-    }
-    return out.slice(0, shownCount);
+    /* Les premiers shownCount posts du pool, dans l'ordre : un post ne
+       peut pas réapparaître dans la même lecture. */
+    return ranked.slice(0, shownCount);
   }
   function loadMore() {
+    /* Fin du fil atteinte : plus rien à charger (aucun doublon). */
+    if (shownCount >= lastShownTotal) return false;
     shownCount += PAGE_SIZE;
     render(currentFilter);
+    return true;
+  }
+  var lastShownTotal = 0; /* nombre de posts du dernier rendu (pour loadMore) */
+  function stopSentinel() {
+    if (feedObserver) { try { feedObserver.disconnect(); } catch (e) {} feedObserver = null; }
   }
   function observeSentinel(sentinel) {
     if (feedObserver) { try { feedObserver.disconnect(); } catch (e) {} feedObserver = null; }
@@ -174,6 +169,7 @@
     feed.innerHTML = "";
     var shown = posts.filter(function (p) { return !filter || p.text.toLowerCase().indexOf(filter.toLowerCase()) !== -1; });
     shown = rankShown(shown);
+    lastShownTotal = shown.length; /* pour loadMore, même quand le filtre ne donne rien */
     if (!shown.length) {
       var empty = document.createElement("p");
       empty.className = "empty-state";
@@ -202,12 +198,14 @@
       var trBtnLabel = t({ fr: "Traduire", en: "Translate" }) + " (" + (target === "en" ? "EN" : "FR") + ")";
       var badge = p.badge || "white";
       var vote = p.vote || (p.liked ? "like" : null);
-      /* Barre latérale d'actions (8 déc. 2026) : une seule colonne,
-         un symbole par option, tous les boutons de la même taille
-         (44 × 44, CSS .post-action-btn). Les libellés passent en
-         aria-label / title — l'écran ne montre que le symbole. */
-      var sideHtml =
-        "<div class='post-actions-side' role='group' aria-label='" + esc(t({ fr: "Actions du post", en: "Post actions" })) + "'>" +
+      /* Barre horizontale des options (8 déc. 2026) : une seule ligne,
+         rouge, en bas de l'image — ou du texte s'il n'y a aucune image
+         ni vidéo (CSS .post-actions-bar). Un symbole par option, tous
+         les boutons de la même taille (44 px de haut, largeur égale).
+         Les libellés passent en aria-label / title — l'écran ne montre
+         que le symbole. */
+      var barHtml =
+        "<div class='post-actions-bar' role='group' aria-label='" + esc(t({ fr: "Actions du post", en: "Post actions" })) + "'>" +
         "<button type='button' class='post-action-btn" + (vote === "like" ? " on" : "") + "' data-vote='like' aria-label='" + esc(t({ fr: "J'aime", en: "Like" })) + "' title='" + esc(t({ fr: "J'aime", en: "Like" })) + "'>👍</button>" +
         "<button type='button' class='post-action-btn" + (vote === "dislike" ? " on" : "") + "' data-vote='dislike' aria-label='" + esc(t({ fr: "Je n'aime pas", en: "Dislike" })) + "' title='" + esc(t({ fr: "Je n'aime pas", en: "Dislike" })) + "'>👎</button>" +
         "<button type='button' class='post-action-btn" + (vote === "neutral" ? " on" : "") + "' data-vote='neutral' aria-label='" + esc(t({ fr: "Neutre", en: "Neutral" })) + "' title='" + esc(t({ fr: "Neutre", en: "Neutral" })) + "'>😐</button>" +
@@ -232,7 +230,7 @@
         "<button type='button' data-menu-act='edit'>" + esc(t({ fr: "Modifier", en: "Edit" })) + "</button>" +
         "<button type='button' data-menu-act='delete'>" + esc(t({ fr: "Effacer", en: "Delete" })) + "</button>" +
         "<button type='button' data-menu-act='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + "</button></div></div>";
-      art.innerHTML = sideHtml + "<div class='post-body'>" + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + "<p class='post-author'>" + esc(authorLabel) + "</p><time>" + esc(p.date) + "</time>" + why +
+      art.innerHTML = "<div class='post-body'>" + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + badgeHtml + mediaHtml(p) + barHtml + "<p class='post-author'>" + esc(authorLabel) + "</p><time>" + esc(p.date) + "</time>" + why +
         "<div class='post-translation' hidden></div>" +
         "<div class='replies'>" + p.replies.map(function (r) { return "<p>↳ " + esc(r) + "</p>"; }).join("") +
         "<form class='reply-form'><input maxlength='280' placeholder='" + esc(t({ fr: "Répondre…", en: "Reply…" })) + "'><button type='submit' class='btn'>OK</button></form></div></div>";
@@ -365,13 +363,24 @@
         feed.appendChild(slot);
       }
     });
-    /* Sentinelle du défilement infini : dès qu'elle entre dans la
-       fenêtre, le bloc suivant de 25 posts s'affiche. */
-    var sentinel = document.createElement("div");
-    sentinel.className = "feed-sentinel";
-    sentinel.setAttribute("aria-hidden", "true");
-    feed.appendChild(sentinel);
-    observeSentinel(sentinel);
+    if (visible.length < shown.length) {
+      /* Il reste des posts non affichés : sentinelle du défilement
+         infini — dès qu'elle entre dans la fenêtre, le bloc suivant
+         de 25 posts s'affiche. */
+      var sentinel = document.createElement("div");
+      sentinel.className = "feed-sentinel";
+      sentinel.setAttribute("aria-hidden", "true");
+      feed.appendChild(sentinel);
+      observeSentinel(sentinel);
+    } else {
+      /* Fin du fil : tous les posts ont été affichés une fois, aucun
+         doublon — la lecture s'arrête ici. */
+      stopSentinel();
+      var end = document.createElement("p");
+      end.className = "feed-end";
+      end.textContent = t({ fr: "Vous avez tout vu — fin du fil.", en: "You're all caught up — end of the feed." });
+      feed.appendChild(end);
+    }
     /* Remplir les emplacements publicitaires du fil (module publicités). */
     if (typeof window !== "undefined" && window.XchanGeAds && typeof window.XchanGeAds.fillFeedSlots === "function") {
       try { window.XchanGeAds.fillFeedSlots(); } catch (e) {}

@@ -1,5 +1,11 @@
 /* ==========================================================================
-   XchanGe — Navigation mobile v1.1.0 (8 déc. 2026)
+   XchanGe — Navigation mobile v1.1.2 (8 déc. 2026)
+   v1.1.2 : l'onglet Tarifs est remplacé par un onglet Stories (◉) dans
+   la barre du bas — Tarifs reste accessible via le bouton Menu ; plus
+   de suivi de la section tarifs-badges (l'onglet n'existe plus).
+   v1.1.1 : la page Accueil n'existe plus (l'appli ouvre sur le fil) —
+   la petite maison est remplacée par une icône Profil (profils.html),
+   premier onglet de la barre.
    Barre d'onglets en bas + feuille menu. Aucune dépendance, aucun
    appel réseau, aucune donnée envoyée. Fonctionne avec ou sans
    fame.js (la bascule FR/EN de fame.js traduit les libellés via
@@ -63,15 +69,12 @@
       t.addEventListener("click", function () { setActive(t.getAttribute("data-tab")); });
     });
     if ("IntersectionObserver" in window) {
-      var sections = ["accueil", "fil", "profils", "tarifs-badges"]
+      var sections = ["fil", "profils"]
         .map(function (id) { return document.getElementById(id); })
         .filter(function (el) { return !!el; });
       var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            var id = entry.target.id;
-            setActive(id === "tarifs-badges" ? "tarifs" : id);
-          }
+          if (entry.isIntersecting) setActive(entry.target.id);
         });
       }, { rootMargin: "-40% 0px -55% 0px" });
       sections.forEach(function (s) { observer.observe(s); });

@@ -1,7 +1,10 @@
 /* XchanGe — Compte créateur de Steve : @SteveFame.
    Badge créateur : DIAMANT — un cercle couleur diamant avec « XG »
-   dedans, suivi du libellé « Créateur — Diamant », visible sur le
-   profil @SteveFame et à côté de son nom partout où il apparaît.
+   dedans, suivi du libellé « Créateur — Diamant », visible à côté de
+   son nom partout où il apparaît, SAUF sur le profil : depuis le
+   8 déc. 2026 (Steve), aucun badge Créateur à côté du nom ni de
+   l'identifiant sur le profil — nom en gros, identifiant à côté, bio
+   en dessous. Le badge diamant reste sur les posts et les mentions.
    Compte LOCAL (démo) : le profil est affiché, mais il n'existe pas
    encore de vrai compte serveur. Aucun mot de passe, aucun secret,
    aucune information sensible dans ce fichier.
@@ -108,6 +111,10 @@
       if (text.indexOf("@SteveFame") === -1 && text.indexOf("Steve Fame") === -1) return;
       var parent = textNode.parentNode;
       if (!parent || parent.closest("[data-badge-added]")) return;
+      /* Profil (8 déc. 2026, Steve) : aucun badge Créateur à côté du
+         nom ni de l'identifiant sur le profil — ni dans l'en-tête, ni
+         dans les infos. Le badge reste sur les posts et les mentions. */
+      if (parent.closest && parent.closest(".profile-hero-card")) return;
       // Ne pas doubler un badge déjà présent à côté du nom.
       if (parent.querySelector && parent.querySelector(".badge-diamond")) return;
       var span = document.createElement("span");
@@ -135,13 +142,8 @@
       img.width = 160; img.height = 160;
       card.insertBefore(img, card.firstChild);
     }
-    // 1) Badge diamant dans le titre, s'il n'y est pas déjà.
-    var title = card.querySelector("h3");
-    if (title && !title.querySelector(".badge-diamond")) {
-      var span = document.createElement("span");
-      span.innerHTML = diamondBadgeHTML();
-      if (span.firstChild) title.appendChild(span.firstChild);
-    }
+    // 1) (Retiré le 8 déc. 2026, Steve : aucun badge Créateur dans le
+    // titre du profil — le nom et l'identifiant restent sans pastille.)
     // 2) Champs du compte créateur, ajoutés s'ils manquent.
     var dl = card.querySelector("dl.profile-fields");
     if (dl && !dl.querySelector("[data-creator-field]")) {

@@ -30,10 +30,9 @@
 <div class="key-banner" role="note"><span data-fr="XchanGe est la Clé" data-en="XchanGe is the key">XchanGe est la Clé</span></div>
 <header class="site-header">
   <div class="header-inner">
-    <a href="index.html" class="brand"><img src="assets/img/xchange-logo.webp" alt="XchanGe" class="brand-logo">XchanGe</a>
+    <a href="fil.html" class="brand"><img src="assets/img/xchange-logo.webp" alt="XchanGe" class="brand-logo">XchanGe</a>
     <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false">☰</button>
     <nav class="main-nav" data-main-nav>
-      <a href="index.html" data-fr="Accueil" data-en="Home">Accueil</a>
       <a href="fil.html" data-fr="Fil" data-en="Feed">Fil</a>
       <a href="profils.html" aria-current="page" data-fr="Profils" data-en="Profiles">Profils</a>
       <a href="tarifs.html" data-fr="Tarifs" data-en="Pricing">Tarifs</a>
@@ -57,14 +56,7 @@
 <div class="exchange-strip" aria-hidden="true"><span>⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄</span><span>⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄ ÉCHANGE ⇄ EXCHANGE ⇄</span></div>
 
 <main id="page-profils">
-  <nav class="page-head" aria-label="Navigation de page">
-    <a href="index.html" data-fr="← Accueil" data-en="← Home">← Accueil</a>
-    <span class="page-head-current" data-fr="Profils" data-en="Profiles">Profils</span>
-  </nav>
-
   <section id="profils">
-        <h2 data-fr="Profils" data-en="Profiles">Profils</h2>
-        <p class="section-intro" data-fr="Créez votre profil : photo, biographie, liens et vos publications." data-en="Create your profile: photo, bio, links and your posts.">Créez votre profil : photo, biographie, liens et vos publications.</p>
 <div class="profile-card card profile-hero-card" id="my-profile-card">
           <div class="profile-cover"><img class="profile-cover-img" id="my-profile-cover" src="" alt="" hidden></div>
           <div class="profile-identity">
@@ -150,13 +142,14 @@
         <div class="profile-card card profile-hero-card profile-card--steve" id="creator-profile">
           <div class="profile-cover"><img class="profile-cover-img" id="creator-cover" src="" alt="" hidden></div>
           <div class="profile-identity">
-                      <img class="profile-avatar creator-photo" id="creator-photo-img" src="assets/img/stevefame-profile.jpg" alt="Photo de profil de Steve Fame (@SteveFame)" width="160" height="160">
-          <h3 class="profile-name">@SteveFame <span class="badge badge-verified" data-fr="✓ Vérifié — Créateur" data-en="✓ Verified — Creator">✓ Vérifié — Créateur</span> <span class="badge badge-diamond" data-badge="diamond"><span class="badge-xg" aria-hidden="true">XG</span><span class="badge-label" data-fr="Créateur — Diamant" data-en="Creator — Diamond">Créateur — Diamant</span></span></h3>
-            <p class="profile-bio" id="creator-bio"></p>
+            <img class="profile-avatar creator-photo" id="creator-photo-img" src="assets/img/stevefame-profile.jpg" alt="Photo de profil de Steve Fame (@SteveFame)" width="160" height="160">
+            <div class="profile-identity-text">
+              <h3 class="profile-name"><span id="creator-name">Steve Fame</span></h3>
+              <p class="profile-handle" id="creator-handle">@SteveFame</p>
+              <p class="profile-bio" id="creator-bio"></p>
             </div>
+          </div>
           <dl class="profile-fields profile-infos">
-            <dt data-fr="Identifiant" data-en="Handle">Identifiant</dt><dd>@SteveFame</dd>
-            <dt data-fr="Nom" data-en="Name">Nom</dt><dd id="creator-name">Steve Fame</dd>
             <dt data-fr="Statut" data-en="Status">Statut</dt><dd data-fr="Réservé à Steve — compte créateur" data-en="Reserved for Steve — creator account">Réservé à Steve — compte créateur</dd>
             <dt data-fr="Rôle" data-en="Role">Rôle</dt><dd data-fr="Créateur — Diamant ◆" data-en="Creator — Diamond ◆">Créateur — Diamant ◆</dd>
             <dt data-fr="Fondateur de" data-en="Founder of">Fondateur de</dt><dd>The Fame Corporation, Fame Software, R3R Production</dd>
@@ -595,10 +588,9 @@
 
 <!-- Navigation mobile v1.0.0 (8 déc. 2026) : barre d'onglets en bas + feuille menu. Simple, propre, ultra facile. -->
 <nav class="mobile-tabbar" aria-label="Navigation principale">
-  <a href="index.html" data-tab="accueil"><span class="tab-ico" aria-hidden="true">&#8962;</span><span data-fr="Accueil" data-en="Home">Accueil</span></a>
+  <a href="profils.html" data-tab="profils" class="active"><span class="tab-ico" aria-hidden="true">&#128100;</span><span data-fr="Profil" data-en="Profile">Profil</span></a>
   <a href="fil.html" data-tab="fil"><span class="tab-ico" aria-hidden="true">&#9638;</span><span data-fr="Fil" data-en="Feed">Fil</span></a>
-  <a href="profils.html" data-tab="profils" class="active"><span class="tab-ico" aria-hidden="true">&#9673;</span><span data-fr="Profils" data-en="Profiles">Profils</span></a>
-  <a href="tarifs.html" data-tab="tarifs"><span class="tab-ico" aria-hidden="true">&#9670;</span><span data-fr="Tarifs" data-en="Pricing">Tarifs</span></a>
+  <a href="stories.html" data-tab="stories"><span class="tab-ico" aria-hidden="true">&#9673;</span><span data-fr="Stories" data-en="Stories">Stories</span></a>
   <button type="button" data-tab-menu aria-expanded="false" aria-controls="mobile-sheet"><span class="tab-ico" aria-hidden="true">&#9776;</span><span data-fr="Menu" data-en="Menu">Menu</span></button>
 </nav>
 <div class="mobile-sheet-backdrop" data-sheet-backdrop hidden></div>
@@ -609,14 +601,13 @@
     <button type="button" class="mobile-sheet-close" data-sheet-close aria-label="Fermer le menu">&times;</button>
   </div>
   <nav aria-label="Toutes les sections">
-    <a href="index.html" data-fr="Accueil" data-en="Home">Accueil</a>
     <a href="fil.html" data-fr="Fil" data-en="Feed">Fil</a>
     <a href="profils.html" data-fr="Profils" data-en="Profiles">Profils</a>
     <a href="tarifs.html" data-fr="Tarifs" data-en="Pricing">Tarifs</a>
     <a href="publicites.html" data-fr="Publicités" data-en="Ads">Publicités</a>
     <a href="pages.html" data-fr="Pages" data-en="Pages">Pages</a>
     <a href="groupes.html" data-fr="Groupes" data-en="Groups">Groupes</a>
-    <a href="evenements.html" data-fr="\u00c9vénements" data-en="Events">\u00c9vénements</a>
+    <a href="evenements.html" data-fr="Événements" data-en="Events">Événements</a>
     <a href="stories.html" data-fr="Stories" data-en="Stories">Stories</a>
     <a href="messagerie.html" data-fr="Messagerie" data-en="Messages">Messagerie</a>
     <a href="portails.html" data-fr="Nos portails et applications" data-en="Our portals and applications">Nos portails et applications</a>
