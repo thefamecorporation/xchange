@@ -180,6 +180,18 @@
      d'abonnés ; X @Nirvana, compte vérifié). Les comptes
      non certifiés (ex. @nirvana.sons sur Instagram, sans
      badge vérifié) ne comptent pas.
+   - Même jour, 8 déc. 2026 : @CFOU ajouté (COMPANY_NAMES,
+     radio CFOU 89,1 FM de l'UQTR) et @UQTR ajouté
+     (WORLD_ORGANIZATION_NAMES, Université du Québec à
+     Trois-Rivières) : bloqués, badge or (CFOU) / badge bleu
+     (UQTR) après vérification préalable approuvée par Steve
+     lui-même. Aucun des deux n'était déjà bloqué.
+     Total bloqué : 2 197 → 2 199.
+   - Même jour, 8 déc. 2026 : @DanielRoy et @DanRoy ajoutés
+     (CELEBRITY_NAMES, même lot que @CFOU et @UQTR) : bloqués,
+     badge or après vérification préalable approuvée par Steve
+     lui-même. Aucun des deux n'était déjà bloqué.
+     Total bloqué : 2 199 → 2 201.
    - Vérification côté client (démo locale) : le backend devra appliquer
      les mêmes règles côté serveur avant la mise en ligne réelle.
    Aucune donnée réelle, aucune fausse affirmation. */
@@ -421,6 +433,12 @@
   "Jessica Biel",
   "Vrod",
   "Riley Steele",
+  // @DanielRoy et @DanRoy — ordre de Steve, 8 déc. 2026 (même lot
+  // que @CFOU et @UQTR) : bloqués, badge or après vérification
+  // préalable approuvée par Steve lui-même. Aucun des deux
+  // n'était déjà bloqué.
+  "Daniel Roy",
+  "Dan Roy",
   // Rappeurs US — ordre de Steve, 8 déc. 2026 : @SeanPaul,
   // @BustaRhymes, @Ludacris, @MethodMan, @Nas, @Xzibit et
   // @WuTangClan — bloqués, badge or après vérification préalable
@@ -647,6 +665,11 @@
   // badge or après vérification préalable approuvée par Steve
   // lui-même. @Spotify était DÉJÀ bloqué. Total : 2 196 → 2 197.
   "YouTube",
+  // @CFOU — ordre de Steve, 8 déc. 2026 : radio CFOU 89,1 FM de
+  // l'UQTR, bloqué (COMPANY_NAMES), badge or après vérification
+  // préalable approuvée par Steve lui-même. Total : 2 197 → 2 199
+  // (avec @UQTR).
+  "CFOU",
   "Uber",
   "Airbnb",
   "PayPal",
@@ -1347,6 +1370,12 @@
   "International Atomic Energy Agency",
   "IAEA",
   "AIEA",
+  // @UQTR — ordre de Steve, 8 déc. 2026 : Université du Québec à
+  // Trois-Rivières (sigle), bloqué (WORLD_ORGANIZATION_NAMES),
+  // badge bleu après vérification préalable approuvée par Steve
+  // lui-même. Le nom complet ne peut pas être un identifiant
+  // (31 caractères normalisés, limite 30) : seul le sigle compte.
+  "UQTR",
 ];
 
   var SPORTS_TEAM_NAMES = [
