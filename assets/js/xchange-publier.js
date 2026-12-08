@@ -26,6 +26,15 @@
   var MAX_VIDEO_BYTES = 8 * 1024 * 1024;
   var MAX_MEDIA = 10;
 
+  /* Id stable des posts (8 déc. 2026, version unique des posts modifiés) :
+     les republications et citations pures sont liées à leur source. */
+  var __postSeq = 0;
+  function newPostId() {
+    __postSeq += 1;
+    return "p" + Date.now().toString(36) + __postSeq.toString(36) +
+      Math.floor(Math.random() * 1296).toString(36);
+  }
+
   function lang() {
     return (typeof document !== "undefined" && document.documentElement.lang === "en") ? "en" : "fr";
   }
@@ -42,10 +51,21 @@
   }
 
   function buildPost(text, media) {
-    return { text: String(text == null ? "" : text),
+    var post = { id: newPostId(), text: String(text == null ? "" : text),
       date: new Date().toLocaleString(lang() === "en" ? "en-CA" : "fr-CA"),
       createdAt: Date.now(), authorHandle: "vous", badge: "white",
       liked: false, reposted: false, replies: [], media: media || [] };
+    /* Citation pure publiée telle quelle : on la lie à sa source pour
+       qu'elle suive ses modifications (version unique). Si l'utilisateur
+       a retouché le texte, pas de lien : c'est son propre post. */
+    var pq = (typeof window !== "undefined") ? window.XchanGePendingQuote : null;
+    if (pq && pq.sourceId && post.text.indexOf(pq.text) === 0) {
+      post.quoteOf = pq.sourceId;
+      post.quoteBy = pq.quoteBy || "";
+      post.quotePrefix = pq.text;
+    }
+    if (typeof window !== "undefined") window.XchanGePendingQuote = null;
+    return post;
   }
 
   function savePost(post) {
@@ -277,6 +297,13 @@
     document.addEventListener("xchange-quote", function (e) {
       var q = e.detail && e.detail.quote;
       if (!q || !sheetText) return;
+      if (typeof window !== "undefined") {
+        window.XchanGePendingQuote = {
+          text: q,
+          sourceId: (e.detail && e.detail.sourceId) || null,
+          quoteBy: (e.detail && e.detail.quoteBy) || ""
+        };
+      }
       sheetText.value = q + "\n\n";
       openSheet();
     });
@@ -286,7 +313,10 @@
       renderPreviewInto(sheetPreview);
       if (sheetText) sheetText.focus();
     }
-    function closeSheet() { sheet.hidden = true; say(""); }
+    function closeSheet() {
+      sheet.hidden = true; say("");
+      if (typeof window !== "undefined") window.XchanGePendingQuote = null;
+    }
     fab.addEventListener("click", openSheet);
     sheet.querySelector("[data-publish-close]").addEventListener("click", closeSheet);
     sheet.querySelector("[data-publish-photo]").addEventListener("click", function () { photoInput.click(); });

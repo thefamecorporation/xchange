@@ -79,6 +79,67 @@
   try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch (e) {} }
+
+  /* Version unique d'un post modifié (8 déc. 2026, Steve : seule la
+     version modifiée doit apparaître, nulle part l'ancienne — ni sur
+     le fil, ni sur le profil). Chaque post a un id stable ; les
+     republications et les citations pures sont liées à leur source
+     (repostOf / quoteOf) et suivent toujours sa version courante :
+     modifier la source met à jour toutes ses copies, dans le stockage
+     comme à l'affichage. */
+  var __postSeq = 0;
+  function newPostId() {
+    __postSeq += 1;
+    return "p" + Date.now().toString(36) + __postSeq.toString(36) +
+      Math.floor(Math.random() * 1296).toString(36);
+  }
+  function ensurePostIds(list) {
+    var changed = false;
+    list.forEach(function (p) {
+      if (p && !p.id) { p.id = newPostId(); changed = true; }
+    });
+    return changed;
+  }
+  /* Reconstruit une citation pure depuis le texte courant de sa source,
+     en gardant la signature (« — auteur ») telle qu'elle a été créée. */
+  function rebuildQuoteText(oldQuote, newSourceText) {
+    var m = /^« ([\s\S]*) » — ([\s\S]*)$/.exec(oldQuote || "");
+    var by = m ? m[2] : "";
+    return by ? "« " + (newSourceText || "") + " » — " + by
+      : "« " + (newSourceText || "") + " »";
+  }
+  function syncLinkedCopies(list) {
+    var byId = {};
+    list.forEach(function (p) { if (p && p.id) byId[p.id] = p; });
+    var changed = false;
+    list.forEach(function (q) {
+      if (!q) return;
+      var src = (q.repostOf && byId[q.repostOf]) ||
+        (q.quoteOf && byId[q.quoteOf]) || null;
+      if (!src) return;
+      if (q.repostOf) {
+        if (q.text !== src.text) { q.text = src.text; changed = true; }
+        var qm = JSON.stringify(Array.isArray(q.media) ? q.media : []);
+        var sm = JSON.stringify(Array.isArray(src.media) ? src.media : []);
+        if (qm !== sm) { q.media = (src.media || []).slice(); changed = true; }
+      } else if (q.quoteOf) {
+        /* Citation : on ne remplace que le préfixe cité, le texte que
+           l'utilisateur a ajouté après est conservé tel quel. */
+        var newQt = q.quoteBy ? "« " + (src.text || "") + " » — " + q.quoteBy
+          : rebuildQuoteText(q.text, src.text);
+        if (q.quotePrefix && q.text.indexOf(q.quotePrefix) === 0) {
+          var nt = newQt + q.text.slice(q.quotePrefix.length);
+          if (nt !== q.text) { q.text = nt; changed = true; }
+          if (q.quotePrefix !== newQt) { q.quotePrefix = newQt; changed = true; }
+        } else if (!q.quotePrefix) {
+          if (q.text !== newQt) { q.text = newQt; changed = true; }
+        }
+      }
+    });
+    return changed;
+  }
+  /* Migration des posts déjà stockés : id stable + copies remises à jour. */
+  if (ensurePostIds(posts) || syncLinkedCopies(posts)) save();
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function t(lang) { return document.documentElement.lang === "en" ? lang.en : lang.fr; }
 
@@ -245,15 +306,15 @@
         });
       });
       art.querySelector("[data-act='repost']").addEventListener("click", function () {
-        posts.unshift({ text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", liked: false, reposted: false, replies: [], media: Array.isArray(p.media) ? p.media.slice() : [] });
+        posts.unshift({ id: newPostId(), repostOf: p.id, text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", liked: false, reposted: false, replies: [], media: Array.isArray(p.media) ? p.media.slice() : [] });
         save(); render(currentFilter);
       });
       art.querySelector("[data-act='quote']").addEventListener("click", function () {
         var quote = "« " + (p.text || "") + " » — " + authorLabel;
         if (typeof window !== "undefined" && window.XchanGePublier) {
-          try { document.dispatchEvent(new CustomEvent("xchange-quote", { detail: { quote: quote } })); return; } catch (e) {}
+          try { document.dispatchEvent(new CustomEvent("xchange-quote", { detail: { quote: quote, sourceId: p.id, quoteBy: authorLabel } })); return; } catch (e) {}
         }
-        posts.unshift({ text: quote, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: [] });
+        posts.unshift({ id: newPostId(), quoteOf: p.id, quoteBy: authorLabel, quotePrefix: quote, text: quote, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: [] });
         save(); render(currentFilter);
       });
       art.querySelector("[data-act='translate']").addEventListener("click", function () {
@@ -303,7 +364,7 @@
               save(); render(currentFilter);
             }
           } else if (act === "repost") {
-            posts.unshift({ text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", liked: false, reposted: false, replies: [], media: Array.isArray(p.media) ? p.media.slice() : [] });
+            posts.unshift({ id: newPostId(), repostOf: p.id, text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", liked: false, reposted: false, replies: [], media: Array.isArray(p.media) ? p.media.slice() : [] });
             save(); render(currentFilter);
           } else if (act === "edit") {
             var textEl = art.querySelector(".post-text");
@@ -321,7 +382,13 @@
             ta.focus();
             bar.querySelector("[data-edit-save]").addEventListener("click", function () {
               if (!ta.value.trim() && !(Array.isArray(p.media) && p.media.length)) return;
+              /* Modifier un repost / une citation : la copie devient son
+                 propre post (détachée de sa source) avec le nouveau texte. */
+              delete p.repostOf; delete p.quoteOf; delete p.quoteBy;
               p.text = ta.value;
+              /* Seule la version modifiée doit apparaître : toutes les
+                 copies liées à ce post suivent son nouveau texte. */
+              syncLinkedCopies(posts);
               save(); render(currentFilter);
             });
             bar.querySelector("[data-edit-cancel]").addEventListener("click", function () { render(currentFilter); });
@@ -385,6 +452,7 @@
      relit les posts locaux puis re-rend le fil. */
   function refreshFeed() {
     try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
+    if (ensurePostIds(posts) || syncLinkedCopies(posts)) save();
     shownCount = PAGE_SIZE;
     render(currentFilter);
   }
@@ -396,7 +464,17 @@
     var media = (typeof window !== "undefined" && Array.isArray(window.XchanGePendingMedia))
       ? window.XchanGePendingMedia.slice() : [];
     if (!text.trim() && !media.length) return;
-    posts.unshift({ text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: media });
+    var newPost = { id: newPostId(), text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: media };
+    /* Citation publiée via le compositeur : on la lie à sa source si le
+       texte commence toujours par la citation (sinon, post indépendant). */
+    var pq = (typeof window !== "undefined") ? window.XchanGePendingQuote : null;
+    if (pq && pq.sourceId && text.indexOf(pq.text) === 0) {
+      newPost.quoteOf = pq.sourceId;
+      newPost.quoteBy = pq.quoteBy || "";
+      newPost.quotePrefix = pq.text;
+    }
+    if (typeof window !== "undefined") window.XchanGePendingQuote = null;
+    posts.unshift(newPost);
     textarea.value = ""; count.textContent = "0";
     if (typeof window !== "undefined") {
       window.XchanGePendingMedia = [];

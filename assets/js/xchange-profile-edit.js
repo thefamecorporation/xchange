@@ -274,10 +274,67 @@
      Même clé locale que le fil : une modification ici se voit sur le fil. */
   var POSTS_KEY = "xchange-local-posts-v1";
 
+  /* Version unique d'un post modifié (8 déc. 2026, Steve : seule la
+     version modifiée doit apparaître, nulle part l'ancienne — ni sur
+     le fil, ni sur le profil). Même règle que sur le fil (fame.js) :
+     id stable par post, republications et citations pures liées à leur
+     source (repostOf / quoteOf) et remises à jour à chaque modification. */
+  var __postSeq = 0;
+  function newPostId() {
+    __postSeq += 1;
+    return "p" + Date.now().toString(36) + __postSeq.toString(36) +
+      Math.floor(Math.random() * 1296).toString(36);
+  }
+  function ensurePostIds(list) {
+    var changed = false;
+    list.forEach(function (p) {
+      if (p && !p.id) { p.id = newPostId(); changed = true; }
+    });
+    return changed;
+  }
+  function rebuildQuoteText(oldQuote, newSourceText) {
+    var m = /^« ([\s\S]*) » — ([\s\S]*)$/.exec(oldQuote || "");
+    var by = m ? m[2] : "";
+    return by ? "« " + (newSourceText || "") + " » — " + by
+      : "« " + (newSourceText || "") + " »";
+  }
+  function syncLinkedCopies(list) {
+    var byId = {};
+    list.forEach(function (p) { if (p && p.id) byId[p.id] = p; });
+    var changed = false;
+    list.forEach(function (q) {
+      if (!q) return;
+      var src = (q.repostOf && byId[q.repostOf]) ||
+        (q.quoteOf && byId[q.quoteOf]) || null;
+      if (!src) return;
+      if (q.repostOf) {
+        if (q.text !== src.text) { q.text = src.text; changed = true; }
+        var qm = JSON.stringify(Array.isArray(q.media) ? q.media : []);
+        var sm = JSON.stringify(Array.isArray(src.media) ? src.media : []);
+        if (qm !== sm) { q.media = (src.media || []).slice(); changed = true; }
+      } else if (q.quoteOf) {
+        var newQt = q.quoteBy ? "« " + (src.text || "") + " » — " + q.quoteBy
+          : rebuildQuoteText(q.text, src.text);
+        if (q.quotePrefix && q.text.indexOf(q.quotePrefix) === 0) {
+          var nt = newQt + q.text.slice(q.quotePrefix.length);
+          if (nt !== q.text) { q.text = nt; changed = true; }
+          if (q.quotePrefix !== newQt) { q.quotePrefix = newQt; changed = true; }
+        } else if (!q.quotePrefix) {
+          if (q.text !== newQt) { q.text = newQt; changed = true; }
+        }
+      }
+    });
+    return changed;
+  }
+
   function loadPosts() {
     try {
       var posts = JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
-      return Array.isArray(posts) ? posts : [];
+      if (!Array.isArray(posts)) return [];
+      /* Toute lecture remet les copies liées à jour depuis leur source :
+         l'ancienne version d'un post modifié ne s'affiche nulle part. */
+      if (ensurePostIds(posts) || syncLinkedCopies(posts)) savePosts(posts);
+      return posts;
     } catch (e) { return []; }
   }
 
@@ -338,7 +395,7 @@
   }
 
   function profileRepostCopy(p) {
-    return { text: p.text, date: profilePostDate(), createdAt: Date.now(),
+    return { id: newPostId(), repostOf: p.id, text: p.text, date: profilePostDate(), createdAt: Date.now(),
       authorHandle: p.authorHandle || "vous", badge: p.badge || "white",
       liked: false, reposted: false, replies: [],
       media: Array.isArray(p.media) ? p.media.slice() : [] };
@@ -443,7 +500,13 @@
           ta.focus();
           bar.querySelector("[data-edit-save]").addEventListener("click", function () {
             if (!ta.value.trim() && !(Array.isArray(cur.media) && cur.media.length)) return;
+            /* Modifier un repost / une citation : la copie devient son
+               propre post (détachée de sa source) avec le nouveau texte. */
+            delete cur.repostOf; delete cur.quoteOf; delete cur.quoteBy; delete cur.quotePrefix;
             cur.text = ta.value;
+            /* Seule la version modifiée doit apparaître : toutes les
+               copies liées à ce post suivent son nouveau texte. */
+            syncLinkedCopies(posts);
             savePosts(posts); renderMyPosts();
           });
           bar.querySelector("[data-edit-cancel]").addEventListener("click", function () { renderMyPosts(); });
