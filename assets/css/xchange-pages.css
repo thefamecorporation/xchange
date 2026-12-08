@@ -832,3 +832,53 @@ body.xchange .chiffres-updated { color: #8f8f8f; font-size: 13px; }
   body.xchange .chiffres-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   body.xchange .chiffre-num { font-size: 28px; }
 }
+
+/* --- Section « Mes statistiques » (8 déc. 2026, Steve) : privée,
+   visible seulement par l'utilisateur connecté. Réutilise les cartes
+   « En chiffres ». Le lien du Menu est masqué tant qu'il n'y a pas de
+   session active (attribut hidden, renforcé ici car la feuille Menu
+   peut imposer son propre affichage). */
+body.xchange .mobile-sheet [data-statistiques-link][hidden] { display: none !important; }
+body.xchange .stats-prompt { background: #111; border: 1px solid #333; border-left: 3px solid #e10600; padding: 20px; margin: 0 0 20px; }
+body.xchange .stats-prompt h2 { margin: 0 0 10px; }
+body.xchange .stats-prompt p { color: #c9c9c9; font-size: 14px; margin: 0 0 12px; }
+body.xchange .stats-login-btn { display: inline-block; background: #e10600; color: #fff; padding: 10px 18px; font-weight: 700; text-decoration: none; }
+body.xchange .stats-account { color: #fff; font-size: 15px; font-weight: 700; margin: 0 0 16px; }
+
+/* --- Switch (8 déc. 2026) : comptes et pages liés, bascule en un clic. --- */
+body.xchange .xchange-active-identity { display: inline-flex; align-items: center; gap: 8px; margin-left: 12px; padding: 4px 10px 4px 4px; border: 1px solid #e10600; border-radius: 999px; color: #fff; text-decoration: none; background: #111; max-width: 260px; }
+body.xchange .xchange-active-identity:hover { background: #1c1c1c; }
+body.xchange .switch-chip-photo { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #e10600; object-fit: cover; flex: none; display: inline-flex; align-items: center; justify-content: center; background: #e10600; color: #fff; font-weight: 700; }
+body.xchange .switch-chip-names { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+body.xchange .switch-chip-name { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.xchange .switch-chip-handle { font-size: 11px; color: #bbb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.xchange .switch-chip-badge .badge-label { font-size: 11px; }
+body.xchange .switch-note { color: #bbb; max-width: 720px; }
+body.xchange .switch-list { display: flex; flex-direction: column; gap: 10px; margin: 0 0 20px; }
+body.xchange .switch-card { display: flex; align-items: center; gap: 12px; background: #111; border: 1px solid #333; border-left: 3px solid #e10600; padding: 12px 14px; flex-wrap: wrap; }
+body.xchange .switch-card-active { border-left-width: 5px; border-color: #e10600; }
+body.xchange .switch-photo { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #e10600; object-fit: cover; flex: none; display: inline-flex; align-items: center; justify-content: center; background: #e10600; color: #fff; font-weight: 700; font-size: 20px; }
+body.xchange .switch-names { display: flex; flex-direction: column; line-height: 1.25; min-width: 140px; flex: 1; }
+body.xchange .switch-name { font-weight: 700; font-size: 16px; }
+body.xchange .switch-handle { font-size: 13px; color: #bbb; }
+body.xchange .switch-badge { white-space: nowrap; }
+body.xchange .switch-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+body.xchange .switch-tag { font-size: 12px; border: 1px solid #555; border-radius: 999px; padding: 2px 8px; color: #ddd; }
+body.xchange .switch-tag-principal { border-color: #e10600; color: #fff; }
+body.xchange .switch-tag-active { background: #e10600; border-color: #e10600; color: #fff; }
+body.xchange .switch-actions { display: flex; gap: 8px; margin-left: auto; }
+body.xchange .switch-btn { background: #e10600; color: #fff; border: 1px solid #e10600; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+body.xchange .switch-btn-quiet { background: transparent; color: #ddd; border-color: #555; }
+body.xchange .switch-btn-primary { width: 100%; padding: 12px; font-size: 16px; }
+body.xchange .switch-form { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 0 16px; }
+body.xchange .switch-field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+body.xchange .switch-field input, body.xchange .switch-field select { background: #111; color: #fff; border: 1px solid #e10600; padding: 10px; font-size: 15px; }
+body.xchange .switch-confirm { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; color: #ddd; }
+body.xchange .switch-message { min-height: 1.2em; color: #fff; }
+body.xchange .switch-message[data-kind="error"] { color: #ff8080; }
+body.xchange #switch-link-corporation { margin-bottom: 16px; }
+@media (max-width: 860px) {
+  body.xchange .xchange-active-identity { max-width: 170px; }
+  body.xchange .switch-chip-badge { display: none; }
+  body.xchange .switch-actions { margin-left: 0; width: 100%; }
+}

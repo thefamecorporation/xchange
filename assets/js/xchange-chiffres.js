@@ -15,6 +15,10 @@
    - Identifiants bloqués : nombre réel de la liste locale
      (handles-reserves.js, BLOCKED_COUNT), carte masquée si la liste
      est absente.
+   - Agrégation partagée : `aggregatePosts(posts, now, isMine)` et les
+     aides (`helpers`) sont exposés pour « Mes statistiques »
+     (xchange-statistiques.js, 8 déc. 2026) — même logique de comptage,
+     filtrée sur le compte connecté, sans duplication.
    Aucun secret, aucun mot de passe, aucun PIN dans ce fichier. */
 (function () {
   "use strict";
@@ -72,11 +76,66 @@
     } catch (e) { return dayKey(d); }
   }
 
-  function computeChiffres(storage, badges, handles, now) {
+  /* Agrégation des publications (partagée avec « Mes statistiques » :
+     xchange-statistiques.js réutilise cette fonction en filtrant sur le
+     compte connecté, au lieu de dupliquer la logique). `isMine` :
+     fonction de filtre facultative (null = toutes les publications).
+     `repostsMade` = copies de republication (champ `repostOf`) ;
+     `repostsReceived` = somme des compteurs `counts.repost`. */
+  function aggregatePosts(posts, now, isMine) {
     now = now || new Date();
     var todayKey = dayKey(now);
     var y = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     var yesterdayKey = dayKey(y);
+    var perDayMap = {};
+    var out = { total: 0, today: 0, yesterday: 0, perDay: [], avg7: 0,
+      withMedia: 0, photo: 0, video: 0, audio: 0,
+      views: 0, repostsReceived: 0, repostsMade: 0,
+      reactions: { like: 0, dislike: 0, sad: 0, angry: 0 }, reactionsTotal: 0 };
+    (Array.isArray(posts) ? posts : []).forEach(function (p) {
+      if (isMine && !isMine(p)) return;
+      out.total++;
+      if (!p || typeof p !== "object") return;
+      var d = postDate(p);
+      if (d) {
+        var k = dayKey(d);
+        perDayMap[k] = (perDayMap[k] || 0) + 1;
+        if (k === todayKey) out.today++;
+        if (k === yesterdayKey) out.yesterday++;
+      }
+      if (p.repostOf) out.repostsMade++;
+      var media = Array.isArray(p.media) ? p.media : [];
+      if (media.length) {
+        out.withMedia++;
+        media.forEach(function (m) {
+          if (m && m.type === "video") out.video++;
+          else if (m && m.type === "audio") out.audio++;
+          else out.photo++;
+        });
+      }
+      var c = (p.counts && typeof p.counts === "object") ? p.counts : {};
+      if (typeof c.views === "number" && c.views > 0) out.views += c.views;
+      if (typeof c.repost === "number" && c.repost > 0) out.repostsReceived += c.repost;
+      ["like", "dislike", "sad", "angry"].forEach(function (k) {
+        if (typeof c[k] === "number" && c[k] > 0) out.reactions[k] += c[k];
+      });
+    });
+    out.reactionsTotal = out.reactions.like + out.reactions.dislike +
+      out.reactions.sad + out.reactions.angry;
+    var last7Total = 0;
+    for (var i = 0; i < PER_DAY_DAYS; i++) {
+      var dd = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      var kk = dayKey(dd);
+      var n = perDayMap[kk] || 0;
+      last7Total += n;
+      out.perDay.push({ key: kk, count: n, isToday: i === 0 });
+    }
+    out.avg7 = Math.round((last7Total / PER_DAY_DAYS) * 10) / 10;
+    return out;
+  }
+
+  function computeChiffres(storage, badges, handles, now) {
+    now = now || new Date();
 
     /* --- Comptes par badge (listes réelles, dédupliquées) --- */
     var byBadge = { diamond: 0, gold: 0, silver: 0, blue: 0, green: 0, white: 0 };
@@ -125,51 +184,9 @@
     });
     var totalUsers = Object.keys(seen).length;
 
-    /* --- Publications --- */
+    /* --- Publications (toutes, via l'agrégation partagée) --- */
     var posts = readArray(storage, POSTS_KEY);
-    var perDayMap = {};
-    var postsToday = 0, postsYesterday = 0;
-    var postsWithMedia = 0, postsWithPhoto = 0, postsWithVideo = 0, postsWithAudio = 0;
-    var viewsTotal = 0, repostsTotal = 0;
-    var reactions = { like: 0, dislike: 0, sad: 0, angry: 0 };
-    posts.forEach(function (p) {
-      if (!p || typeof p !== "object") return;
-      var d = postDate(p);
-      if (d) {
-        var k = dayKey(d);
-        perDayMap[k] = (perDayMap[k] || 0) + 1;
-        if (k === todayKey) postsToday++;
-        if (k === yesterdayKey) postsYesterday++;
-      }
-      var media = Array.isArray(p.media) ? p.media : [];
-      if (media.length) {
-        postsWithMedia++;
-        media.forEach(function (m) {
-          if (m && m.type === "video") postsWithVideo++;
-          else if (m && m.type === "audio") postsWithAudio++;
-          else postsWithPhoto++;
-        });
-      }
-      var c = (p.counts && typeof p.counts === "object") ? p.counts : {};
-      viewsTotal += (typeof c.views === "number" && c.views > 0) ? c.views : 0;
-      repostsTotal += (typeof c.repost === "number" && c.repost > 0) ? c.repost : 0;
-      ["like", "dislike", "sad", "angry"].forEach(function (k) {
-        if (typeof c[k] === "number" && c[k] > 0) reactions[k] += c[k];
-      });
-    });
-    var reactionsTotal = reactions.like + reactions.dislike + reactions.sad + reactions.angry;
-
-    /* Publications par jour — 7 derniers jours, aujourd'hui en premier. */
-    var perDay = [];
-    var last7Total = 0;
-    for (var i = 0; i < PER_DAY_DAYS; i++) {
-      var dd = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-      var kk = dayKey(dd);
-      var n = perDayMap[kk] || 0;
-      last7Total += n;
-      perDay.push({ key: kk, count: n, isToday: i === 0 });
-    }
-    var postsPerDayAvg7 = Math.round((last7Total / PER_DAY_DAYS) * 10) / 10;
+    var agg = aggregatePosts(posts, now, null);
 
     /* --- Stories, messagerie, abonnements --- */
     var stories = readArray(storage, STORIES_KEY);
@@ -188,13 +205,13 @@
 
     return {
       totalUsers: totalUsers, byBadge: byBadge,
-      postsTotal: posts.length, postsToday: postsToday, postsYesterday: postsYesterday,
-      perDay: perDay, postsPerDayAvg7: postsPerDayAvg7,
-      postsWithMedia: postsWithMedia, postsWithPhoto: postsWithPhoto,
-      postsWithVideo: postsWithVideo, postsWithAudio: postsWithAudio,
+      postsTotal: agg.total, postsToday: agg.today, postsYesterday: agg.yesterday,
+      perDay: agg.perDay, postsPerDayAvg7: agg.avg7,
+      postsWithMedia: agg.withMedia, postsWithPhoto: agg.photo,
+      postsWithVideo: agg.video, postsWithAudio: agg.audio,
       storiesTotal: stories.length,
-      repostsTotal: repostsTotal, reactions: reactions, reactionsTotal: reactionsTotal,
-      viewsTotal: viewsTotal,
+      repostsTotal: agg.repostsReceived, reactions: agg.reactions, reactionsTotal: agg.reactionsTotal,
+      viewsTotal: agg.views,
       messagesTotal: messages.length, contactsTotal: contacts.length,
       followingTotal: following.length,
       onlineNow: onlineNow, blockedCount: blockedCount,
@@ -270,7 +287,10 @@
     renderChiffres(document, data, lang);
   }
 
-  var api = { compute: computeChiffres, render: renderChiffres, init: init };
+  var api = { compute: computeChiffres, render: renderChiffres, init: init,
+    aggregatePosts: aggregatePosts,
+    helpers: { readArray: readArray, readObj: readObj, norm: norm,
+      dayKey: dayKey, postDate: postDate, dayLabel: dayLabel } };
   if (typeof window !== "undefined") window.XchanGeChiffres = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") {
