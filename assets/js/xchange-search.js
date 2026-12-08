@@ -1,9 +1,12 @@
 /* ==========================================================================
-   XchanGe — Recherche globale dans l'en-tête v1.1.0 (8 déc. 2026)
+   XchanGe — Recherche globale dans l'en-tête v1.1.1 (8 déc. 2026)
    Une seule boîte de recherche, en haut, visible sur toutes les pages.
    Cherche dans : les 10 sections, les 16 produits, les 15 profils
    historiques (badge vert) et les 6 badges. Aucun réseau, aucune donnée
    envoyée : l'index est local, les résultats sont des liens de pages.
+   La boîte s'ouvre toujours vide : aucun texte pré-rempli, aucune
+   recherche précédente gardée — ni au chargement, ni au retour en
+   arrière (pageshow / bfcache, où le navigateur restaure les champs).
    Sous la boîte : le top 5 des résultats, classés par pertinence —
    identifiant exact d'abord, puis nom complet exact, puis identifiant /
    nom qui commence par la requête, puis les contenus. Taper un nom
@@ -154,6 +157,13 @@
     document.addEventListener("fame-lang-changed", applyPlaceholder);
 
     function close() { box.hidden = true; box.innerHTML = ""; }
+    /* La boîte s'ouvre toujours vide : aucun texte pré-rempli, aucune
+       recherche précédente gardée — ni au chargement, ni au retour en
+       arrière (pageshow / bfcache, où le navigateur restaure les champs). */
+    input.value = "";
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("pageshow", function () { input.value = ""; close(); });
+    }
     function render(q) {
       var results = findResults(q, lang());
       if (!results.length) { close(); return; }
