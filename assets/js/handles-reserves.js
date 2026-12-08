@@ -154,6 +154,16 @@
      Seul Steve peut forcer un changement ; jamais automatique,
      jamais par un tiers. Les identifiants réservés à Steve ne
      peuvent jamais être revendiqués ni forcés.
+   - DROIT DU CRÉATEUR (ordre de Steve, 8 déc. 2026) : Steve, en
+     tant que créateur, se réserve le droit de changer n'importe
+     quel identifiant en tout temps (creatorChangeHandle,
+     byOwner: true) — sans revendication préalable, sans préavis
+     et sans l'accord du titulaire actuel. Seul Steve peut exercer
+     ce droit ; jamais automatique, jamais par un tiers.
+   - Même jour, 8 déc. 2026 : @Youtube ajouté (COMPANY_NAMES) :
+     bloqué, badge or après vérification préalable approuvée par
+     Steve lui-même. @Spotify était DÉJÀ bloqué (COMPANY_NAMES).
+     Total bloqué : 2 196 → 2 197.
    - Vérification côté client (démo locale) : le backend devra appliquer
      les mêmes règles côté serveur avant la mise en ligne réelle.
    Aucune donnée réelle, aucune fausse affirmation. */
@@ -617,6 +627,10 @@
   "Salesforce",
   "Shopify",
   "Spotify",
+  // @Youtube — ordre de Steve, 8 déc. 2026 : bloqué (COMPANY_NAMES),
+  // badge or après vérification préalable approuvée par Steve
+  // lui-même. @Spotify était DÉJÀ bloqué. Total : 2 196 → 2 197.
+  "YouTube",
   "Uber",
   "Airbnb",
   "PayPal",
@@ -3193,6 +3207,97 @@
   function forceHandleChange(id, options) { return decideHandleClaim(id, "force", options); }
   function rejectHandleClaim(id, options) { return decideHandleClaim(id, "reject", options); }
 
+  // --- Droit du créateur : changer n'importe quel identifiant, en tout temps ---
+  // (ordre de Steve, 8 déc. 2026) : Steve, en tant que créateur, se
+  // réserve le droit de changer n'importe quel identifiant en tout
+  // temps — sans revendication préalable, sans préavis et sans
+  // l'accord du titulaire actuel. Seul Steve (byOwner: true) peut
+  // exercer ce droit ; jamais automatique, jamais par un tiers.
+  // Le changement est enregistré comme une revendication forcée
+  // (XG-CLAIM-…) et une vérification approuvée, donc checkHandle()
+  // accepte ensuite l'identifiant avec le badge du nouveau
+  // titulaire. Les identifiants réservés à Steve (@SteveFame,
+  // @StevePronovost, compagnies de Steve) ne peuvent pas être
+  // changés par cette procédure : Steve les gère directement.
+  function creatorChangeHandle(handle, options) {
+    var opts = options || {};
+    var raw = String(handle == null ? "" : handle).trim();
+    var norm = normalize(raw);
+    var clang = (typeof document !== "undefined" && document.documentElement && document.documentElement.lang === "en") ? "en" : "fr";
+    function cres(ok, code, m, claim) {
+      return { ok: ok, code: code, handle: raw, normalized: norm,
+        message: m ? m[clang] : "", messageFr: m ? m.fr : "", messageEn: m ? m.en : "",
+        claim: claim || null };
+    }
+    if (!opts.byOwner) {
+      return cres(false, "owner_only", msg(
+        "Seul Steve (compte créateur) peut changer un identifiant de force, en tout temps.",
+        "Only Steve (creator account) can force-change a handle, at any time."));
+    }
+    if (!raw || norm.length < 2) {
+      return cres(false, "too_short", msg(
+        "Identifiant trop court : choisissez au moins 3 caractères.",
+        "Handle too short: choose at least 3 characters."));
+    }
+    if (norm.length < 3) {
+      var shortKnown = false;
+      for (var sbi = 0; sbi < BLOCKED_LIST.length; sbi++) {
+        if (BLOCKED_LIST[sbi] === norm) { shortKnown = true; break; }
+      }
+      if (!shortKnown) {
+        return cres(false, "too_short", msg(
+          "Identifiant trop court : choisissez au moins 3 caractères.",
+          "Handle too short: choose at least 3 characters."));
+      }
+    }
+    if (isCloseVariant(norm, RESERVED_HANDLE) || isCloseVariant(norm, RESERVED_HANDLE_2)) {
+      return cres(false, "reserved_stevefame", msg(
+        "@SteveFame et @StevePronovost sont réservés à Steve et ne peuvent pas être changés par cette procédure : Steve les gère directement.",
+        "@SteveFame and @StevePronovost are reserved for Steve and cannot be changed by this procedure: Steve manages them directly."));
+    }
+    if (STEVE_COMPANIES_NORM.indexOf(norm) !== -1) {
+      return cres(false, "reserved_steve_company", msg(
+        "Cet identifiant appartient à une compagnie de Steve et ne peut pas être changé par cette procédure : Steve le gère directement.",
+        "This handle belongs to one of Steve's companies and cannot be changed by this procedure: Steve manages it directly."));
+    }
+    var matched = null, kind = null;
+    for (var i = 0; i < BLOCKED_LIST.length; i++) {
+      if (isCloseVariant(norm, BLOCKED_LIST[i])) { matched = BLOCKED[BLOCKED_LIST[i]]; kind = BLOCKED_KIND[BLOCKED_LIST[i]]; break; }
+    }
+    if (!matched) {
+      return cres(false, "not_taken", msg(
+        "Cet identifiant n'est pas pris : rien à changer, il est libre.",
+        "This handle is not taken: nothing to change, it is free."));
+    }
+    var previousStatus = getVerificationStatus(norm);
+    var list = loadHandleClaims();
+    var num = ("0000" + (list.length + 1)).slice(-4);
+    var now = new Date().toISOString();
+    var claim = { id: "XG-CLAIM-" + num + "-" + norm.slice(0, 8).toUpperCase(),
+      handle: raw, normalized: norm, kind: kind, matchedName: matched,
+      status: "forced", previousStatus: previousStatus,
+      badge: kind === "diamond_free" ? "diamond" : kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold",
+      requestedAt: now, requestedBy: opts.requestedBy || null,
+      reason: opts.reason || "creator_right",
+      decidedAt: now, decidedBy: "owner" };
+    list.push(claim);
+    saveHandleClaims(list);
+    var vlist = loadVerifications();
+    var vnum = ("0000" + (vlist.length + 1)).slice(-4);
+    vlist.push({ id: "XG-VERIF-" + vnum + "-" + claim.normalized.slice(0, 8).toUpperCase(),
+      handle: claim.handle, normalized: claim.normalized,
+      kind: claim.kind, matchedName: claim.matchedName,
+      status: "approved", badge: claim.badge,
+      requestedAt: claim.requestedAt, requestedBy: claim.requestedBy,
+      decidedAt: claim.decidedAt, claimId: claim.id });
+    saveVerifications(vlist);
+    var creatorBadgeFr = claim.badge === "diamond" ? "badge diamant gratuit à vie" : claim.badge === "blue" ? "badge bleu" : claim.badge === "green" ? "badge vert" : "badge or";
+    var creatorBadgeEn = claim.badge === "diamond" ? "free diamond badge for life" : claim.badge === "blue" ? "blue badge" : claim.badge === "green" ? "green badge" : "gold badge";
+    return cres(true, "forced", msg(
+      "Steve, en tant que créateur, se réserve le droit de changer n'importe quel identifiant en tout temps : " + matched + " (" + raw + ") a été changé de force" + (claim.requestedBy ? " et remis à " + claim.requestedBy : "") + " — " + creatorBadgeFr + ".",
+      "Steve, as creator, reserves the right to change any handle at any time: " + matched + " (" + raw + ") was force-changed" + (claim.requestedBy ? " and handed over to " + claim.requestedBy : "") + " — " + creatorBadgeEn + "."), claim);
+  }
+
   function _resetVerifications() { saveVerifications([]); }
   function _resetHandleClaims() { saveHandleClaims([]); }
 
@@ -3230,6 +3335,7 @@
     requestHandleClaim: requestHandleClaim,
     forceHandleChange: forceHandleChange,
     rejectHandleClaim: rejectHandleClaim,
+    creatorChangeHandle: creatorChangeHandle,
     getHandleClaimStatus: getHandleClaimStatus,
     getHandleClaims: getHandleClaims,
     _resetHandleClaims: _resetHandleClaims,
