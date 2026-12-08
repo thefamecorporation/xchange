@@ -23,6 +23,10 @@
      badge) — et les badges des produits de Steve sont GRATUITS (voir
      badges.js : isSteveProduct / priceForHandle). Aucun prix de badge
      n'est facturé aux produits de Steve.
+   - Chaque publicité porte en haut, comme un post, la photo de
+     profil, le nom et l'identifiant de son annonceur (8 déc. 2026) —
+     résolus depuis les produits de Steve (badges.js) ; l'identifiant
+     n'apparaît plus seul en bas de la carte.
    - Aucune donnée inventée : pas de chiffres d'audience, pas de prix de
      vente, pas d'affirmation non sourcée. Les descriptions reprennent
      seulement ce qui est déjà affiché sur les portails.
@@ -700,6 +704,36 @@
     return "";
   }
 
+  /* En-tête annonceur (8 déc. 2026, Steve) : identique aux posts —
+     la photo de profil, le nom et l'identifiant de l'annonceur en
+     haut de chaque publicité, avant le texte. La photo est résolue
+     depuis les produits de Steve (badges.js : getSteveProduct) :
+     chaque publicité est un produit de Steve, donc chaque annonceur
+     a une photo officielle. Repli : initiale dans un cercle, comme
+     pour les posts. */
+  function advertiserInfo(ad) {
+    var prod = null;
+    if (typeof window !== "undefined" && window.XchanGeBadges &&
+        typeof window.XchanGeBadges.getSteveProduct === "function") {
+      prod = window.XchanGeBadges.getSteveProduct(ad.handle) ||
+             window.XchanGeBadges.getSteveProduct(ad.product);
+    }
+    var name = prod ? prod.name : ad.product;
+    var display = prod ? (prod.display || ad.handle) : ad.handle;
+    var photo = prod ? (prod.photo || "") : "";
+    var initial = (name || "?").replace(/^@/, "").charAt(0).toUpperCase() || "?";
+    return { name: name, handle: display, photo: photo, initial: initial };
+  }
+  function adBylineHtml(ad) {
+    var a = advertiserInfo(ad);
+    var photoHtml = a.photo
+      ? "<img class='post-byline-photo' src='" + esc(a.photo) + "' alt=''>"
+      : "<span class='post-byline-photo post-byline-photo-fallback' aria-hidden='true'>" + esc(a.initial) + "</span>";
+    return "<div class='post-byline'>" + photoHtml +
+      "<span class='post-byline-names'><span class='post-byline-name'>" + esc(a.name) + "</span>" +
+      (a.handle ? "<span class='post-byline-handle'>" + esc(a.handle) + "</span>" : "") + "</span></div>";
+  }
+
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
@@ -710,7 +744,8 @@
     var isEn = lang === "en";
     var badge = badgeHTML(ad.badge);
     var title = isEn ? ad.titleEn : ad.titleFr;
-    return '<p class="xchange-ad-kicker">' +
+    return adBylineHtml(ad) +
+      '<p class="xchange-ad-kicker">' +
         '<span data-ad-lang-label>' + (isEn ? "Ad" : "Publicité") + " · " + lang.toUpperCase() + "</span>" +
         '<span class="xchange-ad-organic">' + (isEn ? "Organic — no payment" : "Organique — aucun paiement") + "</span>" +
       "</p>" +
@@ -720,8 +755,7 @@
       '<p class="xchange-ad-links">' +
         '<a class="btn" href="' + esc(ad.url) + '">' + esc(isEn ? ad.ctaEn : ad.ctaFr) + "</a> " +
         '<a href="' + esc(R3R_URL) + '">R3R Production</a>' +
-      "</p>" +
-      '<p class="xchange-ad-handle">' + esc(ad.handle) + "</p>";
+      "</p>";
   }
 
   /* Emplacements publicitaires du fil (8 déc. 2026, all in one fil) :
@@ -915,6 +949,8 @@
     msUntilNextSlot: msUntilNextSlot,
     getNextChangeAt: function () { return new Date(Date.now() + msUntilNextSlot()); },
     adCardHTML: adCardHTML,
+    adBylineHtml: adBylineHtml,
+    advertiserInfo: advertiserInfo,
     fillFeedSlots: fillFeedSlots,
     getCurrent: function () { return ADS[current]; },
     getIndex: function () { return current; },
