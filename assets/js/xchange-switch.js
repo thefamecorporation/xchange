@@ -416,7 +416,7 @@
       "invalid-handle": t("Identifiant invalide : lettres, chiffres et _ seulement.", "Invalid handle: letters, numbers and _ only."),
       "is-principal": t("C'est déjà votre compte principal.", "That is already your main account."),
       "already-linked": t("Ce compte / cette page est déjà lié(e).", "This account / page is already linked."),
-      "handle-blocked": t("Identifiant bloqué, réservé ou invalide.", "Handle blocked, reserved or invalid."),
+      "handle-blocked": t("Identifiant bloqué, réservé ou invalide. Pour demander la vérification / le déblocage, écrivez à famesoftwaresupport@gmail.com.", "Handle blocked, reserved or invalid. To request verification / unblocking, write to famesoftwaresupport@gmail.com."),
       "cannot-unlink-principal": t("Le compte principal ne peut pas être retiré.", "The main account cannot be removed."),
       "unknown-identity": t("Compte / page inconnu(e).", "Unknown account / page."),
       "not-steve-principal": t("Les pages de la corporation ne se relient qu'au compte @SteveFame.", "Corporation pages only link to the @SteveFame account.")

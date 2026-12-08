@@ -40,6 +40,11 @@
    par XchanGe / Steve. Un identifiant bloqué ou réservé ne reçoit
    aucun badge blanc : le badge blanc ne s'applique qu'aux comptes
    standards dont l'identifiant est disponible.
+   Demande de vérification / déblocage (ordre de Steve, 8 déc. 2026) :
+   les personnes et les compagnies soumettent leur demande par courriel
+   à famesoftwaresupport@gmail.com ; le message de refus (handles-reserves.js,
+   checkHandle) indique cette adresse. Aucun identifiant bloqué remis sans
+   vérification approuvée par le compte créateur de Steve.
    Comptes LOCAUX (démo) : les profils sont affichés, mais il n'existe
    pas encore de vrais comptes serveur. Aucun mot de passe, aucun
    secret, aucune information sensible dans ce fichier.

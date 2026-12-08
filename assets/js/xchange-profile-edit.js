@@ -10,7 +10,9 @@
    publications, le backend serveur qui synchronisera les profils est à
    venir (Kit1). L'identifiant est vérifié avec XchanGeHandles.checkHandle
    quand le module est chargé : un identifiant bloqué ou réservé à un
-   autre est refusé, avec le message du module. Exception : @SteveFame /
+   autre est refusé, avec le message du module — le refus d'un identifiant
+   bloqué indique famesoftwaresupport@gmail.com (demande de vérification /
+   déblocage, ordre de Steve, 8 déc. 2026). Exception : @SteveFame /
    @StevePronovost, réservés à Steve, acceptés ici car cet éditeur est
    celui de son propre profil (profil local seulement).
    Deux portées : "mine" (carte « Votre profil ») et "creator" (carte
@@ -28,7 +30,9 @@
    publications, le backend serveur qui synchronisera les profils est à
    venir (Kit1). L'identifiant est vérifié avec XchanGeHandles.checkHandle
    quand le module est chargé : un identifiant bloqué ou réservé à un
-   autre est refusé, avec le message du module. Exception : @SteveFame /
+   autre est refusé, avec le message du module — le refus d'un identifiant
+   bloqué indique famesoftwaresupport@gmail.com (demande de vérification /
+   déblocage, ordre de Steve, 8 déc. 2026). Exception : @SteveFame /
    @StevePronovost, réservés à Steve, acceptés ici car cet éditeur est
    celui de son propre profil (profil local seulement).
    Deux portées : "mine" (carte « Votre profil ») et "creator" (carte
@@ -367,7 +371,7 @@
       var r = checker(h, { isOwner: false });
       if (r && r.status === "ok") return { ok: true, code: r.code || "ok", message: r.message || "" };
       return { ok: false, code: (r && r.code) || "blocked",
-        message: (r && r.message) || "Cet identifiant ne peut pas être utilisé." };
+        message: (r && r.message) || "Cet identifiant ne peut pas être utilisé. Pour demander la vérification / le déblocage, écrivez à famesoftwaresupport@gmail.com." };
     }
     return { ok: true, code: "ok_unchecked", message: "" };
   }

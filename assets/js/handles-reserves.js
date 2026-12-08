@@ -35,6 +35,10 @@
      approveVerification() / rejectVerification() ci-dessous. Une
      vérification approuvée est la SEULE voie d'attribution ; il n'y a
      aucun contournement par inscription libre.
+   - DEMANDE DE VÉRIFICATION / DÉBLOCAGE (ordre de Steve, 8 déc. 2026) :
+     les personnes et les compagnies soumettent leur demande par courriel
+     à famesoftwaresupport@gmail.com. Aucun identifiant bloqué n'est remis
+     sans vérification approuvée par le compte créateur de Steve.
    - Vérification côté client (démo locale) : le backend devra appliquer
      les mêmes règles côté serveur avant la mise en ligne réelle.
    Aucune donnée réelle, aucune fausse affirmation. */
@@ -2467,6 +2471,16 @@
 
   function msg(fr, en) { return { fr: fr, en: en }; }
 
+  // Demande de vérification / déblocage (ordre de Steve, 8 déc. 2026) :
+  // les personnes et les compagnies soumettent leur demande par courriel
+  // à famesoftwaresupport@gmail.com. Suffixe ajouté au message de refus
+  // de checkHandle() pour tout identifiant bloqué dont la vérification
+  // est requise (extra.verificationRequired) — jamais pour les
+  // identifiants réservés à Steve, qui ne sont jamais remis.
+  var VERIFICATION_EMAIL = "famesoftwaresupport@gmail.com";
+  var VERIFY_BY_EMAIL_FR = " Pour demander la vérification / le déblocage de cet identifiant, écrivez à " + VERIFICATION_EMAIL + ".";
+  var VERIFY_BY_EMAIL_EN = " To request verification / unblocking of this handle, write to " + VERIFICATION_EMAIL + ".";
+
   function checkHandle(handle, options) {
     var opts = options || {};
     var isOwner = !!opts.isOwner;
@@ -2477,6 +2491,9 @@
 
     function result(status, code, message, matchedName, extra) {
       var m = message, r, k;
+      if (status === "blocked" && extra && extra.verificationRequired) {
+        m = { fr: message.fr + VERIFY_BY_EMAIL_FR, en: message.en + VERIFY_BY_EMAIL_EN };
+      }
       r = {
         status: status, code: code, handle: raw, normalized: norm,
         matchedName: matchedName || null,
@@ -2694,8 +2711,8 @@
     for (var j = 0; j < list.length; j++) {
       if (list[j].normalized === norm && list[j].status === "pending") {
         return vres(true, "already_pending", msg(
-          "Une demande de vérification est déjà en attente pour cet identifiant (" + list[j].id + "). XchanGe / Steve vérifiera l'identité réelle avant toute remise.",
-          "A verification request is already pending for this handle (" + list[j].id + "). XchanGe / Steve will verify the real identity before any handover."), list[j]);
+          "Une demande de vérification est déjà en attente pour cet identifiant (" + list[j].id + "). Pour la soumettre, écrivez à " + VERIFICATION_EMAIL + " en indiquant l'identifiant et ce numéro de demande. XchanGe / Steve vérifiera l'identité réelle avant toute remise.",
+          "A verification request is already pending for this handle (" + list[j].id + "). To submit it, write to " + VERIFICATION_EMAIL + " stating the handle and this request number. XchanGe / Steve will verify the real identity before any handover."), list[j]);
       }
       if (list[j].normalized === norm && list[j].status === "approved") {
         return vres(true, "already_approved", msg(
@@ -2711,8 +2728,8 @@
     list.push(req);
     saveVerifications(list);
     return vres(true, "pending", msg(
-      "Demande de vérification envoyée (" + req.id + "). XchanGe / Steve vérifiera votre identité réelle avant de remettre l'identifiant avec le badge " + (kind === "organization" ? "bleu" : kind === "historical" ? "vert" : "or") + ". Aucune attribution n'est possible avant cette vérification.",
-      "Verification request sent (" + req.id + "). XchanGe / Steve will verify your real identity before handing over the handle with the " + (kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold") + " badge. No assignment is possible before this verification."), req);
+      "Demande de vérification enregistrée (" + req.id + "). Pour la soumettre, écrivez à " + VERIFICATION_EMAIL + " en indiquant l'identifiant demandé, votre identité et ce numéro de demande. XchanGe / Steve vérifiera votre identité réelle avant de remettre l'identifiant avec le badge " + (kind === "organization" ? "bleu" : kind === "historical" ? "vert" : "or") + ". Aucune attribution n'est possible avant cette vérification.",
+      "Verification request recorded (" + req.id + "). To submit it, write to " + VERIFICATION_EMAIL + " stating the handle requested, your identity and this request number. XchanGe / Steve will verify your real identity before handing over the handle with the " + (kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold") + " badge. No assignment is possible before this verification."), req);
   }
 
   function decideVerification(id, decision, options) {
@@ -2782,6 +2799,7 @@
     RESERVED_HANDLE_2: RESERVED_HANDLE_2,
     RESERVED_DISPLAY_2: RESERVED_DISPLAY_2,
     RESERVED_OWNER: RESERVED_OWNER,
+    VERIFICATION_EMAIL: VERIFICATION_EMAIL,
     normalize: normalize,
     checkHandle: checkHandle,
     requestVerification: requestVerification,

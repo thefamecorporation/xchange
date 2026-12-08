@@ -727,8 +727,8 @@
       }
       if (window.XchanGeHandles && XchanGeHandles.checkHandle) {
         var check = XchanGeHandles.checkHandle(handle);
-        if (check && check.blocked) {
-          setStatus("Identifiant bloqué — impossible d'ouvrir une conversation.");
+        if (check && (check.status === "blocked" || check.status === "reserved")) {
+          setStatus("Identifiant bloqué — impossible d'ouvrir une conversation. Pour demander la vérification / le déblocage, écrivez à famesoftwaresupport@gmail.com.");
           return;
         }
       }
