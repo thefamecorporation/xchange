@@ -32,6 +32,10 @@
      8 déc. 2026) : badge DIAMANT GRATUIT À VIE à son inscription.
      Steve confirmera lui-même que c'est bien elle après son
      inscription — aucune remise sans cette confirmation de Steve.
+   - Même lot, 8 déc. 2026 : @Souldia, @SP, @Muzion, @Rainmen,
+     @Survivor, @FameGeneratorCompany, @FameMotor et @FameTeck sont
+     bloqués (artistes rap québécois et compagnies Fame) : badge or
+     après vérification préalable approuvée par Steve lui-même.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -393,7 +397,15 @@
   "Bunkers OS Zeta",
   "WB1",
   "XchanGe",
-  "Steve Fame"
+  "Steve Fame",
+  // Artistes rap québécois — ordre de Steve, 8 déc. 2026 (même lot
+  // que @JanieClermont) : bloqués, badge or après vérification
+  // préalable approuvée par Steve lui-même.
+  "Souldia",
+  "SP",
+  "Muzion",
+  "Rainmen",
+  "Survivor"
 ];
 
   var COMPANY_NAMES = [
@@ -1019,6 +1031,12 @@
   "Cineplex",
   "Cirque du Soleil",
   "BRP",
+  // Compagnies Fame — ordre de Steve, 8 déc. 2026 (même lot que
+  // @JanieClermont) : bloquées, badge or après vérification préalable
+  // approuvée par Steve lui-même.
+  "FameGeneratorCompany",
+  "FameMotor",
+  "FameTeck",
 ];
 
   var WORLD_ORGANIZATION_NAMES = [
