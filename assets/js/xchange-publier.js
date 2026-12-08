@@ -7,6 +7,20 @@
    420), zone de texte 80 px, boutons médias 36 px, note en petits
    caractères. Fonctionnement inchangé (texte illimité, compression
    puis R2, repli local).
+   v1.3.0 (8 déc. 2026, Steve) : POSTS AUDIO — un post audio accepte
+   un texte (facultatif) et une image (facultative), mais JAMAIS de
+   vidéo sur le même post qu'un audio. Règle appliquée à l'ajout du
+   média, à l'envoi et dans buildPost (la vidéo est retirée si un
+   audio est présent) ; le rendu (fame.js, profil) applique la même
+   règle aux posts déjà sauvés.
+   v1.4.0 (8 déc. 2026, Steve) : ENREGISTREMENT VOCAL DIRECT + 
+   APPROBATION — l'utilisateur enregistre sa voix sur place (bouton
+   🎙, MediaRecorder, 10 min max) et le vocal devient le post audio.
+   Après l'arrêt, RIEN n'est joint : un panneau d'approbation
+   propose d'ÉCOUTER le vocal, de l'APPROUVER (joint au post),
+   de le RECOMMENCER (nouvel enregistrement) ou de le MODIFIER
+   (couper le début / la fin, ré-encodage Web Audio). Fermer la
+   feuille jette le vocal non approuvé.
    v1.2.0 (8 déc. 2026, Steve) : CLASSEMENT D'ÂGE OBLIGATOIRE —
    chaque post porte un classement choisi MANUELLEMENT avant de
    publier : 18+, 16+, 13+, 8+ ou Tous âges. Aucune valeur par
@@ -104,6 +118,174 @@
     return !!(String(text == null ? "" : text).trim() || (Array.isArray(media) && media.length));
   }
 
+  /* --- POSTS AUDIO (8 déc. 2026, Steve) ---
+     Un post audio accepte un texte facultatif et une image facultative,
+     mais JAMAIS de vidéo sur le même post qu'un audio. L'audio gagne :
+     en cas de conflit, c'est la vidéo qui est retirée. */
+  function mediaHasType(media, type) {
+    return (Array.isArray(media) ? media : []).some(function (m) {
+      return m && String(m.type || "").toLowerCase() === type;
+    });
+  }
+  function validatePostMedia(media) {
+    var list = Array.isArray(media) ? media : [];
+    if (mediaHasType(list, "audio") && mediaHasType(list, "video")) {
+      return { ok: false, error: t("Un post audio ne peut pas contenir de vidéo : retirez la vidéo ou l'audio avant de publier.",
+        "An audio post cannot contain a video: remove the video or the audio before posting.") };
+    }
+    return { ok: true };
+  }
+  /* Retire les vidéos d'un post qui contient un audio (l'audio gagne) ;
+     texte et images sont toujours gardés. */
+  function sanitizePostMedia(media) {
+    var list = Array.isArray(media) ? media.slice() : [];
+    if (!mediaHasType(list, "audio")) return list;
+    return list.filter(function (m) {
+      return !(m && String(m.type || "").toLowerCase() === "video");
+    });
+  }
+
+  /* --- ENREGISTREMENT VOCAL DIRECT (8 déc. 2026, Steve) ---
+     L'utilisateur enregistre sa voix sur place (MediaRecorder) ;
+     le message vocal devient le post audio. Fonctions pures,
+     testables sans navigateur (le prédicat isSupported est injecté). */
+  var RECORDER_MIME_CANDIDATES = ["audio/webm;codecs=opus", "audio/webm",
+    "audio/mp4", "audio/ogg;codecs=opus"];
+  var RECORDER_MAX_SECONDS = 600; /* 10 minutes maximum */
+  function pickRecorderMime(isSupported) {
+    if (typeof isSupported !== "function") return "";
+    for (var i = 0; i < RECORDER_MIME_CANDIDATES.length; i++) {
+      try { if (isSupported(RECORDER_MIME_CANDIDATES[i])) return RECORDER_MIME_CANDIDATES[i]; } catch (e) {}
+    }
+    return "";
+  }
+  function recorderExtension(mime) {
+    var m = String(mime || "").toLowerCase();
+    if (m.indexOf("mp4") !== -1) return "m4a";
+    if (m.indexOf("ogg") !== -1) return "ogg";
+    return "webm";
+  }
+  function recorderFileName(mime, nowMs) {
+    var ts = (typeof nowMs === "number" && nowMs > 0) ? nowMs : Date.now();
+    return "message-vocal-" + ts + "." + recorderExtension(mime);
+  }
+  function formatRecordTime(seconds) {
+    var s = Math.max(0, Math.floor(Number(seconds) || 0));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  /* --- MODIFICATION DU VOCAL (coupe début / fin) : bornes valides,
+     pures et testables. La coupe elle-même (ré-encodage) est dans
+     trimAudioBlob, navigateur seulement. */
+  function clampTrim(start, end, duration) {
+    var d = Number(duration);
+    if (!isFinite(d) || d <= 0) return null;
+    var s = Math.max(0, Number(start) || 0);
+    var e = Math.min(d, Number(end) || 0);
+    if (!(e > s) || s >= d) return null;
+    return { start: s, end: e };
+  }
+  function trimFileName(name) {
+    var n = String(name || "message-vocal");
+    var i = n.lastIndexOf(".");
+    if (i > 0) return n.slice(0, i) + "-coupe" + n.slice(i);
+    return n + "-coupe";
+  }
+  /* Coupe un audio (début/fin en secondes) en le ré-encodant
+     (Web Audio + MediaRecorder, même technique que la compression).
+     Rejette si le navigateur ne peut pas traiter l'audio. */
+  function trimAudioBlob(blob, start, end) {
+    return new Promise(function (resolve, reject) {
+      var AC = (typeof window !== "undefined") &&
+        (window.AudioContext || window.webkitAudioContext);
+      if (!AC || typeof MediaRecorder === "undefined" ||
+          !blob || typeof blob.arrayBuffer !== "function") {
+        reject(new Error(t("Votre navigateur ne permet pas de modifier cet audio.",
+          "Your browser cannot edit this audio.")));
+        return;
+      }
+      var ctx;
+      try { ctx = new AC(); } catch (e) {
+        reject(new Error(t("Votre navigateur ne permet pas de modifier cet audio.",
+          "Your browser cannot edit this audio.")));
+        return;
+      }
+      blob.arrayBuffer().then(function (buf) { return ctx.decodeAudioData(buf); }).then(function (audioBuf) {
+        var range = clampTrim(start, end, audioBuf.duration);
+        if (!range) {
+          try { ctx.close(); } catch (e) {}
+          reject(new Error(t("Coupe invalide : vérifiez le début et la fin.",
+            "Invalid trim: check the start and end times.")));
+          return;
+        }
+        var dur = range.end - range.start;
+        var out = ctx.createBuffer(audioBuf.numberOfChannels,
+          Math.max(1, Math.floor(dur * audioBuf.sampleRate)), audioBuf.sampleRate);
+        for (var ch = 0; ch < audioBuf.numberOfChannels; ch++) {
+          var data = audioBuf.getChannelData(ch);
+          var off = Math.floor(range.start * audioBuf.sampleRate);
+          out.getChannelData(ch).set(data.subarray(off, off + out.length));
+        }
+        var dest = ctx.createMediaStreamDestination();
+        var src = ctx.createBufferSource();
+        src.buffer = out;
+        src.connect(dest);
+        var mime = pickRecorderMime(function (c) {
+          try { return MediaRecorder.isTypeSupported(c); } catch (e) { return false; }
+        });
+        var rec;
+        try {
+          rec = mime
+            ? new MediaRecorder(dest.stream, { mimeType: mime })
+            : new MediaRecorder(dest.stream);
+        } catch (e) {
+          try { ctx.close(); } catch (e2) {}
+          reject(new Error(t("Impossible de modifier cet audio.",
+            "Could not edit this audio.")));
+          return;
+        }
+        var settled = false;
+        var done = function (fn) {
+          if (settled) return;
+          settled = true;
+          try { ctx.close(); } catch (e) {}
+          fn();
+        };
+        var guard = setTimeout(function () {
+          done(function () { reject(new Error(t("Modification trop longue, réessayez.",
+            "Edit took too long, please try again."))); });
+        }, Math.min(600000, dur * 1000 + 15000));
+        var chunks = [];
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onerror = function () {
+          clearTimeout(guard);
+          done(function () { reject(new Error(t("Impossible de modifier cet audio.",
+            "Could not edit this audio."))); });
+        };
+        rec.onstop = function () {
+          clearTimeout(guard);
+          var outBlob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+          done(function () {
+            if (!outBlob.size) reject(new Error(t("Coupe vide : rien à garder.",
+              "Empty trim: nothing to keep.")));
+            else resolve(outBlob);
+          });
+        };
+        src.onended = function () { try { rec.stop(); } catch (e) {} };
+        try { rec.start(500); src.start(); } catch (e) {
+          clearTimeout(guard);
+          done(function () { reject(new Error(t("Impossible de modifier cet audio.",
+            "Could not edit this audio."))); });
+        }
+      }).catch(function () {
+        try { ctx.close(); } catch (e) {}
+        reject(new Error(t("Impossible de modifier cet audio.",
+          "Could not edit this audio.")));
+      });
+    });
+  }
+
   function buildPost(text, media, ageRating) {
     var post = { id: newPostId(), text: String(text == null ? "" : text),
       date: new Date().toLocaleString(lang() === "en" ? "en-CA" : "fr-CA"),
@@ -116,7 +298,7 @@
       ageRating: normalizeAgeRating(ageRating),
       liked: false, reposted: false, replies: [],
       counts: { like: 0, dislike: 0, sad: 0, angry: 0, repost: 0, views: 0 },
-      media: media || [] };
+      media: sanitizePostMedia(media || []) };
     /* Switch (8 déc. 2026) : la publication part du compte actif —
        le compte principal publie comme « vous », une page liée publie
        sous son propre identifiant, nom, photo et badge. */
@@ -302,7 +484,14 @@
     var chain = Promise.resolve();
     list.forEach(function (file) {
       chain = chain.then(function () { return prepareFile(file); })
-        .then(function (m) { pendingMedia().push(m); if (renderPreviews) renderPreviews(); })
+        .then(function (m) {
+          /* Post audio (8 déc. 2026, Steve) : jamais de vidéo sur le
+             même post qu'un audio — le média en conflit est refusé
+             avec un message, il n'est pas ajouté. */
+          var check = validatePostMedia(pendingMedia().concat([m]));
+          if (!check.ok) throw new Error(check.error);
+          pendingMedia().push(m); if (renderPreviews) renderPreviews();
+        })
         .catch(function (err) { if (statusEl) { statusEl.textContent = err.message || String(err); statusEl.hidden = false; } });
     });
   }
@@ -486,8 +675,24 @@
       "<button type='button' class='btn btn-ghost' data-publish-photo data-fr='📷 Photo' data-en='📷 Photo'>📷 Photo</button>" +
       "<button type='button' class='btn btn-ghost' data-publish-video data-fr='🎬 Vidéo' data-en='🎬 Video'>🎬 Vidéo</button>" +
       "<button type='button' class='btn btn-ghost' data-publish-audio data-fr='🎵 Audio' data-en='🎵 Audio'>🎵 Audio</button>" +
+      "<button type='button' class='btn btn-ghost' data-publish-record data-fr='🎙 Enregistrer' data-en='🎙 Record'>🎙 Enregistrer</button>" +
       "</div>" +
       "<div class='composer-media-preview' id='publish-sheet-preview' hidden></div>" +
+      /* Approbation du vocal (8 déc. 2026, Steve) : écouter, approuver,
+         recommencer ou modifier (couper) avant de publier. */
+      "<div class='publish-record-review' data-record-review hidden>" +
+      "<p class='publish-record-review-title' data-fr='Écoutez votre message vocal avant de publier' data-en='Listen to your voice message before posting'>Écoutez votre message vocal avant de publier</p>" +
+      "<audio controls preload='metadata' data-record-player></audio>" +
+      "<p class='publish-record-review-duration' data-record-duration></p>" +
+      "<div class='publish-record-trim'>" +
+      "<label data-fr='Couper : début (s)' data-en='Trim: start (s)'>Couper : début (s) <input type='number' data-record-trim-start min='0' step='0.1' value='0'></label>" +
+      "<label data-fr='Fin (s)' data-en='End (s)'>Fin (s) <input type='number' data-record-trim-end min='0' step='0.1'></label>" +
+      "<button type='button' class='btn btn-ghost' data-record-trim-apply data-fr='✂️ Appliquer la coupe' data-en='✂️ Apply trim'>✂️ Appliquer la coupe</button>" +
+      "</div>" +
+      "<div class='publish-record-review-actions'>" +
+      "<button type='button' class='btn' data-record-approve data-fr='✅ Approuver' data-en='✅ Approve'>✅ Approuver</button>" +
+      "<button type='button' class='btn btn-ghost' data-record-redo data-fr='🔄 Recommencer' data-en='🔄 Record again'>🔄 Recommencer</button>" +
+      "</div></div>" +
       "<p class='publish-sheet-status' data-publish-status role='status' aria-live='polite' hidden></p>" +
       "<p class='publish-sheet-storage' data-publish-storage role='status' aria-live='polite'></p>" +
       "<div class='publish-sheet-actions'><button type='button' class='btn' data-publish-submit disabled data-fr='Publier' data-en='Post'>Publier</button></div>" +
@@ -569,6 +774,15 @@
     }
     function closeSheet() {
       sheet.hidden = true; say("");
+      /* Enregistrement en cours : on l'arrête et on le jette (rien
+         n'est joint au post). */
+      if (typeof rec !== "undefined" && rec && rec.recorder) {
+        try { rec.discard = true; } catch (e) {}
+        stopRecordTracks(); resetRecordBtn();
+      }
+      /* Vocal en attente d'approbation : on le jette aussi (rien
+         n'est joint au post tant qu'il n'est pas approuvé). */
+      if (typeof hideRecordReview === "function") hideRecordReview();
       if (typeof window !== "undefined") window.XchanGePendingQuote = null;
     }
     fab.addEventListener("click", openSheet);
@@ -577,13 +791,234 @@
     sheet.querySelector("[data-publish-photo]").addEventListener("click", function () { photoInput.click(); });
     sheet.querySelector("[data-publish-video]").addEventListener("click", function () { videoInput.click(); });
     sheet.querySelector("[data-publish-audio]").addEventListener("click", function () { audioInput.click(); });
+
+    /* --- Enregistrement vocal direct (8 déc. 2026, Steve) : ---
+       l'utilisateur enregistre sa voix sur place, sans quitter
+       XchanGe ; le message vocal devient le post audio (texte et
+       image facultatifs, jamais de vidéo avec un audio — la règle
+       des posts audio s'applique aussi ici). Maximum 10 minutes. */
+    var recordBtn = sheet.querySelector("[data-publish-record]");
+    var rec = { recorder: null, stream: null, chunks: [], timer: null, stopAt: null, startedAt: 0, discard: false };
+    function recordLabel() {
+      var s = rec.startedAt ? Math.floor((Date.now() - rec.startedAt) / 1000) : 0;
+      return t("⏹ Arrêter (", "⏹ Stop (") + formatRecordTime(s) + ")";
+    }
+    function resetRecordBtn() {
+      if (recordBtn) {
+        recordBtn.textContent = t("🎙 Enregistrer", "🎙 Record");
+        recordBtn.removeAttribute("data-recording");
+      }
+    }
+    function stopRecordTracks() {
+      if (rec.timer) { try { clearInterval(rec.timer); } catch (e) {} rec.timer = null; }
+      if (rec.stopAt) { try { clearTimeout(rec.stopAt); } catch (e) {} rec.stopAt = null; }
+      if (rec.stream) {
+        try { rec.stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} }); } catch (e) {}
+        rec.stream = null;
+      }
+      rec.recorder = null; rec.chunks = []; rec.startedAt = 0;
+    }
+    /* --- Approbation du vocal (8 déc. 2026, Steve) : après
+       l'enregistrement, l'utilisateur ÉCOUTE son message, puis il
+       l'APPROUVE (joint au post), le RECOMMENCE (nouvel
+       enregistrement) ou le MODIFIE (coupe début/fin). Rien n'est
+       joint au post tant qu'il n'a pas approuvé. */
+    var reviewPanel = sheet.querySelector("[data-record-review]");
+    var reviewPlayer = sheet.querySelector("[data-record-player]");
+    var reviewDuration = sheet.querySelector("[data-record-duration]");
+    var reviewTrimStart = sheet.querySelector("[data-record-trim-start]");
+    var reviewTrimEnd = sheet.querySelector("[data-record-trim-end]");
+    var reviewUrl = null;
+    function hideRecordReview() {
+      if (reviewPanel) reviewPanel.hidden = true;
+      if (reviewPlayer) { try { reviewPlayer.pause(); } catch (e) {} reviewPlayer.removeAttribute("src"); try { reviewPlayer.load(); } catch (e) {} }
+      if (reviewUrl) { try { URL.revokeObjectURL(reviewUrl); } catch (e) {} reviewUrl = null; }
+      rec.pending = null;
+    }
+    function showRecordReview() {
+      var p = rec.pending;
+      if (!p || !reviewPanel || !reviewPlayer) return;
+      if (reviewUrl) { try { URL.revokeObjectURL(reviewUrl); } catch (e) {} }
+      reviewUrl = URL.createObjectURL(p.blob);
+      reviewPlayer.src = reviewUrl;
+      if (reviewDuration) reviewDuration.textContent = "";
+      if (reviewTrimStart) reviewTrimStart.value = "0";
+      if (reviewTrimEnd) reviewTrimEnd.value = "";
+      reviewPanel.hidden = false;
+      say(t("Écoutez votre message vocal, puis approuvez-le, recommencez-le ou coupez-le.",
+        "Listen to your voice message, then approve it, record it again or trim it."));
+    }
+    if (reviewPlayer) {
+      reviewPlayer.addEventListener("loadedmetadata", function () {
+        var d = reviewPlayer.duration;
+        if (isFinite(d) && d > 0) {
+          if (rec.pending) rec.pending.duration = d;
+          if (reviewDuration) reviewDuration.textContent = t("Durée : ", "Length: ") + formatRecordTime(d);
+          if (reviewTrimEnd) { reviewTrimEnd.value = String(Math.round(d * 10) / 10); reviewTrimEnd.max = String(Math.round(d * 10) / 10); }
+        }
+      });
+    }
+    function approveRecordReview() {
+      var p = rec.pending;
+      if (!p) return;
+      var file;
+      try {
+        file = new File([p.blob], p.name, { type: p.blob.type });
+      } catch (e) {
+        file = p.blob;
+        try { file.name = p.name; } catch (e2) {}
+      }
+      hideRecordReview();
+      /* Même pipeline que les fichiers audio joints (compression puis
+         R2, repli local) et même règle audio/vidéo. */
+      addFiles([file], currentStatus(), function () {
+        renderPreviewInto(composerPreview);
+        if (sheetPreview) renderPreviewInto(sheetPreview);
+      });
+      say(t("Message vocal ajouté — vous pouvez publier.",
+        "Voice message added — you can post it."));
+    }
+    function redoRecordReview() {
+      hideRecordReview();
+      startRecording();
+    }
+    function applyRecordTrim() {
+      var p = rec.pending;
+      if (!p) return;
+      var d = (p.duration && isFinite(p.duration) && p.duration > 0)
+        ? p.duration
+        : (reviewPlayer && isFinite(reviewPlayer.duration) ? reviewPlayer.duration : NaN);
+      var range = clampTrim(
+        reviewTrimStart ? reviewTrimStart.value : 0,
+        reviewTrimEnd ? reviewTrimEnd.value : d, d);
+      if (!range) {
+        say(t("Coupe invalide : vérifiez le début et la fin.",
+          "Invalid trim: check the start and end times."));
+        return;
+      }
+      if (range.start === 0 && range.end >= d) {
+        say(t("Rien à couper : la coupe couvre tout le message.",
+          "Nothing to trim: the trim covers the whole message."));
+        return;
+      }
+      say(t("Coupe en cours…", "Trimming…"));
+      trimAudioBlob(p.blob, range.start, range.end).then(function (cut) {
+        p.blob = cut;
+        p.name = trimFileName(p.name);
+        p.duration = range.end - range.start;
+        showRecordReview();
+        say(t("Coupe appliquée — écoutez et approuvez.",
+          "Trim applied — listen and approve."));
+      }).catch(function (err) {
+        say(err && err.message ? err.message : t("Impossible de modifier cet audio.",
+          "Could not edit this audio."));
+      });
+    }
+    var approveBtn = sheet.querySelector("[data-record-approve]");
+    var redoBtn = sheet.querySelector("[data-record-redo]");
+    var trimBtn = sheet.querySelector("[data-record-trim-apply]");
+    if (approveBtn) approveBtn.addEventListener("click", approveRecordReview);
+    if (redoBtn) redoBtn.addEventListener("click", redoRecordReview);
+    if (trimBtn) trimBtn.addEventListener("click", applyRecordTrim);
+    function finishRecording() {
+      var chunks = rec.chunks.slice();
+      var mime = (rec.recorder && rec.recorder.mimeType) || "";
+      stopRecordTracks();
+      resetRecordBtn();
+      if (!chunks.length) { say(t("Enregistrement vide : rien n'a été enregistré.", "Empty recording: nothing was recorded.")); return; }
+      var blob = new Blob(chunks, { type: mime || "audio/webm" });
+      if (!blob.size) { say(t("Enregistrement vide : rien n'a été enregistré.", "Empty recording: nothing was recorded.")); return; }
+      /* Pas d'ajout direct : le vocal attend l'approbation (écoute,
+         recommencer ou couper) avant d'être joint au post. */
+      rec.pending = { blob: blob, mime: mime, name: recorderFileName(mime), duration: NaN };
+      showRecordReview();
+    }
+    function startRecording() {
+      rec.discard = false;
+      /* Règle audio/vidéo d'abord : inutile d'enregistrer un vocal
+         qu'on ne pourra pas joindre à cause d'une vidéo déjà là. */
+      if (mediaHasType(pendingMedia(), "video")) {
+        say(validatePostMedia(pendingMedia().concat([{ type: "audio" }])).error);
+        return;
+      }
+      if (typeof navigator === "undefined" || !navigator.mediaDevices ||
+          typeof navigator.mediaDevices.getUserMedia !== "function" ||
+          typeof MediaRecorder === "undefined") {
+        say(t("Votre navigateur ne permet pas l'enregistrement vocal.",
+          "Your browser does not support voice recording."));
+        return;
+      }
+      say("");
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var mime = "";
+        try {
+          mime = pickRecorderMime(function (c) {
+            try { return MediaRecorder.isTypeSupported(c); } catch (e) { return false; }
+          });
+        } catch (e) { mime = ""; }
+        var recorder;
+        try {
+          recorder = mime
+            ? new MediaRecorder(stream, { mimeType: mime })
+            : new MediaRecorder(stream);
+        } catch (e) {
+          try { stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e2) {} }); } catch (e2) {}
+          say(t("Impossible de démarrer l'enregistrement vocal.", "Could not start voice recording."));
+          return;
+        }
+        rec.stream = stream;
+        rec.recorder = recorder;
+        rec.chunks = [];
+        rec.startedAt = Date.now();
+        recorder.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
+        recorder.onerror = function () { stopRecordTracks(); resetRecordBtn(); say(t("Enregistrement vocal interrompu.", "Voice recording interrupted.")); };
+        recorder.onstop = function () {
+          if (rec.discard) { rec.discard = false; return; }
+          finishRecording();
+        };
+        try { recorder.start(500); } catch (e) {
+          stopRecordTracks(); resetRecordBtn();
+          say(t("Impossible de démarrer l'enregistrement vocal.", "Could not start voice recording."));
+          return;
+        }
+        if (recordBtn) {
+          recordBtn.textContent = recordLabel();
+          recordBtn.setAttribute("data-recording", "true");
+        }
+        say(t("Enregistrement en cours — appuyez sur Arrêter quand vous avez fini.",
+          "Recording — tap Stop when you are done."));
+        rec.timer = setInterval(function () {
+          if (recordBtn) recordBtn.textContent = recordLabel();
+        }, 1000);
+        /* Maximum 10 minutes : arrêt automatique. */
+        rec.stopAt = setTimeout(function () {
+          try { if (rec.recorder && rec.recorder.state !== "inactive") rec.recorder.stop(); } catch (e) {}
+        }, RECORDER_MAX_SECONDS * 1000);
+      }).catch(function () {
+        say(t("Accès au micro refusé : autorisez le micro pour enregistrer un message vocal.",
+          "Microphone access denied: allow the microphone to record a voice message."));
+      });
+    }
+    if (recordBtn) {
+      recordBtn.addEventListener("click", function () {
+        if (rec.recorder && rec.recorder.state !== "inactive") {
+          try { rec.recorder.stop(); } catch (e) { stopRecordTracks(); resetRecordBtn(); }
+          return;
+        }
+        startRecording();
+      });
+    }
     sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
 
     sheet.querySelector("[data-publish-submit]").addEventListener("click", function () {
       var text = sheetText ? sheetText.value : "";
       var media = pendingMedia().slice();
+      /* Post audio (8 déc. 2026, Steve) : jamais de vidéo sur le même
+         post qu'un audio — deuxième barrière, avant l'envoi. */
+      var mediaCheck = validatePostMedia(media);
+      if (!mediaCheck.ok) { say(mediaCheck.error); return; }
       if (!canPublish(text, media)) {
-        say(t("Écrivez un texte ou ajoutez une photo ou une vidéo.", "Write some text or add a photo or a video."));
+        say(t("Écrivez un texte ou ajoutez une photo, une vidéo ou un audio.", "Write some text or add a photo, a video or an audio."));
         return;
       }
       /* Classement d'âge obligatoire (8 déc. 2026, Steve) : pas
@@ -635,6 +1070,11 @@
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { canPublish: canPublish, buildPost: buildPost,
+      validatePostMedia: validatePostMedia, sanitizePostMedia: sanitizePostMedia,
+      pickRecorderMime: pickRecorderMime, recorderExtension: recorderExtension,
+      recorderFileName: recorderFileName, formatRecordTime: formatRecordTime,
+      clampTrim: clampTrim, trimFileName: trimFileName,
+      RECORDER_MAX_SECONDS: RECORDER_MAX_SECONDS,
       normalizeAgeRating: normalizeAgeRating,
       selectedAgeRating: selectedAgeRating,
       AGE_RATING_OPTIONS: AGE_RATING_OPTIONS,
@@ -644,6 +1084,11 @@
   if (typeof window !== "undefined") {
     window.XchanGePendingMedia = window.XchanGePendingMedia || [];
     window.XchanGePublier = { canPublish: canPublish, buildPost: buildPost,
+      validatePostMedia: validatePostMedia, sanitizePostMedia: sanitizePostMedia,
+      pickRecorderMime: pickRecorderMime, recorderExtension: recorderExtension,
+      recorderFileName: recorderFileName, formatRecordTime: formatRecordTime,
+      clampTrim: clampTrim, trimFileName: trimFileName,
+      RECORDER_MAX_SECONDS: RECORDER_MAX_SECONDS,
       normalizeAgeRating: normalizeAgeRating, selectedAgeRating: selectedAgeRating,
       AGE_RATING_OPTIONS: AGE_RATING_OPTIONS };
   }

@@ -345,6 +345,16 @@ body.xchange .post .post-media-video {
 .publish-sheet-actions { margin-top: 10px; }
 .publish-sheet-actions .btn { width: 100%; min-height: 44px; padding: 10px 20px; font-weight: 700; background: #e10600; color: #ffffff; border: 1px solid #e10600; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); cursor: pointer; font-size: 15px; }
 .publish-sheet-status { font-weight: 700; color: #ff6b66; }
+/* Approbation du vocal (8 déc. 2026) : écoute, coupe, approuver/recommencer. */
+.publish-record-review { margin-top: 12px; border: 1px solid #e10600; padding: 10px; }
+.publish-record-review-title { font-weight: 700; margin: 0 0 8px; }
+.publish-record-review audio { width: 100%; }
+.publish-record-review-duration { margin: 6px 0; font-size: 0.85rem; color: #999; }
+.publish-record-trim { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 8px 0; }
+.publish-record-trim label { font-size: 0.85rem; }
+.publish-record-trim input { width: 70px; margin-left: 4px; }
+.publish-record-review-actions { display: flex; gap: 8px; margin-top: 8px; }
+.publish-record-review-actions .btn { flex: 1; }
 .publish-sheet .note { color: #777777; font-size: .72rem; line-height: 1.4; }
 
 /* Aperçus des médias joints (compositeur + feuille). */

@@ -467,6 +467,12 @@
   function mediaHtml(p) {
     var E = embedsApi();
     var media = Array.isArray(p.media) ? p.media : [];
+    /* Post audio (8 déc. 2026, Steve) : jamais de vidéo sur le même
+       post qu'un audio — un post déjà sauvé avec les deux n'affiche
+       que l'audio (l'audio gagne), la vidéo est retirée à l'affichage. */
+    if (media.some(function (m) { return m && String(m.type || "").toLowerCase() === "audio"; })) {
+      media = media.filter(function (m) { return !(m && String(m.type || "").toLowerCase() === "video"); });
+    }
     var imgs = media.map(function (m) {
       if (!m || !m.src) return "";
       var mt = String(m.type || "").toLowerCase();
@@ -831,7 +837,7 @@
       typeof window.XchanGePublier.selectedAgeRating === "function")
       ? window.XchanGePublier.selectedAgeRating() : "";
     if (!composerRating) return;
-    var newPost = { id: newPostId(), text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", ageRating: postAgeRating({ ageRating: composerRating }), liked: false, reposted: false, replies: [], counts: emptyCounts(), media: media };
+    var newPost = { id: newPostId(), text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", ageRating: postAgeRating({ ageRating: composerRating }), liked: false, reposted: false, replies: [], counts: emptyCounts(), media: (media.some(function (m) { return m && String(m.type || "").toLowerCase() === "audio"; }) ? media.filter(function (m) { return !(m && String(m.type || "").toLowerCase() === "video"); }) : media) };
     /* Citation publiée via le compositeur : on la lie à sa source si le
        texte commence toujours par la citation (sinon, post indépendant). */
     var pq = (typeof window !== "undefined") ? window.XchanGePendingQuote : null;

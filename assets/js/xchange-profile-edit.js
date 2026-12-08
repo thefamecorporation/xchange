@@ -950,6 +950,11 @@
   function profileMediaHtml(p) {
     var E = profileEmbedsApi();
     var media = Array.isArray(p.media) ? p.media : [];
+    /* Post audio (8 déc. 2026, Steve) : jamais de vidéo sur le même
+       post qu'un audio — même règle que le fil, l'audio gagne. */
+    if (media.some(function (m) { return m && String(m.type || "").toLowerCase() === "audio"; })) {
+      media = media.filter(function (m) { return !(m && String(m.type || "").toLowerCase() === "video"); });
+    }
     var imgs = media.map(function (m) {
       if (!m || !m.src) return "";
       var mt = String(m.type || "").toLowerCase();
