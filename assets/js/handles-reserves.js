@@ -86,6 +86,11 @@
      agence américaine Central Intelligence Agency) : bloqué,
      badge bleu après vérification préalable approuvée par Steve
      lui-même. Total bloqué : 2 186 → 2 187.
+   - Même jour, 8 déc. 2026 : @GRC et @RCMP ajoutés
+     (WORLD_ORGANIZATION_NAMES, Gendarmerie royale du Canada /
+     Royal Canadian Mounted Police, sigles et noms complets) :
+     bloqués, badge bleu après vérification préalable approuvée
+     par Steve lui-même. Total bloqué : 2 187 → 2 191.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -1199,6 +1204,14 @@
   // américaine (Central Intelligence Agency), bloquée, badge bleu
   // après vérification préalable approuvée par Steve lui-même.
   "CIA",
+  // @GRC et @RCMP — ordre de Steve, 8 déc. 2026 (même lot) :
+  // Gendarmerie royale du Canada / Royal Canadian Mounted Police,
+  // bloquées (sigles et noms complets), badge bleu après
+  // vérification préalable approuvée par Steve lui-même.
+  "GRC",
+  "RCMP",
+  "Gendarmerie royale du Canada",
+  "Royal Canadian Mounted Police",
   "Commonwealth",
   "African Union",
   "Union africaine",
