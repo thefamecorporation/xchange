@@ -101,6 +101,31 @@
      (réservé au créateur), statut « reserved », code
      « reserved_stevefame ». Aucun ajout nécessaire ; @SteveFame
      lui-même n'a pas été touché. Total bloqué inchangé : 2 192.
+   - Re-vérification des comptes célébrités et personnalités
+     publiques, 8 déc. 2026 (ordre de Steve : re-vérifier selon
+     les blocages qu'il a effectués lui-même via Facebook,
+     Instagram et X, pour auto-bloquer plus d'identifiants
+     possible) : aucune liste de comptes bloqués n'est lisible
+     via Facebook, Instagram ou X (Instagram l'interdit
+     explicitement, Facebook n'expose pas la liste, aucun
+     connecteur X) — la re-vérification a donc porté sur les
+     identifiants que Steve a lui-même nommés et ordonné de
+     bloquer, testés un par un avec checkHandle(), ainsi que sur
+     leurs pseudonymes officiels réels Facebook / Instagram / X,
+     vérifiés par recherche web. Tous les identifiants nommés
+     par Steve étaient déjà bloqués ; 4 pseudonymes officiels
+     étaient encore libres et ont été auto-bloqués : @duttypaul
+     (Sean Paul, Instagram / X), @badgalriri (Rihanna,
+     Instagram / Threads), @kourtneykardash (Kourtney
+     Kardashian, Instagram / X) et @sc (Jay-Z, X). Total
+     bloqué : 2 192 → 2 196. Déjà couverts par la normalisation
+     et les variantes (donc rien à ajouter) : @methodmanofficial
+     (Method Man), @realdonaldtrump, @theroyalfamily,
+     @taylorswift13, @jayz (Instagram) et tous les autres
+     pseudonymes officiels testés. Non ajouté (non vérifié
+     comme officiel actuel) : @xxxriley / @rileysteelexo
+     (Riley Steele, sources contradictoires) — @rileysteele
+     est déjà bloqué.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -371,6 +396,25 @@
   "Nas",
   "Xzibit",
   "Wu-Tang Clan",
+  // Re-vérification des pseudonymes officiels Facebook / Instagram /
+  // X des personnes déjà bloquées par Steve lui-même, 8 déc. 2026 :
+  // chaque identifiant nommé par Steve a été testé avec
+  // checkHandle() et chaque pseudonyme officiel réel (Instagram / X)
+  // de la même personne a été testé aussi. 4 trous trouvés et
+  // bouchés ici — badge or après vérification préalable approuvée
+  // par Steve lui-même. Total : 2 192 → 2 196.
+  // @duttypaul — Sean Paul, Instagram / X officiels (Facebook :
+  // /seanpaul, déjà bloqué).
+  "Dutty Paul",
+  // @badgalriri — Rihanna, Instagram / Threads officiels
+  // (X : @rihanna, déjà bloqué).
+  "Badgalriri",
+  // @kourtneykardash — Kourtney Kardashian, Instagram / X officiels
+  // (le nom complet seul ne bloquait pas ce pseudonyme tronqué).
+  "Kourtney Kardash",
+  // @sc — Jay-Z, compte X officiel (identifiant de 2 lettres,
+  // bloqué exact comme @SP, sinon « trop court » et libre).
+  "SC",
   "Oprah Winfrey",
   "Ellen DeGeneres",
   "Jimmy Fallon",
