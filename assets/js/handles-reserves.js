@@ -52,6 +52,33 @@
      @Vrod et @RileySteele ajoutés (CELEBRITY_NAMES) : bloqués, badge
      or après vérification préalable approuvée par Steve lui-même.
      Aucun des 5 n'était déjà bloqué. Total bloqué : 2 171 → 2 176.
+   - Même jour, 8 déc. 2026 : @SeanPaul, @BustaRhymes, @JayZ,
+     @Ludacris, @MethodMan, @Nas, @Eminem, @50Cent, @Xzibit,
+     @NickiMinaj, @Rihanna, @WuTangClan et @DrDre — @JayZ
+     (« Jay-Z »), @Eminem, @50Cent (« 50 Cent »), @NickiMinaj
+     (« Nicki Minaj »), @Rihanna et @DrDre (« Dr Dre ») étaient
+     DÉJÀ bloqués (la normalisation enlève espaces et tirets, donc
+     @JayZ, @50Cent et @DrDre correspondent) — aucun ajout
+     nécessaire pour eux. Ajoutés : @SeanPaul, @BustaRhymes,
+     @Ludacris, @MethodMan, @Nas, @Xzibit et @WuTangClan
+     (CELEBRITY_NAMES) : bloqués, badge or après vérification
+     préalable approuvée par Steve lui-même. Total bloqué :
+     2 176 → 2 183.
+   - Même jour, 8 déc. 2026 : @LLCoolJ (« LL Cool J »), ajouté par
+     Steve dans le même lot, était DÉJÀ bloqué — aucun ajout
+     nécessaire pour lui. @DefJam ajouté (COMPANY_NAMES, maison
+     de disques Def Jam) : bloqué, badge or après vérification
+     préalable approuvée par Steve lui-même. Total bloqué :
+     2 183 → 2 184.
+   - Même jour, 8 déc. 2026 : @AfterMath ajouté (COMPANY_NAMES,
+     maison de disques Aftermath Entertainment) : bloqué, badge
+     or après vérification préalable approuvée par Steve lui-même.
+     Total bloqué : 2 184 → 2 185.
+   - Même jour, 8 déc. 2026 : @BillGates (« Bill Gates »), ajouté
+     par Steve dans le même lot, était DÉJÀ bloqué — aucun ajout
+     nécessaire pour lui. @Microsoft (« Microsoft »), ajouté par
+     Steve dans le même lot, était DÉJÀ bloqué (COMPANY_NAMES) —
+     aucun ajout nécessaire pour lui non plus.
    - STEVE VÉRIFIE LUI-MÊME CHAQUE IDENTIFIANT BLOQUÉ (ordre de
      Steve, 8 déc. 2026) : chaque demande de vérification / déblocage
      est vérifiée par Steve lui-même, jamais par un tiers, jamais
@@ -309,6 +336,19 @@
   "Jessica Biel",
   "Vrod",
   "Riley Steele",
+  // Rappeurs US — ordre de Steve, 8 déc. 2026 : @SeanPaul,
+  // @BustaRhymes, @Ludacris, @MethodMan, @Nas, @Xzibit et
+  // @WuTangClan — bloqués, badge or après vérification préalable
+  // approuvée par Steve lui-même. @JayZ (« Jay-Z »), @Eminem,
+  // @50Cent (« 50 Cent »), @NickiMinaj, @Rihanna et @DrDre
+  // (« Dr Dre ») étaient déjà bloqués. Total : 2 176 → 2 183.
+  "Sean Paul",
+  "Busta Rhymes",
+  "Ludacris",
+  "Method Man",
+  "Nas",
+  "Xzibit",
+  "Wu-Tang Clan",
   "Oprah Winfrey",
   "Ellen DeGeneres",
   "Jimmy Fallon",
@@ -1077,6 +1117,15 @@
   "FameGeneratorCompany",
   "FameMotor",
   "FameTeck",
+  // @DefJam — ordre de Steve, 8 déc. 2026 (même lot que les
+  // rappeurs US) : maison de disques Def Jam, bloquée, badge or
+  // après vérification préalable approuvée par Steve lui-même.
+  // @LLCoolJ (« LL Cool J »), même lot, était déjà bloqué.
+  "Def Jam",
+  // @AfterMath — ordre de Steve, 8 déc. 2026 (même lot) : maison
+  // de disques Aftermath Entertainment, bloquée, badge or après
+  // vérification préalable approuvée par Steve lui-même.
+  "Aftermath",
 ];
 
   var WORLD_ORGANIZATION_NAMES = [
