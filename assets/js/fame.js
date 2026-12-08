@@ -102,6 +102,20 @@
     } catch (e) { return shown; }
   }
 
+
+  /* Publication illimitée (8 déc. 2026) : le texte du post s'affiche
+     en gros en haut du post (CSS .post-text), suivi de ses photos /
+     vidéos jointes. Les médias viennent de window.XchanGePendingMedia
+     (module xchange-publier.js) ; rien n'est envoyé à un serveur. */
+  function mediaHtml(p) {
+    var media = Array.isArray(p.media) ? p.media : [];
+    if (!media.length) return "";
+    return "<div class='post-media'>" + media.map(function (m) {
+      if (!m || !m.src) return "";
+      if (m.type === "video") return "<video class='post-media-video' src='" + esc(m.src) + "' controls preload='metadata'></video>";
+      return "<img class='post-media-img' src='" + esc(m.src) + "' alt=''>";
+    }).join("") + "</div>";
+  }
   function render(filter) {
     feed.innerHTML = "";
     var shown = posts.filter(function (p) { return !filter || p.text.toLowerCase().indexOf(filter.toLowerCase()) !== -1; });
@@ -130,7 +144,15 @@
       var tr = window.XchanGeAutoTranslate;
       var target = tr && typeof tr.targetLang === "function" ? tr.targetLang() : (document.documentElement.lang === "en" ? "fr" : "en");
       var trBtnLabel = t({ fr: "Traduire", en: "Translate" }) + " (" + (target === "en" ? "EN" : "FR") + ")";
-      art.innerHTML = "<p class='post-author'>" + esc(authorLabel) + "</p><p class='post-text'>" + esc(p.text) + "</p><time>" + esc(p.date) + "</time>" + why +
+      var badge = p.badge || "white";
+      /* Icône XG en haut à droite du post, aux couleurs du badge de
+         l'utilisateur (8 déc. 2026) : ouvre Modifier / Effacer / Republier. */
+      var menuHtml = "<button type='button' class='post-menu-btn badge badge-" + esc(badge) + "' data-badge='" + esc(badge) + "' aria-label='" + esc(t({ fr: "Options du post", en: "Post options" })) + "' aria-expanded='false' aria-haspopup='true'><span class='badge-xg'>XG</span></button>" +
+        "<div class='post-menu' hidden>" +
+        "<button type='button' data-menu-act='edit'>" + esc(t({ fr: "Modifier", en: "Edit" })) + "</button>" +
+        "<button type='button' data-menu-act='delete'>" + esc(t({ fr: "Effacer", en: "Delete" })) + "</button>" +
+        "<button type='button' data-menu-act='repost'>" + esc(t({ fr: "Republier", en: "Repost" })) + "</button></div>";
+      art.innerHTML = menuHtml + (p.text ? "<p class='post-text'>" + esc(p.text) + "</p>" : "") + mediaHtml(p) + "<p class='post-author'>" + esc(authorLabel) + "</p><time>" + esc(p.date) + "</time>" + why +
         "<div class='post-translation' hidden></div>" +
         "<div class='post-actions'>" +
         "<button type='button' data-act='like' class='" + (p.liked ? "on" : "") + "'>♥ " + (p.liked ? 1 : 0) + "</button>" +
@@ -170,6 +192,70 @@
         });
       });
       art.querySelector("[data-act='delete']").addEventListener("click", function () { posts = posts.filter(function (x) { return x !== p; }); save(); render(currentFilter); });
+      (function () {
+        var btn = art.querySelector(".post-menu-btn");
+        var menu = art.querySelector(".post-menu");
+        if (!btn || !menu) return;
+        function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var open = menu.hidden;
+          document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
+          document.querySelectorAll(".post-menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+          menu.hidden = !open;
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        menu.addEventListener("click", function (e) {
+          var act = e.target && e.target.getAttribute("data-menu-act");
+          if (!act) return;
+          closeMenu();
+          if (act === "delete") {
+            if (window.confirm(t({ fr: "Effacer ce post ?", en: "Delete this post?" }))) {
+              posts = posts.filter(function (x) { return x !== p; });
+              save(); render(currentFilter);
+            }
+          } else if (act === "repost") {
+            posts.unshift({ text: p.text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: p.authorHandle || "vous", badge: p.badge || "white", liked: false, reposted: false, replies: [], media: Array.isArray(p.media) ? p.media.slice() : [] });
+            save(); render(currentFilter);
+          } else if (act === "edit") {
+            var textEl = art.querySelector(".post-text");
+            if (!textEl) return;
+            var ta = document.createElement("textarea");
+            ta.className = "post-edit-text";
+            ta.value = p.text || "";
+            ta.rows = 4;
+            textEl.replaceWith(ta);
+            var bar = document.createElement("div");
+            bar.className = "post-edit-actions";
+            bar.innerHTML = "<button type='button' class='btn' data-edit-save>" + esc(t({ fr: "Enregistrer", en: "Save" })) + "</button>" +
+              "<button type='button' class='btn btn-ghost' data-edit-cancel>" + esc(t({ fr: "Annuler", en: "Cancel" })) + "</button>";
+            ta.after(bar);
+            ta.focus();
+            bar.querySelector("[data-edit-save]").addEventListener("click", function () {
+              if (!ta.value.trim() && !(Array.isArray(p.media) && p.media.length)) return;
+              p.text = ta.value;
+              save(); render(currentFilter);
+            });
+            bar.querySelector("[data-edit-cancel]").addEventListener("click", function () { render(currentFilter); });
+          }
+        });
+      })();
+      /* Fermer le menu en cliquant ailleurs ou avec Échap (un seul écouteur). */
+      if (typeof document !== "undefined" && !document.__xchangeMenuCloser) {
+        document.__xchangeMenuCloser = true;
+        document.addEventListener("click", function (e) {
+          if (!e.target.closest || !e.target.closest(".post-menu, .post-menu-btn")) {
+            document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
+            document.querySelectorAll(".post-menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+          }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            document.querySelectorAll(".post-menu").forEach(function (m) { m.hidden = true; });
+            document.querySelectorAll(".post-menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+          }
+        });
+      }
       art.querySelector(".reply-form").addEventListener("submit", function (e) {
         e.preventDefault();
         var input = art.querySelector(".reply-form input");
@@ -183,17 +269,17 @@
   textarea.addEventListener("input", function () { count.textContent = String(textarea.value.length); });
   composer.addEventListener("submit", function (e) {
     e.preventDefault();
-    var text = textarea.value.trim();
-    if (!text) return;
-    posts.unshift({ text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [] });
+    var text = textarea.value; /* publication illimitée : aucun maximum de caractères */
+    var media = (typeof window !== "undefined" && Array.isArray(window.XchanGePendingMedia))
+      ? window.XchanGePendingMedia.slice() : [];
+    if (!text.trim() && !media.length) return;
+    posts.unshift({ text: text, date: new Date().toLocaleString(document.documentElement.lang === "en" ? "en-CA" : "fr-CA"), createdAt: Date.now(), authorHandle: "vous", badge: "white", liked: false, reposted: false, replies: [], media: media });
     textarea.value = ""; count.textContent = "0";
+    if (typeof window !== "undefined") {
+      window.XchanGePendingMedia = [];
+      try { document.dispatchEvent(new CustomEvent("xchange-media-cleared")); } catch (err) {}
+    }
     save(); render(currentFilter);
-  });
-  document.querySelectorAll("[data-composer-media]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      textarea.focus();
-      textarea.value += textarea.value ? " " : "";
-    });
   });
   document.querySelectorAll("[data-feed-tab]").forEach(function (b) {
     b.addEventListener("click", function () {

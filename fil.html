@@ -22,6 +22,7 @@
 <script src="assets/js/xchange-server.js" defer></script>
 <script src="assets/js/xchange-search.js" defer></script>
 <script src="assets/js/xchange-profile-edit.js" defer></script>
+<script src="assets/js/xchange-publier.js" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 
 </head>
@@ -78,13 +79,15 @@
         <form class="composer" id="composer">
           <p class="composer-kicker" data-fr="BORNE D'ÉCHANGE — 01" data-en="EXCHANGE TERMINAL — 01">BORNE D'ÉCHANGE — 01</p>
           <label for="composer-text" data-fr="Quoi de neuf ?" data-en="What's new?">Quoi de neuf ?</label>
-          <textarea id="composer-text" rows="3" maxlength="500" data-fr-placeholder="Quoi de neuf ?" data-en-placeholder="What's new?" placeholder="Quoi de neuf ?"></textarea>
+          <textarea id="composer-text" rows="3" data-fr-placeholder="Quoi de neuf ?" data-en-placeholder="What's new?" placeholder="Quoi de neuf ?"></textarea>
           <div class="composer-actions">
-            <span class="char-count"><span id="char-count">0</span> / 500</span>
+            <span class="char-count"><span id="char-count">0</span> <span data-fr="caractères" data-en="characters">caractères</span></span>
             <button type="button" class="btn btn-ghost" data-composer-media="photo" data-fr="📷 Photo" data-en="📷 Photo">📷 Photo</button>
             <button type="button" class="btn btn-ghost" data-composer-media="video" data-fr="🎬 Vidéo" data-en="🎬 Video">🎬 Vidéo</button>
             <button type="submit" class="btn" data-fr="Publier" data-en="Post">Publier</button>
           </div>
+          <div class="composer-media-preview" id="composer-media-preview" hidden></div>
+          <p class="composer-media-status" id="composer-media-status" role="status" aria-live="polite" hidden></p>
           <p class="note" data-fr="Publication locale seulement — visible uniquement dans ce navigateur." data-en="Local post only — visible only in this browser.">Publication locale seulement — visible uniquement dans ce navigateur.</p>
         </form>
 

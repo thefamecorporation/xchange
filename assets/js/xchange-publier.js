@@ -1,0 +1,325 @@
+/* ==========================================================================
+   XchanGe — Publication illimitée v1.0.0 (8 déc. 2026)
+   Remplace le bouton Ω OMEGA AI (en bas à droite) par un bouton
+   « Publier » : texte SANS maximum de caractères, photos et vidéos
+   jointes aux posts. Le panneau OMEGA AI reste dans la page mais son
+   bouton flottant est masqué sur XchanGe — OMEGA AI reste accessible
+   par son site / son application.
+   Fonctionnement (local seulement, comme les publications existantes) :
+   - Le bouton flottant ouvre une feuille de publication (texte illimité
+     + photos/vidéos). Sur fil.html, la publication passe par le
+     compositeur (fame.js la sauve et re-rend le fil). Ailleurs, le post
+     est sauvé dans la même clé locale puis on ouvre le Fil.
+   - Les boutons 📷 Photo / 🎬 Vidéo du compositeur ouvrent un sélecteur
+     de fichiers ; les médias sont gardés dans window.XchanGePendingMedia
+     et joints au post par fame.js à l'envoi.
+   - Photos : réduites à 1280 px max (JPEG). Vidéos : 8 Mo max, telles
+     quelles. Si le stockage du navigateur est plein, la publication
+     est refusée avec un message — rien n'est perdu silencieusement.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var POSTS_KEY = "xchange-local-posts-v1";
+  var MAX_PHOTO_PX = 1280;
+  var MAX_VIDEO_BYTES = 8 * 1024 * 1024;
+  var MAX_MEDIA = 10;
+
+  function lang() {
+    return (typeof document !== "undefined" && document.documentElement.lang === "en") ? "en" : "fr";
+  }
+  function t(fr, en) { return lang() === "en" ? en : fr; }
+
+  function pendingMedia() {
+    if (typeof window === "undefined") return [];
+    if (!Array.isArray(window.XchanGePendingMedia)) window.XchanGePendingMedia = [];
+    return window.XchanGePendingMedia;
+  }
+
+  function canPublish(text, media) {
+    return !!(String(text == null ? "" : text).trim() || (Array.isArray(media) && media.length));
+  }
+
+  function buildPost(text, media) {
+    return { text: String(text == null ? "" : text),
+      date: new Date().toLocaleString(lang() === "en" ? "en-CA" : "fr-CA"),
+      createdAt: Date.now(), authorHandle: "vous", badge: "white",
+      liked: false, reposted: false, replies: [], media: media || [] };
+  }
+
+  function savePost(post) {
+    try {
+      var posts = JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
+      if (!Array.isArray(posts)) posts = [];
+      posts.unshift(post);
+      localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: t("Stockage plein : retirez une photo ou une vidéo et réessayez.",
+        "Storage full: remove a photo or video and try again.") };
+    }
+  }
+
+  /* Fichier -> { type: "image"|"video", src: data URL }. */
+  function fileToMedia(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error("empty")); return; }
+      if (/^video\//.test(file.type || "")) {
+        if (file.size > MAX_VIDEO_BYTES) {
+          reject(new Error(t("Vidéo trop lourde : 8 Mo maximum.", "Video too large: 8 MB maximum.")));
+          return;
+        }
+        var vr = new FileReader();
+        vr.onerror = function () { reject(new Error(t("Impossible de lire cette vidéo.", "Could not read this video."))); };
+        vr.onload = function () { resolve({ type: "video", src: vr.result, name: file.name }); };
+        vr.readAsDataURL(file);
+        return;
+      }
+      if (!/^image\//.test(file.type || "")) {
+        reject(new Error(t("Choisissez une photo ou une vidéo.", "Choose a photo or a video.")));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error(t("Impossible de lire cette image.", "Could not read this image."))); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error(t("Impossible de lire cette image.", "Could not read this image."))); };
+        img.onload = function () {
+          try {
+            var scale = Math.min(1, MAX_PHOTO_PX / Math.max(img.width, img.height));
+            var c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            resolve({ type: "image", src: c.toDataURL("image/jpeg", 0.85), name: file.name });
+          } catch (e) { resolve({ type: "image", src: reader.result, name: file.name }); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function addFiles(files, statusEl, renderPreviews) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    if (pendingMedia().length + list.length > MAX_MEDIA) {
+      if (statusEl) { statusEl.textContent = t("10 médias maximum par publication.", "10 media items maximum per post."); statusEl.hidden = false; }
+      return;
+    }
+    var chain = Promise.resolve();
+    list.forEach(function (file) {
+      chain = chain.then(function () { return fileToMedia(file); })
+        .then(function (m) { pendingMedia().push(m); if (renderPreviews) renderPreviews(); })
+        .catch(function (err) { if (statusEl) { statusEl.textContent = err.message || String(err); statusEl.hidden = false; } });
+    });
+  }
+
+  function renderPreviewInto(container) {
+    if (!container) return;
+    container.innerHTML = "";
+    var media = pendingMedia();
+    container.hidden = !media.length;
+    media.forEach(function (m, i) {
+      var wrap = document.createElement("span");
+      wrap.className = "composer-media-thumb";
+      var el;
+      if (m.type === "video") {
+        el = document.createElement("video");
+        el.src = m.src; el.muted = true; el.preload = "metadata";
+      } else {
+        el = document.createElement("img");
+        el.src = m.src; el.alt = "";
+      }
+      wrap.appendChild(el);
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "composer-media-remove";
+      rm.setAttribute("aria-label", t("Retirer ce média", "Remove this media"));
+      rm.textContent = "✕";
+      rm.addEventListener("click", function () {
+        pendingMedia().splice(i, 1);
+        renderPreviewInto(container);
+        var sheetPreview = document.getElementById("publish-sheet-preview");
+        if (sheetPreview && sheetPreview !== container) renderPreviewInto(sheetPreview);
+      });
+      wrap.appendChild(rm);
+      container.appendChild(wrap);
+    });
+  }
+
+  function hideOmegaFab() {
+    if (typeof document === "undefined") return;
+    document.querySelectorAll(".omega-assistant-fab").forEach(function (fab) {
+      fab.style.display = "none";
+      fab.setAttribute("aria-hidden", "true");
+      fab.tabIndex = -1;
+    });
+  }
+
+  function init() {
+    if (typeof document === "undefined") return;
+    hideOmegaFab();
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(hideOmegaFab).observe(document.documentElement,
+        { childList: true, subtree: true });
+    }
+
+    /* --- Sélecteurs de fichiers partagés (compositeur + feuille). --- */
+    function makePicker(accept) {
+      var input = document.createElement("input");
+      input.type = "file";
+      input.accept = accept;
+      input.multiple = true;
+      input.hidden = true;
+      input.className = "publish-file-input";
+      document.body.appendChild(input);
+      return input;
+    }
+    var photoInput = makePicker("image/*");
+    var videoInput = makePicker("video/*");
+    var composerPreview = document.getElementById("composer-media-preview");
+    var sheetPreview = null;
+
+    function wirePicker(input, getStatus) {
+      input.addEventListener("change", function () {
+        addFiles(input.files, getStatus ? getStatus() : null, function () {
+          renderPreviewInto(composerPreview);
+          if (sheetPreview) renderPreviewInto(sheetPreview);
+        });
+        input.value = "";
+      });
+    }
+
+    /* --- Boutons Photo / Vidéo du compositeur (fil.html). --- */
+    document.querySelectorAll("[data-composer-media]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        (b.getAttribute("data-composer-media") === "video" ? videoInput : photoInput).click();
+      });
+    });
+    var composerStatus = document.getElementById("composer-media-status");
+    /* Un seul écouteur par sélecteur : le message d'erreur va vers la
+       feuille si elle est ouverte, sinon vers le compositeur. */
+    var currentStatus = function () {
+      var s = document.querySelector("[data-publish-status]");
+      var sheetEl = document.querySelector(".publish-sheet");
+      return (sheetEl && !sheetEl.hidden && s) ? s : composerStatus;
+    };
+    wirePicker(photoInput, currentStatus);
+    wirePicker(videoInput, currentStatus);
+    document.addEventListener("xchange-media-cleared", function () {
+      renderPreviewInto(composerPreview);
+      if (sheetPreview) renderPreviewInto(sheetPreview);
+    });
+
+    /* --- Bouton flottant Publier (remplace le bouton Ω). --- */
+    var fab = document.createElement("button");
+    fab.type = "button";
+    fab.className = "publish-fab";
+    fab.setAttribute("aria-label", t("Publier", "Post"));
+    var fabIco = document.createElement("span");
+    fabIco.className = "publish-fab-ico";
+    fabIco.setAttribute("aria-hidden", "true");
+    fabIco.textContent = "＋";
+    fab.appendChild(fabIco);
+    var fabTxt = document.createElement("span");
+    fabTxt.className = "publish-fab-txt";
+    fabTxt.setAttribute("data-fr", "Publier");
+    fabTxt.setAttribute("data-en", "Post");
+    fabTxt.textContent = t("Publier", "Post");
+    fab.appendChild(fabTxt);
+    document.body.appendChild(fab);
+
+    /* --- Feuille de publication illimitée. --- */
+    var sheet = document.createElement("div");
+    sheet.className = "publish-sheet";
+    sheet.hidden = true;
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-label", t("Publier", "Post"));
+    sheet.innerHTML =
+      "<div class='publish-sheet-head'><h2 data-fr='Publier' data-en='Post'>Publier</h2>" +
+      "<button type='button' class='publish-sheet-close' data-publish-close aria-label='Fermer'>✕</button></div>" +
+      "<label class='publish-sheet-label' for='publish-sheet-text' data-fr='Quoi de neuf ? (texte illimité)' data-en=\"What's new? (unlimited text)\">Quoi de neuf ? (texte illimité)</label>" +
+      "<textarea id='publish-sheet-text' rows='5' data-fr-placeholder='Écrivez sans limite…' data-en-placeholder='Write without limit…' placeholder='Écrivez sans limite…'></textarea>" +
+      "<div class='publish-sheet-media'>" +
+      "<button type='button' class='btn btn-ghost' data-publish-photo data-fr='📷 Photo' data-en='📷 Photo'>📷 Photo</button>" +
+      "<button type='button' class='btn btn-ghost' data-publish-video data-fr='🎬 Vidéo' data-en='🎬 Video'>🎬 Vidéo</button>" +
+      "</div>" +
+      "<div class='composer-media-preview' id='publish-sheet-preview' hidden></div>" +
+      "<p class='publish-sheet-status' data-publish-status role='status' aria-live='polite' hidden></p>" +
+      "<div class='publish-sheet-actions'><button type='button' class='btn' data-publish-submit data-fr='Publier' data-en='Post'>Publier</button></div>" +
+      "<p class='note' data-fr='Publication locale seulement — visible uniquement dans ce navigateur.' data-en='Local post only — visible only in this browser.'>Publication locale seulement — visible uniquement dans ce navigateur.</p>";
+    document.body.appendChild(sheet);
+    sheetPreview = sheet.querySelector("#publish-sheet-preview");
+    var sheetText = sheet.querySelector("#publish-sheet-text");
+    var sheetStatus = sheet.querySelector("[data-publish-status]");
+    var say = function (msg) {
+      if (!sheetStatus) return;
+      sheetStatus.textContent = msg || "";
+      sheetStatus.hidden = !msg;
+    };
+
+    function applyPlaceholders() {
+      if (!sheetText) return;
+      var ph = sheetText.getAttribute(lang() === "en" ? "data-en-placeholder" : "data-fr-placeholder");
+      if (ph) sheetText.setAttribute("placeholder", ph);
+    }
+    applyPlaceholders();
+    document.addEventListener("fame-lang-changed", function () {
+      applyPlaceholders();
+      fabTxt.textContent = t("Publier", "Post");
+      fab.setAttribute("aria-label", t("Publier", "Post"));
+    });
+
+    function openSheet() {
+      sheet.hidden = false;
+      renderPreviewInto(sheetPreview);
+      if (sheetText) sheetText.focus();
+    }
+    function closeSheet() { sheet.hidden = true; say(""); }
+    fab.addEventListener("click", openSheet);
+    sheet.querySelector("[data-publish-close]").addEventListener("click", closeSheet);
+    sheet.querySelector("[data-publish-photo]").addEventListener("click", function () { photoInput.click(); });
+    sheet.querySelector("[data-publish-video]").addEventListener("click", function () { videoInput.click(); });
+    sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+    sheet.querySelector("[data-publish-submit]").addEventListener("click", function () {
+      var text = sheetText ? sheetText.value : "";
+      var media = pendingMedia().slice();
+      if (!canPublish(text, media)) {
+        say(t("Écrivez un texte ou ajoutez une photo ou une vidéo.", "Write some text or add a photo or a video."));
+        return;
+      }
+      var composer = document.getElementById("composer");
+      var composerText = document.getElementById("composer-text");
+      if (composer && composerText) {
+        /* Sur le Fil : on passe par le compositeur (fame.js sauve + re-rend). */
+        composerText.value = text;
+        try { composerText.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+        closeSheet();
+        if (sheetText) sheetText.value = "";
+        composer.requestSubmit ? composer.requestSubmit() : composer.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        return;
+      }
+      var res = savePost(buildPost(text, media));
+      if (!res.ok) { say(res.error); return; }
+      window.XchanGePendingMedia = [];
+      closeSheet();
+      window.location.href = "fil.html";
+    });
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { canPublish: canPublish, buildPost: buildPost,
+      MAX_VIDEO_BYTES: MAX_VIDEO_BYTES, MAX_MEDIA: MAX_MEDIA };
+  }
+  if (typeof window !== "undefined") {
+    window.XchanGePendingMedia = window.XchanGePendingMedia || [];
+    window.XchanGePublier = { canPublish: canPublish, buildPost: buildPost };
+  }
+})();

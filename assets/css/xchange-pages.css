@@ -218,3 +218,219 @@
   .profile-edit-form .profile-edit-row { grid-template-columns: 1fr; }
   .key-banner { font-size: 13px; padding: 9px 12px; }
 }
+
+/* ==========================================================================
+   XchanGe — Publication illimitée v1.0.0 (8 déc. 2026)
+   Le bouton Ω OMEGA AI est remplacé par le bouton Publier ; le texte des
+   posts s'affiche en gros en haut du post, suivi de ses photos/vidéos.
+   ========================================================================== */
+
+/* Le bouton flottant Ω OMEGA AI est masqué sur XchanGe : remplacé par Publier. */
+.omega-assistant-fab { display: none !important; }
+
+/* Texte du post : en gros caractères, en haut du post. */
+body.xchange .post .post-text {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+body.xchange .post .post-media { margin: 0 0 12px; }
+body.xchange .post .post-media-img,
+body.xchange .post .post-media-video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  background: #000;
+  border: 1px solid #333;
+  margin-bottom: 8px;
+}
+
+/* Bouton flottant Publier — à la place du bouton Ω, même emplacement. */
+.publish-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 20px 0 16px;
+  border: 2px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  background: #e10600;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .5);
+}
+.publish-fab-ico { font-size: 22px; line-height: 1; }
+
+/* Feuille de publication illimitée. */
+.publish-sheet {
+  position: fixed;
+  right: 18px;
+  bottom: 84px;
+  z-index: 9999;
+  width: min(420px, calc(100vw - 36px));
+  max-height: min(640px, calc(100vh - 110px));
+  overflow-y: auto;
+  background: #0b0b0f;
+  color: #f2f2f2;
+  border: 1px solid #e10600;
+  padding: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .6);
+}
+.publish-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.publish-sheet-head h2 { margin: 0; font-size: 20px; }
+.publish-sheet-close {
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  color: #fff;
+  border: 1px solid #333;
+  font-size: 18px;
+  cursor: pointer;
+}
+.publish-sheet-label { display: block; margin: 12px 0 4px; font-weight: 700; }
+.publish-sheet textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  font-size: 16px;
+  color: #fff;
+  background: #000;
+  border: 1px solid #333;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.publish-sheet textarea:focus { border-color: #e10600; outline: none; }
+.publish-sheet-media { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.publish-sheet-media .btn { min-height: 44px; }
+.publish-sheet-actions { margin-top: 12px; }
+.publish-sheet-actions .btn { min-height: 48px; padding: 10px 20px; font-weight: 700; }
+.publish-sheet-status { font-weight: 700; color: #ff6b66; }
+
+/* Aperçus des médias joints (compositeur + feuille). */
+.composer-media-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.composer-media-thumb { position: relative; display: inline-block; }
+.composer-media-thumb img, .composer-media-thumb video {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid #333;
+  background: #000;
+}
+.composer-media-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #e10600;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.composer-media-status { font-weight: 700; color: #ff6b66; }
+
+/* Bouton Publier au-dessus de la barre d'onglets, comme l'était le bouton Ω. */
+@media (max-width: 860px) {
+  .publish-fab {
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0));
+  }
+  .publish-sheet {
+    right: 12px;
+    bottom: calc(140px + env(safe-area-inset-bottom, 0));
+  }
+}
+
+/* ==========================================================================
+   XchanGe — Icône XG d'options sur chaque post v1.0.0 (8 déc. 2026)
+   En haut à droite du post, aux couleurs du badge de l'utilisateur
+   (classes .badge-* / .badge-xg existantes) : Modifier, Effacer, Republier.
+   ========================================================================== */
+
+/* Le texte du post laisse la place à l'icône XG en haut à droite. */
+body.xchange .post .post-text { padding-right: 56px; }
+
+/* Icône XG : ronde, aux couleurs du badge (fond/dégradé de .badge-xg). */
+.post-menu-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.post-menu-btn .badge-xg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Menu d'options du post : Modifier / Effacer / Republier. */
+.post-menu {
+  position: absolute;
+  top: 62px;
+  right: 12px;
+  z-index: 6;
+  min-width: 180px;
+  background: #0a0a0a;
+  border: 1px solid #e10600;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .6);
+}
+.post-menu button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  text-align: left;
+  background: transparent;
+  color: #fff;
+  border: 0;
+  border-bottom: 1px solid #1c1c1c;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.post-menu button:last-child { border-bottom: 0; }
+.post-menu button:active, .post-menu button:focus { background: #e10600; }
+
+/* Édition du post en place : texte illimité, comme à la publication. */
+.post-edit-text {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px 12px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff;
+  background: #000;
+  border: 1px solid #e10600;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.post-edit-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.post-edit-actions .btn { min-height: 44px; padding: 8px 16px; font-weight: 700; }
