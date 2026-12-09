@@ -76,14 +76,48 @@
   var count = composer ? document.getElementById("char-count") : null;
   var KEY = "xchange-local-posts-v1";
   var posts = [];
+  /* Stockage IndexedDB (8 déc. 2026, Steve : xchange-indexeddb.js) :
+     le fil lit le cache synchrone du module quand il est chargé, sinon
+     localStorage comme avant. Les écritures passent par save(), qui
+     persiste en IndexedDB (repli localStorage dans le module). */
+  function dbPosts() {
+    try {
+      if (typeof window !== "undefined" && window.XchanGeDB) return window.XchanGeDB.posts();
+    } catch (e) {}
+    return null;
+  }
+  function loadPostsIntoMemory() {
+    var fromDb = dbPosts();
+    if (fromDb) { posts = fromDb; return; }
+    try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
+  }
+  loadPostsIntoMemory();
   /* Vues (8 déc. 2026, Steve) : posts déjà comptés dans cette lecture
      (un chargement de la page) — un post compte 1 vue par lecture,
      jamais plus, même après vote, republication ou modification. */
   var __viewedInLoad = {};
   var __viewsAdded = false;
-  try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
+  /* 2e visite : les données ne vivent plus qu'en IndexedDB — le cache
+     est complété quand le module est prêt, on re-rend alors le fil. */
+  try {
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("xchange-db-ready", function () {
+        var fresh = dbPosts();
+        if (fresh && (fresh.length !== posts.length || JSON.stringify(fresh) !== JSON.stringify(posts))) {
+          posts = fresh;
+          shownCount = PAGE_SIZE;
+          render(currentFilter);
+        }
+      });
+    }
+  } catch (e) {}
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch (e) {} }
+  function save() {
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try { window.XchanGeDB.savePosts(posts); return; } catch (e) {}
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch (e) {}
+  }
 
   /* Version unique d'un post modifié (8 déc. 2026, Steve : seule la
      version modifiée doit apparaître, nulle part l'ancienne — ni sur
@@ -831,7 +865,7 @@
   /* Rafraîchissement sans rechargement (feuille Publier sans compositeur) :
      relit les posts locaux puis re-rend le fil. */
   function refreshFeed() {
-    try { posts = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { posts = []; }
+    loadPostsIntoMemory();
     var __migrated = ensurePostIds(posts);
     __migrated = ensurePostCounts(posts) || __migrated;
     __migrated = syncLinkedCopies(posts) || __migrated;

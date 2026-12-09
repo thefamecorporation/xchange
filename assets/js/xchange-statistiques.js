@@ -41,6 +41,16 @@
 
   /* ---- aides (les mêmes que xchange-chiffres.js) ---- */
   function readArray(storage, key) {
+    /* Stockage IndexedDB (8 déc. 2026, Steve : xchange-indexeddb.js) :
+       les posts, stories et messages se lisent dans le cache du module
+       quand il est chargé — les chiffres restent exacts après la
+       migration, même si le miroir localStorage a été abandonné. */
+    try {
+      if (typeof window !== "undefined" && window.XchanGeDB) {
+        var cached = window.XchanGeDB.readArray(key);
+        if (cached) return cached;
+      }
+    } catch (e) {}
     try {
       var raw = storage.getItem(key);
       if (!raw) return [];
@@ -344,6 +354,34 @@
     } catch (e) { return "fr"; }
   }
 
+  /* Ligne « Stockage local » (8 déc. 2026, Steve : IndexedDB) :
+     capacité utilisée dans ce navigateur — IndexedDB lève le plafond
+     localStorage de 5 Mo. Remplie quand l'élément existe. */
+  function renderStorageLine() {
+    if (typeof document === "undefined") return;
+    var el = document.getElementById("stats-stockage");
+    if (!el) return;
+    try {
+      if (typeof window !== "undefined" && window.XchanGeDB) {
+        var u = window.XchanGeDB.usageSync();
+        var lang = docLang(document);
+        var used = window.XchanGeDB.formatBytes(u.usageBytes);
+        var backend = u.backend === "indexeddb" ? "IndexedDB"
+          : (u.backend === "localstorage" ? "localStorage" : "mémoire");
+        var quota = u.quotaBytes
+          ? (lang === "en" ? " of " : " sur ") + window.XchanGeDB.formatBytes(u.quotaBytes)
+          : (lang === "en" ? " (localStorage cap: 5 MB)" : " (plafond localStorage : 5 Mo)");
+        el.textContent = (lang === "en" ? "Local storage: " : "Stockage local : ") +
+          backend + " — " + used + quota + " — " +
+          u.counts.posts + (lang === "en" ? " posts, " : " posts, ") +
+          u.counts.messages + (lang === "en" ? " messages, " : " messages, ") +
+          u.counts.stories + (lang === "en" ? " stories" : " stories");
+        return;
+      }
+    } catch (e) {}
+    el.textContent = "";
+  }
+
   function refresh() {
     if (typeof document === "undefined" || typeof window === "undefined") return;
     var session = resolveSession(window);
@@ -357,10 +395,18 @@
       if (section) section.hidden = false;
       if (prompt) prompt.hidden = true;
       renderStats(document, data, docLang(document));
+      renderStorageLine();
     } else {
       if (section) section.hidden = true;
       if (prompt) prompt.hidden = false;
     }
+    /* 2e visite : les données ne vivent plus qu'en IndexedDB — on
+       réaffiche quand le module a fini de charger la base. */
+    try {
+      if (typeof window !== "undefined" && window.XchanGeDB && !window.XchanGeDB.isReady()) {
+        window.XchanGeDB.ready().then(function () { refresh(); });
+      }
+    } catch (e) {}
   }
 
   function init() {

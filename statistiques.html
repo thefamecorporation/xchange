@@ -26,6 +26,7 @@
 <script src="assets/js/xchange-feed-algorithm.js" defer></script>
 <script src="assets/js/xchange-ads.js" defer></script>
 <script src="assets/js/xchange-auto-translate.js" defer></script>
+<script src="assets/js/xchange-indexeddb.js" defer></script>
 <script src="assets/js/fame.js" defer></script>
 <script src="assets/js/fame-pin.js" defer></script>
 <script src="assets/js/xchange-e2ee.js" defer></script>
@@ -93,6 +94,7 @@
     <h2 data-fr="Mes statistiques" data-en="My statistics">Mes statistiques</h2>
     <p class="stats-account" id="stats-account"></p>
     <p class="chiffres-note" data-fr="Chiffres réels, comptés dans ce navigateur — local seulement, le total global exige le serveur (backend à venir). 0 quand il n'y a pas encore de données, rien n'est inventé. Seul vous pouvez voir cette page." data-en="Real numbers, counted in this browser — local only, the global total needs the server (backend coming soon). 0 when there is no data yet, nothing is invented. Only you can see this page.">Chiffres réels, comptés dans ce navigateur — local seulement, le total global exige le serveur (backend à venir). 0 quand il n'y a pas encore de données, rien n'est inventé. Seul vous pouvez voir cette page.</p>
+    <p class="chiffres-note" id="stats-stockage"></p>
     <div class="chiffres-grid">
       <article class="chiffre-card chiffre-card-total"><p class="chiffre-num" id="stats-posts">0</p><p class="chiffre-label" data-fr="Mes publications au total" data-en="My total posts">Mes publications au total</p></article>
       <article class="chiffre-card"><p class="chiffre-num" id="stats-posts-today">0</p><p class="chiffre-label" data-fr="Mes publications aujourd'hui" data-en="My posts today">Mes publications aujourd'hui</p></article>

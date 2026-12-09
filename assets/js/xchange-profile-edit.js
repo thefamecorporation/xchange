@@ -352,6 +352,20 @@
   }
 
   function load(key) {
+    /* Stockage IndexedDB (8 déc. 2026, Steve : xchange-indexeddb.js) :
+       le profil est lu dans le cache du module quand il est chargé. */
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try {
+        var fromDb = window.XchanGeDB.profile(
+          key === "xchange-creator-profile-v1" ? "creator" : "mine");
+        if (fromDb) {
+          var outDb = blankProfile();
+          FIELDS.forEach(function (f) { if (typeof fromDb[f] === "string") outDb[f] = fromDb[f]; });
+          if (Array.isArray(fromDb.social)) outDb.social = [fromDb.social[0] || "", fromDb.social[1] || "", fromDb.social[2] || ""];
+          return outDb;
+        }
+      } catch (e) {}
+    }
     try {
       var raw = localStorage.getItem(key);
       if (!raw) return null;
@@ -367,6 +381,15 @@
   function save(key, profile) {
     try {
       profile.updatedAt = new Date().toISOString();
+      /* Stockage IndexedDB (8 déc. 2026, Steve) : le profil part en
+         IndexedDB, avec miroir localStorage dans le module. */
+      if (typeof window !== "undefined" && window.XchanGeDB) {
+        try {
+          window.XchanGeDB.saveProfile(
+            key === "xchange-creator-profile-v1" ? "creator" : "mine", profile);
+          return true;
+        } catch (e) {}
+      }
       localStorage.setItem(key, JSON.stringify(profile));
       return true;
     } catch (e) { return false; }
@@ -808,28 +831,40 @@
   }
 
   function loadPosts() {
-    try {
-      var posts = JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
-      if (!Array.isArray(posts)) return [];
-      /* Toute lecture remet les copies liées à jour depuis leur source :
-         l'ancienne version d'un post modifié ne s'affiche nulle part. */
-      var __migrated = ensurePostIds(posts);
-      __migrated = ensurePostCounts(posts) || __migrated;
-      __migrated = syncLinkedCopies(posts) || __migrated;
-      /* Doublons exacts effacés du stockage (règles 1 et 2) : un post,
-         une seule apparition — aussi sur le fil, qui lit la même clé. */
-      var __deduped = dedupePosts(posts, false);
-      if (__deduped.length !== posts.length) {
-        posts.length = 0;
-        __deduped.forEach(function (p) { posts.push(p); });
-        __migrated = true;
-      }
-      if (__migrated) savePosts(posts);
-      return posts;
-    } catch (e) { return []; }
+    /* Stockage IndexedDB (8 déc. 2026, Steve) : lecture du cache. */
+    var posts = null;
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try { posts = window.XchanGeDB.posts(); } catch (e) { posts = null; }
+    }
+    if (!posts) {
+      try {
+        posts = JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
+        if (!Array.isArray(posts)) return [];
+      } catch (e) { return []; }
+    }
+    /* Toute lecture remet les copies liées à jour depuis leur source :
+       l'ancienne version d'un post modifié ne s'affiche nulle part. */
+    var __migrated = ensurePostIds(posts);
+    __migrated = ensurePostCounts(posts) || __migrated;
+    __migrated = syncLinkedCopies(posts) || __migrated;
+    /* Doublons exacts effacés du stockage (règles 1 et 2) : un post,
+       une seule apparition — aussi sur le fil, qui lit la même clé. */
+    var __deduped = dedupePosts(posts, false);
+    if (__deduped.length !== posts.length) {
+      posts.length = 0;
+      __deduped.forEach(function (p) { posts.push(p); });
+      __migrated = true;
+    }
+    if (__migrated) savePosts(posts);
+    return posts;
   }
 
   function savePosts(posts) {
+    /* Stockage IndexedDB (8 déc. 2026, Steve) : persistance en
+       IndexedDB, repli localStorage dans le module. */
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try { window.XchanGeDB.savePosts(posts); return true; } catch (e) {}
+    }
     try { localStorage.setItem(POSTS_KEY, JSON.stringify(posts)); return true; }
     catch (e) { return false; }
   }
@@ -845,6 +880,14 @@
      aussi porter authorPhoto / authorName (données serveur à venir) :
      ces champs priment. */
   function readStoredProfile(key) {
+    /* Stockage IndexedDB (8 déc. 2026, Steve) : lecture du cache. */
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try {
+        var fromDb = window.XchanGeDB.profile(
+          key === "xchange-creator-profile-v1" ? "creator" : "mine");
+        if (fromDb) return fromDb;
+      } catch (e) {}
+    }
     try {
       var raw = localStorage.getItem(key);
       if (!raw) return null;

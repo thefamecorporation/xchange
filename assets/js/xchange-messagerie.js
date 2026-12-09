@@ -162,8 +162,22 @@
   }
 
   /* ---------- Messages stockés : enveloppes chiffrées seulement. ---------- */
-  function loadEnvelopes() { return loadJSON(MSGS_KEY, []); }
-  function saveEnvelopes(list) { saveJSON(MSGS_KEY, list); }
+  /* Enveloppes chiffrées : stockées TELLES QUELLES en IndexedDB
+     (8 déc. 2026, Steve : xchange-indexeddb.js) — opaques, jamais
+     déchiffrées ici ; le chiffrement et les règles de blocage ne
+     changent pas. Repli localStorage dans le module. */
+  function loadEnvelopes() {
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try { return window.XchanGeDB.messages(); } catch (e) {}
+    }
+    return loadJSON(MSGS_KEY, []);
+  }
+  function saveEnvelopes(list) {
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try { window.XchanGeDB.saveMessages(list); return; } catch (e) {}
+    }
+    saveJSON(MSGS_KEY, list);
+  }
   function loadOutbox() { return loadJSON(OUTBOX_KEY, []); }
   function saveOutbox(list) { saveJSON(OUTBOX_KEY, list); }
   function loadContacts() { return loadJSON(CONTACTS_KEY, [SELF_HANDLE]); }

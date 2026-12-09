@@ -407,6 +407,15 @@
   }
 
   function savePost(post) {
+    /* Stockage IndexedDB (8 déc. 2026, Steve : xchange-indexeddb.js) :
+       le post part en IndexedDB (repli localStorage dans le module) —
+       plus de plafond de 5 Mo sur la publication. */
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try {
+        window.XchanGeDB.addPost(post);
+        return { ok: true };
+      } catch (e) {}
+    }
     try {
       var posts = JSON.parse(localStorage.getItem(POSTS_KEY) || "[]");
       if (!Array.isArray(posts)) posts = [];

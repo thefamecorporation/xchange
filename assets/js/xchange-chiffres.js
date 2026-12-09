@@ -35,6 +35,16 @@
   var PER_DAY_DAYS = 7;
 
   function readArray(storage, key) {
+    /* Stockage IndexedDB (8 déc. 2026, Steve : xchange-indexeddb.js) :
+       les posts, stories et messages se lisent dans le cache du module
+       quand il est chargé — les chiffres restent exacts après la
+       migration, même si le miroir localStorage a été abandonné. */
+    try {
+      if (typeof window !== "undefined" && window.XchanGeDB) {
+        var cached = window.XchanGeDB.readArray(key);
+        if (cached) return cached;
+      }
+    } catch (e) {}
     try {
       var raw = storage.getItem(key);
       if (!raw) return [];
@@ -285,6 +295,13 @@
     var data = computeChiffres(window.localStorage, window.XchanGeBadges || null,
       window.XchanGeHandles || null, new Date());
     renderChiffres(document, data, lang);
+    /* 2e visite : les données ne vivent plus qu'en IndexedDB — on
+       réaffiche quand le module a fini de charger la base. */
+    try {
+      if (typeof window !== "undefined" && window.XchanGeDB && !window.XchanGeDB.isReady()) {
+        window.XchanGeDB.ready().then(function () { init(); });
+      }
+    } catch (e) {}
   }
 
   var api = { compute: computeChiffres, render: renderChiffres, init: init,

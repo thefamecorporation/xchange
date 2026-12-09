@@ -28,6 +28,10 @@
   var MAX_PHOTO_PX = 1080;
 
   function load() {
+    /* Stockage IndexedDB (8 déc. 2026, Steve : xchange-indexeddb.js). */
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try { return window.XchanGeDB.stories(); } catch (e) {}
+    }
     try {
       var list = JSON.parse(localStorage.getItem(KEY) || "[]");
       return Array.isArray(list) ? list : [];
@@ -35,6 +39,9 @@
   }
 
   function save(list) {
+    if (typeof window !== "undefined" && window.XchanGeDB) {
+      try { window.XchanGeDB.saveStories(list); return true; } catch (e) {}
+    }
     try { localStorage.setItem(KEY, JSON.stringify(list)); return true; }
     catch (e) { return false; }
   }
