@@ -670,7 +670,7 @@ body[data-page="profils"] .profile-hero-card {
    profil n'a pas de remplissage (.profile-hero-card { padding: 0 }) —
    la liste est déjà au bord de la carte ; sur mobile, elle déborde
    de 16 px (remplissage du main) jusqu'aux bords de l'écran. */
-#my-profile-posts-list { display: flex; flex-direction: column; gap: 14px; }
+#my-profile-posts-list, #creator-profile-posts-list { display: flex; flex-direction: column; gap: 14px; }
 .profile-post-item { margin: 0; }
 /* Texte des posts du profil : en gros comme sur le fil (28 px, modèle v4.1.0, 8 déc. 2026). */
 .profile-post-text { font-size: 28px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
@@ -787,8 +787,8 @@ body.xchange .fame-pin-product { color: #9a9a9a; font-size: .85rem; margin: 8px 
   body[data-page="fil"] .post .post-media { margin-left: -16px; margin-right: -16px; }
   /* Profil : la liste des publications déborde jusqu'aux bords
      (16 px du main ; la carte de profil n'a pas de remplissage). */
-  body[data-page="profils"] #my-profile-posts-list { margin-left: -16px; margin-right: -16px; }
-  body[data-page="profils"] #my-profile-posts-list .post-media { margin-left: -16px; margin-right: -16px; }
+  body[data-page="profils"] #my-profile-posts-list, body[data-page="profils"] #creator-profile-posts-list { margin-left: -16px; margin-right: -16px; }
+  body[data-page="profils"] #my-profile-posts-list .post-media, body[data-page="profils"] #creator-profile-posts-list .post-media { margin-left: -16px; margin-right: -16px; }
   /* Haut du Profil : la carte déborde du remplissage du main (16 px)
      jusqu'aux bords de l'écran — plus de contour visible autour. */
   body[data-page="profils"] .profile-hero-card { margin-left: -16px; margin-right: -16px; }
