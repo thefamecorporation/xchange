@@ -5,17 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>XchanGe — Nos portails et applications | The Fame Corporation</title>
 <meta name="description" content="XchanGe : les seize sites de l'écosystème Fame Software, tous reliés entre eux. XchanGe, un produit de Fame Software.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="XchanGe">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:url" content="https://thefamecorporation.github.io/xchange/portails.html">
-<meta property="og:title" content="XchanGe — Nos portails et applications | The Fame Corporation">
-<meta property="og:description" content="XchanGe : les seize sites de l'écosystème Fame Software, tous reliés entre eux. XchanGe, un produit de Fame Software.">
-<meta property="og:image" content="https://thefamecorporation.github.io/xchange/assets/img/xchange-logo.webp">
-<meta property="og:image:width" content="1600">
-<meta property="og:image:height" content="1600">
-<meta property="og:image:type" content="image/webp">
-<meta property="og:image:alt" content="XchanGe — L'échange est la clé">
 <link rel="stylesheet" href="assets/css/fame.css">
 <link rel="stylesheet" href="assets/css/xchange-mobile.css">
 <link rel="stylesheet" href="assets/css/xchange-pages.css">
@@ -26,13 +15,10 @@
 <script src="assets/js/xchange-feed-algorithm.js" defer></script>
 <script src="assets/js/xchange-ads.js" defer></script>
 <script src="assets/js/xchange-auto-translate.js" defer></script>
-<script src="assets/js/xchange-indexeddb.js" defer></script>
 <script src="assets/js/fame.js" defer></script>
 <script src="assets/js/fame-pin.js" defer></script>
 <script src="assets/js/fame-trusted-device.js" defer></script>
 <script src="assets/js/xchange-access-gate.js" defer></script>
-<script src="assets/js/xchange-bienvenue.js" defer></script>
-<script src="assets/js/xchange-statistiques.js" defer></script>
 <script src="assets/js/xchange-server.js" defer></script>
 <script src="assets/js/xchange-search.js" defer></script>
 <script src="assets/js/xchange-compression.js" defer></script>
@@ -41,7 +27,6 @@
 <script src="assets/js/xchange-profile-edit.js" defer></script>
 <script src="assets/js/xchange-publier.js" defer></script>
 <script src="assets/js/xchange-stories.js" defer></script>
-<script src="assets/js/xchange-switch.js" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 
 </head>
@@ -200,18 +185,19 @@
   </div>
 </footer>
 <script>window.OMEGA_ASSISTANT_CONFIG = {app:"xchange", appName:"XchanGe", color:"#e10600", topics:["publier un message","mon profil et mes badges","les groupes et les pages","la vérification de mon identifiant"], quick:["Comment publier un message ?","Comment obtenir un badge ?","Comment vérifier mon identifiant ?"]};</script>
-<script src="assets/js/omega-assistant.js"></script>
+<script src="assets/js/omega-assistant.js" defer></script>
 <!-- Autogestion OMEGA AI v2.2 : assistants AI gratuits en background (8 dec. 2026) -->
-<script src="assets/js/fame-autogestion/routeur-v2.js"></script>
-<script src="assets/js/fame-autogestion/file-taches.js"></script>
-<script src="assets/js/fame-autogestion/omega-conducteur.js"></script>
-<script src="assets/js/fame-autogestion/calibration.js"></script>
-<script src="assets/js/fame-assistant-gratuit.js"></script>
-<script>(function(){try{var file=FameTaskQueue.creerFile(localStorage);FameAssistantsGratuits.demarrer("xchange",file,FameAutogestion,{intervalleMs:60000});}catch(e){}})();</script>
+<script src="assets/js/fame-autogestion/routeur-v2.js" defer></script>
+<script src="assets/js/fame-autogestion/file-taches.js" defer></script>
+<script src="assets/js/fame-autogestion/omega-conducteur.js" defer></script>
+<script src="assets/js/fame-autogestion/calibration.js" defer></script>
+<script src="assets/js/fame-assistant-gratuit.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var file=FameTaskQueue.creerFile(localStorage);FameAssistantsGratuits.demarrer("xchange",file,FameAutogestion,{intervalleMs:60000});}catch(e){}});</script>
 <!-- Visiteurs des 16 sites — FameVisitors v1.0.0 (comptage local, aucune donnée personnelle) -->
 <script>window.FAME_VISITORS_SITE = "xchange";</script>
-<script src="assets/js/fame-visitors.js"></script>
-<script src="assets/js/fame-portails-applications.js"></script>
+<script src="assets/js/fame-ultra-nano-store.js" defer></script>
+<script src="assets/js/fame-visitors.js" defer></script>
+<script src="assets/js/fame-portails-applications.js" defer></script>
 
 <!-- Navigation mobile v1.0.0 (8 déc. 2026) : barre d'onglets en bas + feuille menu. Simple, propre, ultra facile. -->
 <nav class="mobile-tabbar" aria-label="Navigation principale">
@@ -237,10 +223,6 @@
     <a href="evenements.html" data-fr="Événements" data-en="Events">Événements</a>
     <a href="stories.html" data-fr="Stories" data-en="Stories">Stories</a>
     <a href="messagerie.html" data-fr="Messagerie" data-en="Messages">Messagerie</a>
-    <a href="chiffres.html" data-fr="En chiffres" data-en="In numbers">En chiffres</a>
-    <a href="switch.html" data-fr="Switch" data-en="Switch">Switch</a>
-    <a href="statistiques.html" data-fr="Statistiques" data-en="Statistics" data-statistiques-link hidden>Statistiques</a>
-    <a href="ages.html" data-fr="Âges du fil" data-en="Feed ages">Âges du fil</a>
     <a href="portails.html" data-fr="Nos portails et applications" data-en="Our portals and applications">Nos portails et applications</a>
   </nav>
 </div>

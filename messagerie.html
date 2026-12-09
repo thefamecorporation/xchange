@@ -5,17 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>XchanGe — Messagerie | The Fame Corporation</title>
 <meta name="description" content="XchanGe : fil, profils, pages, groupes, événements, stories et messagerie. R3R Production / The Fame Corporation.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="XchanGe">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:url" content="https://thefamecorporation.github.io/xchange/messagerie.html">
-<meta property="og:title" content="XchanGe — Messagerie | The Fame Corporation">
-<meta property="og:description" content="XchanGe : fil, profils, pages, groupes, événements, stories et messagerie. R3R Production / The Fame Corporation.">
-<meta property="og:image" content="https://thefamecorporation.github.io/xchange/assets/img/xchange-logo.webp">
-<meta property="og:image:width" content="1600">
-<meta property="og:image:height" content="1600">
-<meta property="og:image:type" content="image/webp">
-<meta property="og:image:alt" content="XchanGe — L'échange est la clé">
 <link rel="stylesheet" href="assets/css/fame.css">
 <link rel="stylesheet" href="assets/css/xchange-mobile.css">
 <link rel="stylesheet" href="assets/css/xchange-pages.css">
@@ -26,13 +15,10 @@
 <script src="assets/js/xchange-feed-algorithm.js" defer></script>
 <script src="assets/js/xchange-ads.js" defer></script>
 <script src="assets/js/xchange-auto-translate.js" defer></script>
-<script src="assets/js/xchange-indexeddb.js" defer></script>
 <script src="assets/js/fame.js" defer></script>
 <script src="assets/js/fame-pin.js" defer></script>
 <script src="assets/js/fame-trusted-device.js" defer></script>
 <script src="assets/js/xchange-access-gate.js" defer></script>
-<script src="assets/js/xchange-bienvenue.js" defer></script>
-<script src="assets/js/xchange-statistiques.js" defer></script>
 <script src="assets/js/xchange-server.js" defer></script>
 <script src="assets/js/xchange-search.js" defer></script>
 <script src="assets/js/xchange-compression.js" defer></script>
@@ -42,11 +28,7 @@
 <script src="assets/js/xchange-publier.js" defer></script>
 <script src="assets/js/xchange-stories.js" defer></script>
 <script src="assets/js/xchange-e2ee.js" defer></script>
-<script src="assets/js/fame-privacy-lockdown.js" defer></script>
-<script src="assets/js/fame-compiled-data-e2ee.js" defer></script>
 <script src="assets/js/xchange-messagerie.js" defer></script>
-<script src="assets/js/xchange-support.js" defer></script>
-<script src="assets/js/xchange-switch.js" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 
 </head>
@@ -101,12 +83,6 @@
             <p class="empty-state" data-fr="Aucune conversation pour l'instant." data-en="No conversations yet.">Aucune conversation pour l'instant.</p>
           </div>
           <div id="e2ee-thread" class="e2ee-thread" aria-live="polite"></div>
-        </div>
-        <div id="support-accounts-block">
-          <h3 data-fr="Comptes Support — boîte 100 % gérée par OMEGA AI" data-en="Support accounts — inbox 100% managed by OMEGA AI">Comptes Support — boîte 100 % gérée par OMEGA AI</h3>
-          <p data-fr="Un compte Support par application, badge diamant gratuit. Écris au compte Support de ton application : OMEGA AI répond automatiquement, suit ta demande, et transmet à un humain (Kit2, puis Steve) s'il ne peut pas aider." data-en="One Support account per app, free diamond badge. Write to your app's Support account: OMEGA AI answers automatically, tracks your request, and passes it to a human (Kit2, then Steve) if it cannot help.">Un compte Support par application, badge diamant gratuit. Écris au compte Support de ton application : OMEGA AI répond automatiquement, suit ta demande, et transmet à un humain (Kit2, puis Steve) s'il ne peut pas aider.</p>
-          <p class="support-note" data-fr="⚠️ Les conversations avec les comptes Support ne sont pas chiffrées de bout en bout : OMEGA AI doit lire ton message pour y répondre. Les conversations entre utilisateurs restent chiffrées de bout en bout." data-en="⚠️ Conversations with Support accounts are not end-to-end encrypted: OMEGA AI must read your message to answer it. Conversations between users stay end-to-end encrypted.">⚠️ Les conversations avec les comptes Support ne sont pas chiffrées de bout en bout : OMEGA AI doit lire ton message pour y répondre. Les conversations entre utilisateurs restent chiffrées de bout en bout.</p>
-          <div id="support-accounts" role="list" aria-label="Comptes Support"></div>
         </div>
       </section>
 
@@ -208,17 +184,18 @@
   </div>
 </footer>
 <script>window.OMEGA_ASSISTANT_CONFIG = {app:"xchange", appName:"XchanGe", color:"#e10600", topics:["publier un message","mon profil et mes badges","les groupes et les pages","la vérification de mon identifiant"], quick:["Comment publier un message ?","Comment obtenir un badge ?","Comment vérifier mon identifiant ?"]};</script>
-<script src="assets/js/omega-assistant.js"></script>
+<script src="assets/js/omega-assistant.js" defer></script>
 <!-- Autogestion OMEGA AI v2.2 : assistants AI gratuits en background (8 dec. 2026) -->
-<script src="assets/js/fame-autogestion/routeur-v2.js"></script>
-<script src="assets/js/fame-autogestion/file-taches.js"></script>
-<script src="assets/js/fame-autogestion/omega-conducteur.js"></script>
-<script src="assets/js/fame-autogestion/calibration.js"></script>
-<script src="assets/js/fame-assistant-gratuit.js"></script>
-<script>(function(){try{var file=FameTaskQueue.creerFile(localStorage);FameAssistantsGratuits.demarrer("xchange",file,FameAutogestion,{intervalleMs:60000});}catch(e){}})();</script>
+<script src="assets/js/fame-autogestion/routeur-v2.js" defer></script>
+<script src="assets/js/fame-autogestion/file-taches.js" defer></script>
+<script src="assets/js/fame-autogestion/omega-conducteur.js" defer></script>
+<script src="assets/js/fame-autogestion/calibration.js" defer></script>
+<script src="assets/js/fame-assistant-gratuit.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var file=FameTaskQueue.creerFile(localStorage);FameAssistantsGratuits.demarrer("xchange",file,FameAutogestion,{intervalleMs:60000});}catch(e){}});</script>
 <!-- Visiteurs des 16 sites — FameVisitors v1.0.0 (comptage local, aucune donnée personnelle) -->
 <script>window.FAME_VISITORS_SITE = "xchange";</script>
-<script src="assets/js/fame-visitors.js"></script>
+<script src="assets/js/fame-ultra-nano-store.js" defer></script>
+<script src="assets/js/fame-visitors.js" defer></script>
 
 <!-- Navigation mobile v1.0.0 (8 déc. 2026) : barre d'onglets en bas + feuille menu. Simple, propre, ultra facile. -->
 <nav class="mobile-tabbar" aria-label="Navigation principale">
@@ -244,10 +221,6 @@
     <a href="evenements.html" data-fr="Événements" data-en="Events">Événements</a>
     <a href="stories.html" data-fr="Stories" data-en="Stories">Stories</a>
     <a href="messagerie.html" data-fr="Messagerie" data-en="Messages">Messagerie</a>
-    <a href="chiffres.html" data-fr="En chiffres" data-en="In numbers">En chiffres</a>
-    <a href="switch.html" data-fr="Switch" data-en="Switch">Switch</a>
-    <a href="statistiques.html" data-fr="Statistiques" data-en="Statistics" data-statistiques-link hidden>Statistiques</a>
-    <a href="ages.html" data-fr="Âges du fil" data-en="Feed ages">Âges du fil</a>
     <a href="portails.html" data-fr="Nos portails et applications" data-en="Our portals and applications">Nos portails et applications</a>
   </nav>
 </div>
