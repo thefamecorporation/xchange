@@ -1,0 +1,84 @@
+/* ==========================================================================
+   XchanGe — code identifiant central v1.3.57 (staging, 9 déc. 2026)
+   Affichage du code dans « Votre profil » + recherche par code.
+   Fond noir seulement, rouge Fame #e10600, blanc. Ne touche ni aux
+   badges, ni au fil, ni à la boîte de connexion (#fame-pin).
+   ========================================================================== */
+
+/* Ligne « Mon code XchanGe » dans la carte « Votre profil ». */
+.xcode-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  background: #0a0a0a;
+  border: 1px solid #e10600;
+}
+/* display:flex écrase [hidden] : le rétablir explicitement. */
+.xcode-line[hidden] { display: none; }
+.xcode-line code {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  color: #fff;
+}
+.xcode-copy {
+  min-height: 36px;
+  padding: 6px 14px;
+  margin: 0;
+}
+.xcode-status { margin: 4px 0 0; }
+
+/* Section « Retrouver quelqu'un par son code » (page Profils). */
+.xcode-search { margin: 16px 0; }
+.xcode-search-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.xcode-search-row input {
+  flex: 1 1 200px;
+  min-width: 180px;
+  max-width: 260px;
+  min-height: 46px;
+  padding: 8px 14px;
+  font-size: 18px;
+  letter-spacing: .12em;
+  color: #fff;
+  background: #0d0d0d;
+  border: 1px solid #fff;
+  outline: none;
+}
+.xcode-search-row input:focus { border-color: #e10600; }
+
+/* Carte résultat : nom affiché + code seulement, jamais le courriel. */
+.xcode-result-card {
+  margin-top: 14px;
+  padding: 14px;
+  background: #0a0a0a;
+  border: 1px solid #e10600;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.xcode-result-card b { font-size: 1.1rem; }
+.xcode-result-code {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+.xcode-result-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.xcode-result-actions .btn { margin: 0; }
+
+.xcode-error {
+  margin-top: 12px;
+  color: #ff8a80;
+}

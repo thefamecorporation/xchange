@@ -8,10 +8,12 @@
 <link rel="stylesheet" href="assets/css/fame.css">
 <link rel="stylesheet" href="assets/css/xchange-mobile.css">
 <link rel="stylesheet" href="assets/css/xchange-pages.css">
+<link rel="stylesheet" href="assets/css/xchange-code.css">
 <script src="assets/js/handles-reserves.js" defer></script>
 <script src="assets/js/creator-account.js" defer></script>
 <script src="assets/js/badges.js" defer></script>
 <script src="assets/js/xchange-profiles.js" defer></script>
+<script src="assets/js/xchange-code.js" defer></script>
 <script src="assets/js/xchange-feed-algorithm.js" defer></script>
 <script src="assets/js/xchange-ads.js" defer></script>
 <script src="assets/js/xchange-auto-translate.js" defer></script>
@@ -77,6 +79,14 @@
             </div>
             <p class="profile-bio" id="my-profile-bio"></p>
           </div>
+          <!-- Code identifiant central (serveur v1.3.57) : attribué par le serveur
+               seulement, jamais par le client ; masqué si déconnecté. -->
+          <p class="xcode-line" id="my-account-code" hidden>
+            <span data-fr="Mon code XchanGe" data-en="My XchanGe code">Mon code XchanGe</span> :
+            <code id="my-account-code-val"></code>
+            <button type="button" class="btn btn-ghost xcode-copy" id="my-account-code-copy" data-fr="Copier" data-en="Copy">Copier</button>
+          </p>
+          <p class="note xcode-status" id="my-account-code-status" role="status" aria-live="polite" hidden></p>
           <p><button type="button" class="btn" id="edit-my-profile-btn" data-fr="Modifier mon profil" data-en="Edit my profile">Modifier mon profil</button></p>
           <form class="profile-edit-form" id="profile-edit-form" hidden>
             <h3 id="profile-edit-title" data-fr="Modifier mon profil" data-en="Edit my profile">Modifier mon profil</h3>
@@ -183,6 +193,19 @@
           <p><button type="button" class="btn" id="edit-creator-profile-btn" data-fr="Modifier le profil de Steve Fame" data-en="Edit Steve Fame's profile">Modifier le profil de Steve Fame</button></p>
           <p class="note" data-fr="Cet identifiant est déjà attribué à Steve. Aucun autre compte ne peut le prendre, le modifier, ni créer un identifiant qui s'en approche." data-en="This handle is already assigned to Steve. No other account can take it, change it, or create a handle close to it.">Cet identifiant est déjà attribué à Steve. Aucun autre compte ne peut le prendre, le modifier, ni créer un identifiant qui s'en approche.</p>
         </div>
+
+        <!-- Recherche par code identifiant central (serveur v1.3.57) : nom affiché
+             + code seulement dans le résultat, jamais le courriel. -->
+        <section class="card xcode-search" id="recherche-code" aria-label="Retrouver quelqu'un par son code">
+          <h3 data-fr="Retrouver quelqu'un par son code" data-en="Find someone by their code">Retrouver quelqu'un par son code</h3>
+          <p class="note" data-fr="Chaque compte XchanGe possède un code unique à 10 chiffres, le même sur les 7 applications. Entrez le code pour retrouver son titulaire — seul son nom affiché et son code sont visibles, jamais son courriel." data-en="Every XchanGe account has a unique 10-digit code, the same across all 7 apps. Enter the code to find its owner — only their display name and code are shown, never their email.">Chaque compte XchanGe possède un code unique à 10 chiffres, le même sur les 7 applications. Entrez le code pour retrouver son titulaire — seul son nom affiché et son code sont visibles, jamais son courriel.</p>
+          <div class="xcode-search-row">
+            <label class="sr-only" for="xcode-search-input" data-fr="Code à 10 chiffres" data-en="10-digit code">Code à 10 chiffres</label>
+            <input id="xcode-search-input" type="text" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]{10}" placeholder="1234567890" aria-label="Code à 10 chiffres">
+            <button type="button" class="btn" id="xcode-search-btn" data-fr="Rechercher" data-en="Search">Rechercher</button>
+          </div>
+          <div id="xcode-search-result" aria-live="polite"></div>
+        </section>
 
         <!-- 9 déc. 2026, Steve : PROFIL n'affiche que le profil des utilisateurs et leurs posts.
      Légende des badges masquée (contenu conservé). -->
