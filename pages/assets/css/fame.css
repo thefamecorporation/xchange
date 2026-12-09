@@ -1,0 +1,550 @@
+/* Fame Software — style partage (groupe A)
+   Original, statique. Fond noir #000000, rouge #e10600, blanc. */
+:root {
+  --bg: #000000;
+  --bg-2: #000000;
+  --bg-3: #000000;
+  --red: #e10600;
+  --red-dark: #a80500;
+  --white: #ffffff;
+  --muted: #b8c0d4;
+  --line: #24304d;
+  --gold: #d9a441;
+  --radius: 14px;
+  --max: 1120px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.6;
+}
+a { color: #ff6b66; }
+a:hover { color: var(--white); }
+img { max-width: 100%; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+/* En-tete / navigation */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: #000000;
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: var(--max); margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.brand { color: var(--white); text-decoration: none; font-weight: 800; letter-spacing: .04em; font-size: 1.05rem; }
+.brand span { color: var(--red); }
+.main-nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.main-nav a {
+  color: var(--muted); text-decoration: none; font-size: .92rem;
+  padding: 8px 10px; border-radius: 8px;
+}
+.main-nav a:hover, .main-nav a[aria-current="page"] { color: var(--white); background: var(--bg-3); }
+.nav-toggle {
+  display: none; margin-left: auto;
+  background: var(--red); color: var(--white); border: 0; border-radius: 8px;
+  padding: 9px 12px; font-size: 1rem; cursor: pointer;
+}
+.lang-toggle {
+  background: transparent; color: var(--white); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 12px; cursor: pointer; font-weight: 700;
+}
+.lang-toggle:hover { border-color: var(--red); }
+
+/* Heros et sections */
+.hero { padding: 56px 0 36px; border-bottom: 1px solid var(--line); }
+.hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 12px; }
+.hero p.lead { color: var(--muted); font-size: 1.12rem; max-width: 760px; }
+.kicker { color: var(--red); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .82rem; }
+section { padding: 36px 0; }
+section h2 { font-size: 1.7rem; margin: 0 0 8px; }
+section h3 { margin: 0 0 8px; }
+.section-intro { color: var(--muted); max-width: 780px; }
+.badge {
+  display: inline-block; background: var(--red); color: var(--white);
+  border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 700;
+}
+.badge-soon { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+.tag { color: var(--muted); font-size: .9rem; }
+
+/* Cartes */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.card {
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px;
+}
+.card h3 { margin-top: 0; }
+.card p { color: var(--muted); }
+.card ul { padding-left: 20px; color: var(--muted); }
+.card .price { color: var(--white); font-weight: 800; }
+.card--omega { border-color: var(--red); background: #000000; }
+.card--accent { border-top: 4px solid var(--red); }
+
+/* Accents par artiste */
+.accent-famestyle { --artist: #e10600; }
+.accent-chikas { --artist: #ff4d8d; }
+.accent-elpadre { --artist: #d9a441; }
+.accent-kingcognac { --artist: #c98a2e; }
+.accent-ftn { --artist: #2ea8ff; }
+.artist-card { border-top: 4px solid var(--artist, var(--red)); }
+.artist-card h3 { color: var(--artist, var(--red)); }
+
+/* Boutons */
+.btn {
+  display: inline-block; background: var(--red); color: var(--white);
+  text-decoration: none; font-weight: 700; padding: 11px 18px; border-radius: 999px;
+  border: 1px solid var(--red); margin: 6px 8px 6px 0;
+}
+.btn:hover { background: var(--red-dark); color: var(--white); }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--white); }
+.btn-ghost:hover { border-color: var(--red); }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+/* Listes et encadres */
+.callout {
+  background: var(--bg-3); border: 1px solid var(--line); border-left: 4px solid var(--red);
+  border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+}
+.callout p { margin: 6px 0; color: var(--muted); }
+.callout strong { color: var(--white); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.fact { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.fact strong { display: block; font-size: 1.35rem; }
+.fact span { color: var(--muted); font-size: .92rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: .9rem; }
+td { color: var(--white); }
+.note { color: var(--muted); font-size: .92rem; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+
+/* Pied de page */
+.site-footer { border-top: 1px solid var(--line); padding: 32px 0 40px; color: var(--muted); }
+.site-footer nav { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.site-footer a { color: var(--white); text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+
+/* Responsive */
+@media (max-width: 860px) {
+  .grid, .grid-2, .facts { grid-template-columns: 1fr; }
+  .nav-toggle { display: inline-block; }
+  .main-nav { display: none; width: 100%; flex-direction: column; margin-left: 0; }
+  .main-nav.open { display: flex; }
+  .main-nav a { padding: 10px 6px; border-bottom: 1px solid var(--line); }
+  .hero { padding: 40px 0 28px; }
+}
+
+/* Correctif coordinateur : les portails artistes utilisent <body class="famestyle|chikas|elpadre|kingcognac|ftn"> — même accent que les cartes .accent-* */
+body.famestyle { --artist: #c0c5ce; }
+body.chikas { --artist: #ff4d8d; }
+body.elpadre { --artist: #d9a441; }
+body.kingcognac { --artist: #c98a2e; }
+body.ftn { --artist: #94a3b8; }
+
+body.xchange { --artist: #e10600; }
+.xchange-layout { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start; }
+.xchange-side section { padding: 18px 0; }
+.feed-tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+.feed-tab { background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; font-weight: 700; }
+.feed-tab.active { background: var(--red); border-color: var(--red); color: var(--white); }
+.composer { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 14px 0; }
+.composer label { font-weight: 800; display: block; margin-bottom: 8px; }
+.composer textarea { width: 100%; background: var(--bg); color: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: inherit; resize: vertical; }
+.composer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.char-count { color: var(--muted); font-size: .9rem; margin-right: auto; }
+.feed { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.post { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.post p { margin: 0 0 12px; white-space: pre-wrap; word-break: break-word; }
+.post time { color: var(--muted); font-size: .85rem; }
+.post-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.post-actions button { background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-weight: 700; }
+.post-actions button:hover, .post-actions button.on { color: var(--white); border-color: var(--red); }
+.post-actions button.on { background: var(--red); }
+.post .replies { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.post .reply-form { display: flex; gap: 8px; margin-top: 10px; }
+.post .reply-form input { flex: 1; background: var(--bg); color: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; font: inherit; }
+.empty-state { color: var(--muted); }
+.stories-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.story-add { width: 84px; height: 120px; background: var(--bg-2); color: var(--white); border: 2px dashed var(--line); border-radius: var(--radius); cursor: pointer; font-weight: 700; }
+.profile-fields dt { font-weight: 800; margin-top: 8px; }
+.profile-fields dd { color: var(--muted); margin: 0; }
+#search { width: 100%; background: var(--bg-2); color: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; font: inherit; }
+@media (max-width: 860px) { .xchange-layout { grid-template-columns: 1fr; } }
+.brand-logo { height: 44px; width: auto; display: block; background: #000000; }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+
+/* ==========================================================================
+   XchanGe — IDENTITÉ UNIQUE « ÉCHANGE » (v2.0)
+   L'identité de XchanGe, c'est l'échange.
+   - Motif signature : la double flèche ⇄ et la diagonale à 45°
+   - Forme signature : les coins coupés (tickets d'échange), jamais de pilules
+   - Couleur signature : le « flux » — dégradé rouge Fame #e10600 → ambre #ffb000
+   - Fond : NOIR SEULEMENT partout (#000000). Les dégradés ne servent qu'aux
+     filets de 2-3 px et au texte, jamais comme fond de bloc.
+   ========================================================================== */
+body.xchange {
+  --flux: linear-gradient(90deg, #e10600 0%, #ff3b00 45%, #ffb000 100%);
+  --flux-diag: linear-gradient(135deg, #e10600 0%, #ff3b00 50%, #ffb000 100%);
+  --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  --cut-sm: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  --ink: #ffffff;
+  --ink-dim: #9aa3b5;
+  --rail: #2a2a2a;
+  font-family: "Arial Narrow", "Helvetica Neue Condensed", system-ui, sans-serif;
+}
+
+/* --- Bandeau défilant « ÉCHANGE ⇄ EXCHANGE » sous l'en-tête --- */
+body.xchange .exchange-strip {
+  overflow: hidden; white-space: nowrap; display: flex;
+  border-bottom: 1px solid var(--red);
+  background: #000000; padding: 7px 0;
+}
+body.xchange .exchange-strip span {
+  display: inline-block; padding-right: 12px; flex-shrink: 0;
+  color: var(--red); font-weight: 800; letter-spacing: .22em;
+  font-size: .78rem; text-transform: uppercase;
+  animation: xchange-marquee 28s linear infinite;
+}
+@keyframes xchange-marquee { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+/* --- En-tête : marque en capitales condensées, nav en slash --- */
+body.xchange .site-header { border-bottom: 2px solid var(--red); }
+body.xchange .brand {
+  font-size: 1.35rem; letter-spacing: .14em; text-transform: uppercase;
+}
+body.xchange .brand-logo { height: 38px; }
+body.xchange .main-nav a {
+  text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; font-weight: 800;
+  border-radius: 0; padding: 8px 10px; position: relative;
+}
+body.xchange .main-nav a:hover, body.xchange .main-nav a[aria-current="page"] {
+  background: transparent; color: var(--white);
+}
+body.xchange .main-nav a:hover::after, body.xchange .main-nav a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 2px; height: 3px;
+  background: var(--flux);
+}
+body.xchange .lang-toggle, body.xchange .nav-toggle { border-radius: 0; clip-path: var(--cut-sm); }
+
+/* --- Héros : filigrane ⇄ géant en diagonale, signature en dégradé --- */
+body.xchange .exchange-hero { position: relative; overflow: hidden; padding: 72px 20px 44px; }
+body.xchange .hero-x {
+  position: absolute; right: -30px; top: -90px;
+  font-size: 22rem; line-height: 1; font-weight: 900;
+  color: transparent; -webkit-text-stroke: 2px rgba(225, 6, 0, .35);
+  transform: rotate(-12deg); pointer-events: none; user-select: none;
+}
+body.xchange .exchange-hero h1 {
+  text-transform: uppercase; letter-spacing: .02em; font-weight: 900;
+  max-width: 12ch;
+}
+body.xchange .exchange-signature {
+  font-size: 1.35rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em;
+  background: var(--flux); -webkit-background-clip: text; background-clip: text;
+  color: transparent; margin: 4px 0 18px;
+}
+body.xchange .hero p.lead { max-width: 640px; }
+body.xchange .badge { border-radius: 0; clip-path: var(--cut-sm); }
+body.xchange .badge-soon { border-style: dashed; }
+
+/* --- Titres de sections numérotés « 01 / Fil » --- */
+body.xchange main { counter-reset: xsec; }
+body.xchange section h2 {
+  text-transform: uppercase; letter-spacing: .08em; font-weight: 900; font-size: 1.35rem;
+  counter-increment: xsec;
+}
+body.xchange section h2::before {
+  content: counter(xsec, decimal-leading-zero) " / ";
+  color: var(--red); font-size: .85em; letter-spacing: .1em;
+}
+body.xchange section h2::after {
+  content: ""; display: block; height: 2px; margin-top: 8px;
+  background: repeating-linear-gradient(-45deg, var(--red) 0 10px, transparent 10px 20px);
+}
+body.xchange .xchange-side section h2::before { content: "⇄ "; }
+
+/* --- Mise en page asymétrique : colonne latérale en « bornes » --- */
+body.xchange .xchange-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 0; }
+body.xchange .xchange-main { padding-right: 32px; border-right: 1px solid var(--rail); }
+body.xchange .xchange-side { padding-left: 28px; }
+body.xchange .borne {
+  border: 1px dashed var(--rail); padding: 18px; margin: 0 0 22px;
+  clip-path: var(--cut); background: #000000;
+}
+body.xchange .borne h2 { margin-top: 0; }
+
+/* --- Onglets du fil : barre segmentée à coins coupés --- */
+body.xchange .feed-tabs { gap: 0; border: 1px solid var(--rail); }
+body.xchange .feed-tab {
+  border: 0; border-radius: 0; flex: 1; text-transform: uppercase;
+  letter-spacing: .08em; font-size: .82rem; padding: 11px 8px; color: var(--ink-dim);
+}
+body.xchange .feed-tab + .feed-tab { border-left: 1px solid var(--rail); }
+body.xchange .feed-tab.active { background: var(--red); color: var(--white); }
+body.xchange .feed-tab:not(.active):hover { color: var(--white); background: #000000; }
+
+/* --- Borne d'échange (compositeur) : cadre pointillé, bouton en ticket --- */
+body.xchange .composer {
+  border: 1px dashed var(--red); border-radius: 0; clip-path: var(--cut);
+  background: #000000; padding: 20px;
+}
+body.xchange .composer-kicker {
+  color: var(--red); font-weight: 800; letter-spacing: .22em; font-size: .75rem;
+  text-transform: uppercase; margin: 0 0 10px;
+}
+body.xchange .composer textarea {
+  border-radius: 0; border-color: var(--rail); background: #000000;
+}
+body.xchange .composer textarea:focus { border-color: var(--red); outline: none; }
+body.xchange .btn {
+  border-radius: 0; clip-path: var(--cut-sm); text-transform: uppercase;
+  letter-spacing: .08em; font-size: .85rem;
+}
+body.xchange .btn-ghost { clip-path: var(--cut-sm); }
+
+/* --- Publications : « tickets d'échange » à coin coupé + rail flux --- */
+body.xchange .post {
+  border-radius: 0; clip-path: var(--cut); background: #000000;
+  border: 1px solid var(--rail); padding: 20px 20px 18px 24px; position: relative;
+}
+body.xchange .post::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--flux-diag);
+}
+body.xchange .post time { text-transform: uppercase; letter-spacing: .12em; }
+body.xchange .post-author { font-weight: 700; margin: 0 0 4px; text-transform: none; }
+body.xchange .post-actions button {
+  border-radius: 0; clip-path: var(--cut-sm); text-transform: uppercase;
+  font-size: .78rem; letter-spacing: .06em;
+}
+body.xchange .post-actions button.on { background: var(--red); border-color: var(--red); }
+body.xchange .post .reply-form input { border-radius: 0; background: #000000; }
+body.xchange .post .reply-form input:focus { border-color: var(--red); outline: none; }
+
+/* --- Stories : billets inclinés, jamais des cercles --- */
+body.xchange .stories-row { gap: 14px; }
+body.xchange .story-add {
+  border-radius: 0; clip-path: var(--cut-sm); background: #000000;
+  transform: rotate(-2deg); transition: transform .15s ease;
+}
+body.xchange .story-add:nth-child(even) { transform: rotate(2deg); }
+body.xchange .story-add:hover { transform: rotate(0deg); border-color: var(--red); }
+
+/* --- Profil : champs en tickets, valeurs en flux --- */
+body.xchange .profile-card { border-radius: 0; clip-path: var(--cut); background: #000000; }
+body.xchange .profile-fields dt { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--red); }
+
+/* --- Recherche : champ à coins coupés, focus flux --- */
+body.xchange #search { border-radius: 0; background: #000000; border-color: var(--rail); }
+body.xchange #search:focus { border-color: var(--red); outline: none; }
+
+/* --- Carte OMEGA : cadre flux, pas de fond --- */
+body.xchange .card--omega { border: 1px solid var(--red); border-radius: 0; clip-path: var(--cut); background: #000000; }
+body.xchange .card--omega h2::after { background: var(--flux); }
+
+/* --- Portails : grille de tickets inclinés --- */
+body.xchange #portails ul {
+  list-style: none; padding: 0; margin: 18px 0 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;
+}
+body.xchange #portails li a {
+  display: block; padding: 12px 14px; text-decoration: none; color: var(--white);
+  border: 1px solid var(--rail); background: #000000;
+  clip-path: var(--cut-sm); font-weight: 800; text-transform: uppercase;
+  letter-spacing: .06em; font-size: .85rem;
+}
+body.xchange #portails li a:hover { border-color: var(--red); color: var(--white); }
+body.xchange #portails li a::before { content: "⇄ "; color: var(--red); }
+
+/* --- Pied de page : filet flux --- */
+body.xchange .site-footer { border-top: 2px solid transparent; border-image: var(--flux) 1; }
+body.xchange .site-footer p { text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+
+/* --- Mobile : on garde l'identité, on resserre --- */
+@media (max-width: 860px) {
+  body.xchange .xchange-main { padding-right: 0; border-right: 0; }
+  body.xchange .xchange-side { padding-left: 0; }
+  body.xchange .hero-x { font-size: 12rem; top: -40px; right: -60px; }
+  body.xchange .exchange-strip span { animation-duration: 18s; }
+}
+
+/* --- Identifiants bloqués / réservés : fond noir seulement --- */
+body.xchange .handle-form { background: #000000; border: 1px solid var(--rail); clip-path: var(--cut); padding: 18px; margin-top: 16px; }
+body.xchange .handle-form label { display: block; margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+body.xchange .handle-form input { width: 100%; background: #000000; color: var(--white); border: 1px solid var(--rail); padding: 10px 12px; font-size: 1rem; }
+body.xchange .handle-form input:focus { outline: none; border-color: var(--red); }
+body.xchange .handle-form .btn { margin-top: 12px; }
+body.xchange .handle-message { margin-top: 12px; font-weight: 700; }
+body.xchange .handle-message.handle-ok { color: #7dff9e; }
+body.xchange .handle-message.handle-blocked,
+body.xchange .handle-message.handle-reserved { color: #ff6b6b; }
+body.xchange .handle-message.handle-invalid { color: #ffb000; }
+body.xchange .profile-card--steve { background: #000000; border: 1px solid var(--red); }
+/* --- Photo de profil du createur @SteveFame (2026-12-08) : carree 160 px,
+   image deja carree, aucun recadrage, visage intact. --- */
+body.xchange .creator-photo {
+  display: block; width: 160px; height: 160px; object-fit: cover;
+  border: 2px solid var(--red); margin: 0 0 14px; background: #000000;
+}
+
+body.xchange .badge-verified { background: #000000; color: #7dff9e; border: 1px solid #7dff9e; }
+
+/* --- Boîte de connexion obligatoire XchanGe (7e application, Steve 2026-12-07) ---
+   Identique aux 6 autres applications, seule la couleur change (rouge Fame).
+   La section #fame-pin est masquée dans la page : le gate la déplace dans la
+   modale flottante et la rend visible (style en ligne !important, défense v1.3). */
+body.xchange #fame-pin,
+body.xchange #fame-webauthn { background: #000000; color: #ffffff; }
+body.xchange #fame-pin { display: none !important; }
+body.xchange #fame-pin-modal-open { display: none !important; }
+body.xchange #fame-pin .fame-pin-title { font-size: 1.05rem; margin: 0 0 8px; }
+body.xchange #fame-pin .fame-pin-lede { color: #d8d8d8; font-size: .92rem; margin: 0 0 12px; }
+body.xchange #fame-pin .fame-pin-subtitle { font-size: 1rem; margin: 14px 0 8px; }
+body.xchange #fame-pin .fame-pin-label { display: block; color: #ffffff; font-size: .9rem; margin: 10px 0 4px; }
+body.xchange #fame-pin .fame-pin-input { display: block; width: 100%; box-sizing: border-box; background: #000000; color: #ffffff; border: 1px solid #ffffff; min-height: 46px; font-size: 16px; padding: 10px 12px; }
+body.xchange #fame-pin .fame-pin-input::placeholder { color: #888888; }
+body.xchange #fame-pin .fame-pin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+body.xchange #fame-pin .fame-pin-btn { display: inline-block; background: #000000; color: #ffffff; border: 1px solid #e10600; border-radius: 12px; min-height: 46px; padding: 10px 16px; font-size: 15px; font-family: inherit; cursor: pointer; }
+body.xchange #fame-pin .fame-pin-btn-primary { background: #e10600; color: #ffffff; font-weight: 700; border-color: #e10600; }
+body.xchange #fame-pin .fame-pin-btn-small { min-height: 36px; padding: 6px 10px; font-size: .85rem; }
+body.xchange #fame-pin .fame-pin-note { color: #999999; font-size: .88rem; }
+body.xchange #fame-pin .fame-pin-status { color: #d8d8d8; font-size: .92rem; min-height: 1.2em; }
+body.xchange #fame-pin .fame-pin-status.error { color: #ff8a80; }
+body.xchange #fame-pin .fame-pin-group { display: flex; gap: 8px; }
+body.xchange #fame-pin .fame-pin-group-label { color: #ffffff; font-size: .9rem; margin: 10px 0 4px; }
+body.xchange #fame-pin .fame-pin-box { background: #000000; color: #ffffff; border: 1px solid #ffffff; width: 40px; height: 46px; text-align: center; font-size: 18px; }
+body.xchange .fame-pin-modal { background: #000000 !important; color: #ffffff !important; border: 1px solid #e10600 !important; }
+body.xchange .fame-pin-modal input { background: #000000 !important; color: #ffffff !important; border: 1px solid #ffffff !important; }
+body.xchange .fame-pin-modal button { background: #000000 !important; color: #ffffff !important; border: 1px solid #e10600 !important; }
+body.xchange .fame-pin-modal .fame-pin-btn-primary { background: #e10600 !important; color: #ffffff !important; border-color: #e10600 !important; }
+/* Page verrouillée : le gate assombrit le contenu, la modale reste cliquable. */
+body.xchange-locked header.site-header,
+body.xchange-locked main,
+body.xchange-locked footer.site-footer { pointer-events: none; opacity: .55; }
+
+/* --- Badges XchanGe : fond noir seulement --- */
+/* --- Badges XchanGe : cercle XG à la couleur du badge (Steve, 7 déc. 2026) ---
+   Chaque badge = un CERCLE rempli à la couleur du badge, avec « XG »
+   dedans, suivi du libellé. La pilule porte le cercle : elle est ronde
+   (clip-path annulé, sinon les coins coupés du design ÉCHANGE
+   tronqueraient le cercle) et fond noir seulement, comme le reste du site.
+   Le libellé (.badge-label) est le seul texte traduit par la bascule
+   FR/EN : le cercle XG ne change jamais de langue. */
+body.xchange .badge-diamond { background: #000000; color: #bfefff; border: 1px solid #bfefff; }
+body.xchange .badge-platinum { background: #000000; color: #ececf1; border: 1px solid #d9d9e6; }
+/* Badge + NOIR (ordre de Steve, 8 déc. 2026 — remplace le rose #ff9ebb).
+   Le site est fond noir seulement : un texte/bordure noirs seraient
+   invisibles, donc libellé et bordure sont blancs pour rester lisibles ;
+   la pastille XG, elle, est noire, avec « XG » blanc et bordure blanche. */
+body.xchange .badge-plus { background: #000000; color: #ffffff; border: 1px solid #ffffff; }
+body.xchange .badge-gold { background: #000000; color: #ffb000; border: 1px solid #ffb000; }
+body.xchange .badge-silver { background: #000000; color: #d7d7d7; border: 1px solid #d7d7d7; }
+body.xchange .badge-blue { background: #000000; color: #4da6ff; border: 1px solid #4da6ff; }
+body.xchange .badge-green { background: #000000; color: #2ee06f; border: 1px solid #2ee06f; }
+body.xchange .badge-white { background: #000000; color: #ffffff; border: 1px solid #ffffff; }
+body.xchange .badge-diamond,
+body.xchange .badge-platinum,
+body.xchange .badge-plus,
+body.xchange .badge-gold,
+body.xchange .badge-silver,
+body.xchange .badge-blue,
+body.xchange .badge-green,
+body.xchange .badge-white {
+  margin-left: 6px; white-space: nowrap; clip-path: none; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px; padding: 2px 11px 2px 2px;
+  vertical-align: middle;
+}
+body.xchange .badge-xg {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 24px; height: 24px; border-radius: 50%;
+  font-size: .62rem; font-weight: 800; letter-spacing: 0; line-height: 1;
+}
+body.xchange .badge-diamond .badge-xg { background: linear-gradient(135deg, #ffffff, #bfefff 45%, #7fd4ff); color: #06222e; border: 1px solid #ffffff; }
+body.xchange .badge-platinum .badge-xg { background: linear-gradient(135deg, #ffffff, #ececf1 45%, #b9b9c9); color: #2a2a33; border: 1px solid #ffffff; }
+body.xchange .badge-plus .badge-xg { background: #000000; color: #ffffff; border: 1px solid #ffffff; }
+body.xchange .badge-gold .badge-xg { background: linear-gradient(135deg, #ffe27a, #ffb000 60%, #e08a00); color: #3a2500; }
+body.xchange .badge-silver .badge-xg { background: linear-gradient(135deg, #ffffff, #d7d7d7 55%, #9a9a9a); color: #222222; }
+body.xchange .badge-blue .badge-xg { background: linear-gradient(135deg, #4da6ff, #1e63c8); color: #ffffff; }
+body.xchange .badge-green .badge-xg { background: linear-gradient(135deg, #7dff9e, #2ee06f 55%, #0a7a33); color: #03230f; }
+body.xchange .badge-white .badge-xg { background: #ffffff; color: #000000; border: 1px solid #8a8a8a; }
+body.xchange .badge-label { white-space: nowrap; }
+body.xchange .badge-legend { background: #000000; border: 1px solid var(--rail); clip-path: var(--cut); padding: 18px; margin-top: 16px; }
+body.xchange .badge-legend ul { list-style: none; padding: 0; margin: 0; }
+body.xchange .badge-legend li { margin: 10px 0; }
+body.xchange .company-list-wrap,
+body.xchange .verified-list-wrap { margin-top: 16px; }
+body.xchange .company-list { display: grid; gap: 12px; }
+body.xchange .company-card { background: #000000; border: 1px solid #ffb000; clip-path: var(--cut); padding: 18px; }
+body.xchange .creator-links { margin-top: 12px; }
+body.xchange .creator-links a { color: var(--white); font-weight: 700; }
+body.xchange .verified-list { list-style: none; padding: 0; margin: 8px 0; }
+body.xchange .verified-list li { padding: 8px 0; border-bottom: 1px solid var(--rail); }
+
+/* --- Tarifs des badges : fond noir seulement, coins coupés (ÉCHANGE) --- */
+body.xchange .badge-pricing { background: #000000; border: 1px solid var(--rail); clip-path: var(--cut); padding: 18px; margin-top: 16px; }
+body.xchange .badge-price-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+body.xchange .badge-price-table th, body.xchange .badge-price-table td { background: #000000; color: var(--white); border: 1px solid var(--rail); padding: 10px 12px; text-align: left; font-size: .95rem; }
+body.xchange .badge-price-table th { text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; border-bottom: 2px solid transparent; border-image: var(--flux) 1; }
+body.xchange .badge-price-table td:nth-child(3), body.xchange .badge-price-table td:nth-child(4) { font-weight: 700; white-space: nowrap; }
+
+/* --- Publicités XchanGe en rotation automatique : fond noir seulement --- */
+/* Carrousel des 16 produits de The Fame Corporation, reliés à R3R
+   Production, en mode organique seulement (aucun paiement). Design
+   unique ÉCHANGE : coins coupés, rail dégradé « flux » à gauche,
+   fond noir seulement, texte blanc, accents rouges. */
+body.xchange .xchange-ads { background: #000000; }
+body.xchange .xchange-ad-card {
+  background: #000000; border: 1px solid var(--rail); clip-path: var(--cut);
+  padding: 20px; position: relative; overflow: hidden;
+}
+body.xchange .xchange-ad-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  background: var(--flux);
+}
+body.xchange .xchange-ad-kicker {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  text-transform: uppercase; letter-spacing: .12em; font-size: .8rem;
+  font-weight: 800; color: var(--red); margin: 0 0 8px;
+}
+body.xchange .xchange-ad-organic { color: var(--muted); font-weight: 700; }
+body.xchange .xchange-ad-title { margin: 0 0 8px; font-size: 1.35rem; }
+body.xchange .xchange-ad-text { color: var(--white); margin: 0 0 14px; }
+body.xchange .xchange-ad-links { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
+body.xchange .xchange-ad-links .btn { background: var(--red); color: var(--white); text-decoration: none; padding: 10px 16px; font-weight: 700; }
+body.xchange .xchange-ad-handle { color: var(--muted); font-size: .9rem; margin: 0; }
+body.xchange .xchange-ad-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+body.xchange .xchange-ad-controls .btn-ghost { background: transparent; color: var(--white); border: 1px solid var(--rail); padding: 8px 14px; cursor: pointer; font-weight: 700; }
+body.xchange .xchange-ad-counter { color: var(--muted); font-weight: 700; margin-left: 6px; }
+body.xchange .xchange-ad-dots { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+body.xchange .xchange-ad-dot {
+  width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--muted);
+  background: transparent; padding: 0; cursor: pointer;
+}
+body.xchange .xchange-ad-dot.active { background: var(--red); border-color: var(--red); }
+
+/* Publicités XchanGe — images (5 par produit, fond noir, design ÉCHANGE). */
+body.xchange .xchange-ad-image { display: block; width: 100%; height: auto; background: #000000; margin: 0 0 14px; border: 1px solid var(--rail); }
+
+/* Serveur de la corporation — état de la connexion XchanGe (2026-12-07). */
+#xchange-server-status { font-size: .85rem; color: #9a9a9a; }
+#xchange-server-status.server-connected { color: #7dd87d; }
+#xchange-server-status.server-down { color: #ff8a80; }
+
+/* --- Photos de profil officielles des 16 produits (8 déc. 2026) ---
+   Grille des 16 comptes (xchange-profiles.js) + photo sur les cartes
+   compagnies. Carré 96 px, recadrage centré, aucune image inventée :
+   sans photo officielle, la carte s'affiche sans image. --- */
+body.xchange .product-profiles-wrap { margin-top: 16px; }
+body.xchange .product-profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+body.xchange .product-profile-card { background: #000000; border: 1px solid var(--rail); clip-path: var(--cut); padding: 14px; text-align: center; }
+body.xchange .product-profile-photo { display: block; width: 96px; height: 96px; object-fit: cover; margin: 0 auto 10px; border: 2px solid #bfefff; background: #000000; }
+body.xchange .product-profile-card h4 { margin: 0; font-size: 1rem; }
+body.xchange .product-profile-card h4 a { color: var(--white); }
+body.xchange .product-profile-name { color: var(--muted); margin: 6px 0 0; font-size: .9rem; }
+body.xchange .company-photo { display: block; width: 96px; height: 96px; object-fit: cover; margin: 0 0 12px; border: 2px solid #ffb000; background: #000000; }
