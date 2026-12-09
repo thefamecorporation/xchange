@@ -438,7 +438,11 @@ body.xchange-locked footer.site-footer { pointer-events: none; opacity: .55; }
    FR/EN : le cercle XG ne change jamais de langue. */
 body.xchange .badge-diamond { background: #000000; color: #bfefff; border: 1px solid #bfefff; }
 body.xchange .badge-platinum { background: #000000; color: #ececf1; border: 1px solid #d9d9e6; }
-body.xchange .badge-plus { background: #000000; color: #ff9ebb; border: 1px solid #ff9ebb; }
+/* Badge + NOIR (ordre de Steve, 8 déc. 2026 — remplace le rose #ff9ebb).
+   Le site est fond noir seulement : un texte/bordure noirs seraient
+   invisibles, donc libellé et bordure sont blancs pour rester lisibles ;
+   la pastille XG, elle, est noire, avec « XG » blanc et bordure blanche. */
+body.xchange .badge-plus { background: #000000; color: #ffffff; border: 1px solid #ffffff; }
 body.xchange .badge-gold { background: #000000; color: #ffb000; border: 1px solid #ffb000; }
 body.xchange .badge-silver { background: #000000; color: #d7d7d7; border: 1px solid #d7d7d7; }
 body.xchange .badge-blue { background: #000000; color: #4da6ff; border: 1px solid #4da6ff; }
@@ -463,7 +467,7 @@ body.xchange .badge-xg {
 }
 body.xchange .badge-diamond .badge-xg { background: linear-gradient(135deg, #ffffff, #bfefff 45%, #7fd4ff); color: #06222e; border: 1px solid #ffffff; }
 body.xchange .badge-platinum .badge-xg { background: linear-gradient(135deg, #ffffff, #ececf1 45%, #b9b9c9); color: #2a2a33; border: 1px solid #ffffff; }
-body.xchange .badge-plus .badge-xg { background: linear-gradient(135deg, #ffd3de, #ff9ebb 55%, #e05a80); color: #3a0a1c; }
+body.xchange .badge-plus .badge-xg { background: #000000; color: #ffffff; border: 1px solid #ffffff; }
 body.xchange .badge-gold .badge-xg { background: linear-gradient(135deg, #ffe27a, #ffb000 60%, #e08a00); color: #3a2500; }
 body.xchange .badge-silver .badge-xg { background: linear-gradient(135deg, #ffffff, #d7d7d7 55%, #9a9a9a); color: #222222; }
 body.xchange .badge-blue .badge-xg { background: linear-gradient(135deg, #4da6ff, #1e63c8); color: #ffffff; }

@@ -118,6 +118,10 @@
       titleEn: "Verified user — Silver badge",
       cssClass: "badge-silver"
     },
+    // Couleur du badge + : NOIR (ordre de Steve, 8 déc. 2026 — remplace le
+    // rose #ff9ebb). Styles dans fame.css : pastille XG noire, « XG » blanc,
+    // bordure blanche ; libellé/bordure blancs pour rester lisibles sur le
+    // fond noir du site (un noir sur noir serait invisible).
     plus: {
       key: "plus",
       symbol: "+",
