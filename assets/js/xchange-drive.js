@@ -1,8 +1,13 @@
 /* ==========================================================================
-   XchanGe — Google Drive en option v1.0.0 (8 déc. 2026, Steve)
+   XchanGe — Google Drive en option v1.1.0 (8 déc. 2026, Steve)
    L'utilisateur peut connecter SON compte Google Drive : les originaux
    de ses photos/vidéos sont aussi copiés dans un dossier « XchanGe »
    de son Drive, et XchanGe ne garde que le lien (id Drive + lien).
+   - Compte Google Drive désigné pour XchanGe : 4tedybear@gmail.com
+     (Steve, 8 déc. 2026). L'authentification Google pré-remplit ce
+     compte (login_hint) : Steve se connecte avec ce compte-là, et
+     le dossier « XchanGe » est créé dans ce Drive-là. Aucun autre
+     compte n'est proposé par défaut.
    - R2 reste le stockage principal et l'affichage : les posts affichent
      toujours l'URL R2. Drive est la copie « originaux » de l'utilisateur,
      jamais l'affichage public — un fichier Drive privé ne doit pas
@@ -24,12 +29,17 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var SERVER = "https://fame-server.thastevefame.workers.dev";
   var CONFIG_URL = SERVER + "/api/xchange/drive/config";
   var GIS_URL = "https://accounts.google.com/gsi/client";
   var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
   var FOLDER_NAME = "XchanGe";
+  /* Compte Google Drive de XchanGe, désigné par Steve (8 déc. 2026).
+     Ce n'est pas un secret : c'est l'adresse pré-remplie (login_hint)
+     dans l'authentification Google. La connexion OAuth elle-même doit
+     être faite par Steve, dans le navigateur, avec ce compte. */
+  var DRIVE_ACCOUNT = "4tedybear@gmail.com";
   var BACKUPS_KEY = "xchange-drive-backups-v1";
   var CONFIG_TTL_MS = 5 * 60 * 1000;
 
@@ -144,6 +154,9 @@
             client = window.google.accounts.oauth2.initTokenClient({
               client_id: cfg.clientId,
               scope: DRIVE_SCOPE,
+              /* Pré-remplit le compte Google Drive de XchanGe désigné
+                 par Steve : 4tedybear@gmail.com. */
+              login_hint: DRIVE_ACCOUNT,
               callback: function (resp) {
                 if (resp && resp.access_token) {
                   /* Jeton en mémoire seulement : jamais stocké. */
@@ -279,8 +292,8 @@
       container.appendChild(title);
       var note = document.createElement("p");
       note.className = "note";
-      note.textContent = t("Vos photos et vidéos s'affichent depuis le stockage XchanGe (Cloudflare R2). En option, leurs originaux sont aussi copiés dans votre propre Google Drive, dossier « XchanGe » — XchanGe ne garde que le lien, vos fichiers restent à vous.",
-        "Your photos and videos are shown from XchanGe storage (Cloudflare R2). Optionally, their originals are also copied to your own Google Drive, in an « XchanGe » folder — XchanGe only keeps the link, your files stay yours.");
+      note.textContent = t("Compte Google Drive de XchanGe : 4tedybear@gmail.com — connectez-vous avec ce compte Google : vos photos et vidéos s'affichent depuis le stockage XchanGe (Cloudflare R2), et leurs originaux sont aussi copiés dans un dossier « XchanGe » de ce Drive — XchanGe ne garde que le lien, vos fichiers restent à vous.",
+        "XchanGe Google Drive account: 4tedybear@gmail.com — sign in with this Google account: your photos and videos are shown from XchanGe storage (Cloudflare R2), and their originals are also copied to an « XchanGe » folder in this Drive — XchanGe only keeps the link, your files stay yours.");
       container.appendChild(note);
       var status = document.createElement("p");
       status.className = "drive-status";
@@ -309,11 +322,12 @@
           }
           btn.disabled = false;
           if (isConnected()) {
-            status.textContent = t("Connecté à votre Google Drive — les originaux de vos prochaines publications y seront copiés.",
-              "Connected to your Google Drive — originals of your next posts will be copied there.");
+            status.textContent = t("Connecté au Google Drive de 4tedybear@gmail.com — les originaux de vos prochaines publications y seront copiés, dossier « XchanGe ».",
+              "Connected to the 4tedybear@gmail.com Google Drive — originals of your next posts will be copied there, in the « XchanGe » folder.");
             btn.textContent = t("Déconnecter Google Drive", "Disconnect Google Drive");
           } else {
-            status.textContent = t("Non connecté.", "Not connected.");
+            status.textContent = t("Non connecté — connectez-vous avec le compte 4tedybear@gmail.com.",
+              "Not connected — sign in with the 4tedybear@gmail.com account.");
             btn.textContent = t("Connecter Google Drive", "Connect Google Drive");
           }
         });
@@ -340,6 +354,7 @@
     VERSION: VERSION,
     SERVER: SERVER,
     DRIVE_SCOPE: DRIVE_SCOPE,
+    DRIVE_ACCOUNT: DRIVE_ACCOUNT,
     FOLDER_NAME: FOLDER_NAME,
     getConfig: getConfig,
     connect: connect,
