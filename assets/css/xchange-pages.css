@@ -413,10 +413,15 @@ body.xchange .post .post-media-video {
    en bas de l'image — ou du texte s'il n'y a aucune image ni vidéo.
    Un symbole par option, tous les boutons de la même taille (44 px de
    haut, largeur égale). Remplace la barre latérale (8 déc. 2026). */
+/* Barre rouge des options — coins arrondis (9 déc. 2026, Steve) :
+   border-radius 12px + overflow hidden pour que les boutons
+   ne dépassent pas des coins arrondis. */
 .post-actions-bar {
   display: flex;
   background: #e10600;
   margin: 0 0 12px;
+  border-radius: 12px;
+  overflow: hidden;
 }
 .post-action-btn {
   flex: 1 1 0;
