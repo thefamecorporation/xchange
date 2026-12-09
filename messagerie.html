@@ -44,6 +44,7 @@
 <script src="assets/js/fame-privacy-lockdown.js" defer></script>
 <script src="assets/js/fame-compiled-data-e2ee.js" defer></script>
 <script src="assets/js/xchange-messagerie.js" defer></script>
+<script src="assets/js/xchange-support.js" defer></script>
 <script src="assets/js/xchange-switch.js" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 
@@ -99,6 +100,12 @@
             <p class="empty-state" data-fr="Aucune conversation pour l'instant." data-en="No conversations yet.">Aucune conversation pour l'instant.</p>
           </div>
           <div id="e2ee-thread" class="e2ee-thread" aria-live="polite"></div>
+        </div>
+        <div id="support-accounts-block">
+          <h3 data-fr="Comptes Support — boîte 100 % gérée par OMEGA AI" data-en="Support accounts — inbox 100% managed by OMEGA AI">Comptes Support — boîte 100 % gérée par OMEGA AI</h3>
+          <p data-fr="Un compte Support par application, badge diamant gratuit. Écris au compte Support de ton application : OMEGA AI répond automatiquement, suit ta demande, et transmet à un humain (Kit2, puis Steve) s'il ne peut pas aider." data-en="One Support account per app, free diamond badge. Write to your app's Support account: OMEGA AI answers automatically, tracks your request, and passes it to a human (Kit2, then Steve) if it cannot help.">Un compte Support par application, badge diamant gratuit. Écris au compte Support de ton application : OMEGA AI répond automatiquement, suit ta demande, et transmet à un humain (Kit2, puis Steve) s'il ne peut pas aider.</p>
+          <p class="support-note" data-fr="⚠️ Les conversations avec les comptes Support ne sont pas chiffrées de bout en bout : OMEGA AI doit lire ton message pour y répondre. Les conversations entre utilisateurs restent chiffrées de bout en bout." data-en="⚠️ Conversations with Support accounts are not end-to-end encrypted: OMEGA AI must read your message to answer it. Conversations between users stay end-to-end encrypted.">⚠️ Les conversations avec les comptes Support ne sont pas chiffrées de bout en bout : OMEGA AI doit lire ton message pour y répondre. Les conversations entre utilisateurs restent chiffrées de bout en bout.</p>
+          <div id="support-accounts" role="list" aria-label="Comptes Support"></div>
         </div>
       </section>
 

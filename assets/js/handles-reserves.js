@@ -192,6 +192,14 @@
      badge or après vérification préalable approuvée par Steve
      lui-même. Aucun des deux n'était déjà bloqué.
      Total bloqué : 2 199 → 2 201.
+   - COMPTES SUPPORT (ordre de Steve, 8 déc. 2026) : 8 comptes
+     Support, un par application + Fame Software — @FameSoftwareSupport
+     (modèle), @XchanGeSupport, @RelaySupport, @OmegaAISupport,
+     @MarketPulseSupport, @BusinessUltimumSupport, @BunkersOSZetaSupport
+     et @WB1Support. Genre « support » (SUPPORT_NAMES) : bloqués,
+     réservés à Steve, jamais remis — badge DIAMANT gratuit.
+     Boîte de messages 100 % auto-gérée par OMEGA AI (module
+     xchange-support.js v1.0.0). Total bloqué : 2 201 → 2 209.
    - Vérification côté client (démo locale) : le backend devra appliquer
      les mêmes règles côté serveur avant la mise en ligne réelle.
    Aucune donnée réelle, aucune fausse affirmation. */
@@ -2738,6 +2746,24 @@
   });
   // @JanieClermont — enregistré comme "diamond_free" (voir JANIE_*).
   if (!BLOCKED[JANIE_HANDLE]) { BLOCKED[JANIE_HANDLE] = JANIE_NAME; BLOCKED_KIND[JANIE_HANDLE] = "diamond_free"; }
+  // COMPTES SUPPORT (ordre de Steve, 8 déc. 2026) — un compte Support
+  // par application + Fame Software, badge diamant gratuit, boîte
+  // 100 % auto-gérée par OMEGA AI (xchange-support.js). Genre
+  // "support" : bloqués, réservés à Steve, jamais remis.
+  var SUPPORT_NAMES = [
+    "Fame Software Support",
+    "XchanGe Support",
+    "Relay Support",
+    "OMEGA AI Support",
+    "MarketPulse Support",
+    "Business Ultimum Support",
+    "Bunkers OS Zeta Support",
+    "WB1 Support"
+  ];
+  SUPPORT_NAMES.forEach(function (name) {
+    var n = normalize(name);
+    if (n && !BLOCKED[n]) { BLOCKED[n] = name; BLOCKED_KIND[n] = "support"; }
+  });
   var BLOCKED_LIST = Object.keys(BLOCKED);
   var STEVE_COMPANIES_NORM = STEVE_COMPANIES.map(function (name) { return normalize(name); });
   var CLOSE_SUFFIXES = /^(official|officiel|real|vrai|the|fan|fans|x|tv|music|musique|fr|en|qc|ca|usa|[0-9]+)$/;
@@ -2834,6 +2860,16 @@
         reservedMatch + " is reserved for Steve. This handle, and any handle close to it, cannot be used by another account."), RESERVED_OWNER);
     }
 
+    // Comptes Support — correspondance EXACTE d'abord : @XchanGeSupport
+    // ne doit pas être avalé par le nom de base @XchanGe (règle
+    // « contenu dans l'identifiant » de isCloseVariant). Les comptes
+    // Support sont réservés à Steve, jamais remis — badge diamant.
+    if (BLOCKED[norm] && BLOCKED_KIND[norm] === "support") {
+      return result("blocked", "support", msg(
+        "Cet identifiant est bloqué : c'est un compte Support officiel (" + BLOCKED[norm] + "), réservé à Steve. Sa boîte de messages est 100 % auto-gérée par OMEGA AI. Il ne peut pas être attribué à un autre compte, même après vérification.",
+        "This handle is blocked: it is an official Support account (" + BLOCKED[norm] + "), reserved for Steve. Its inbox is 100% managed by OMEGA AI. It cannot be assigned to another account, even after verification."), BLOCKED[norm], { kind: "support", verificationRequired: false, verificationStatus: "not_applicable", badge: "diamond" });
+    }
+
     // Célébrités et compagnies mondiales connues — bloqué, sauf remise
     // après vérification préalable approuvée par XchanGe / Steve.
     for (var i = 0; i < BLOCKED_LIST.length; i++) {
@@ -2852,9 +2888,9 @@
         // diamant gratuit à vie pour @JanieClermont, bleu organisation,
         // vert historique, or pour les autres.
         if (verifStatus === "approved") {
-          var approvedBadge = kind === "diamond_free" ? "diamond" : kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold";
-          var approvedBadgeFr = kind === "diamond_free" ? "badge diamant gratuit à vie" : kind === "organization" ? "badge bleu" : kind === "historical" ? "badge vert" : "badge or";
-          var approvedBadgeEn = kind === "diamond_free" ? "free diamond badge for life" : kind === "organization" ? "blue badge" : kind === "historical" ? "green badge" : "gold badge";
+          var approvedBadge = kind === "diamond_free" || kind === "support" ? "diamond" : kind === "organization" ? "blue" : kind === "historical" ? "green" : "gold";
+          var approvedBadgeFr = kind === "diamond_free" ? "badge diamant gratuit à vie" : kind === "support" ? "badge diamant" : kind === "organization" ? "badge bleu" : kind === "historical" ? "badge vert" : "badge or";
+          var approvedBadgeEn = kind === "diamond_free" ? "free diamond badge for life" : kind === "support" ? "diamond badge" : kind === "organization" ? "blue badge" : kind === "historical" ? "green badge" : "gold badge";
           return result("ok", "verified_handover", msg(
             "Identifiant vérifié et remis : " + BLOCKED[blocked] + " — identité réelle vérifiée par Steve lui-même, " + approvedBadgeFr + ".",
             "Verified and handed over handle: " + BLOCKED[blocked] + " — real identity verified by Steve himself, " + approvedBadgeEn + "."), BLOCKED[blocked], { kind: kind, verificationStatus: "approved", badge: approvedBadge, claimAvailable: true });
@@ -2863,6 +2899,11 @@
           return result("blocked", "janieclermont", msg(
             "Cet identifiant est bloqué : il est réservé à Janie Clermont (" + BLOCKED[blocked] + "). À son inscription, Steve confirmera lui-même que c'est bien elle, puis l'identifiant lui sera remis avec le badge diamant gratuit à vie. Aucune remise sans la confirmation de Steve lui-même, point final.",
             "This handle is blocked: it is reserved for Janie Clermont (" + BLOCKED[blocked] + "). When she signs up, Steve will confirm himself that it is really her, then the handle will be handed over to her with the free diamond badge for life. No handover without Steve's own confirmation, final."), BLOCKED[blocked], { kind: "diamond_free", verificationRequired: true, verificationStatus: verifStatus });
+        }
+        if (kind === "support") {
+          return result("blocked", "support", msg(
+            "Cet identifiant est bloqué : c'est un compte Support officiel (" + BLOCKED[blocked] + "), réservé à Steve. Sa boîte de messages est 100 % auto-gérée par OMEGA AI. Il ne peut pas être attribué à un autre compte, même après vérification.",
+            "This handle is blocked: it is an official Support account (" + BLOCKED[blocked] + "), reserved for Steve. Its inbox is 100% managed by OMEGA AI. It cannot be assigned to another account, even after verification."), BLOCKED[blocked], { kind: "support", verificationRequired: false, verificationStatus: "not_applicable", badge: "diamond" });
         }
         if (kind === "organization") {
           return result("blocked", "organization", msg(
@@ -3362,6 +3403,7 @@
     HISTORICAL_PERSON_NAMES: HISTORICAL_PERSON_NAMES,
     HISTORICAL_PERSON_COUNT: HISTORICAL_PERSON_NAMES.length,
     STEVE_COMPANIES: STEVE_COMPANIES,
+    SUPPORT_NAMES: SUPPORT_NAMES,
     BLOCKED_COUNT: BLOCKED_LIST.length,
     RESERVED_HANDLE: RESERVED_HANDLE,
     RESERVED_DISPLAY: RESERVED_DISPLAY,

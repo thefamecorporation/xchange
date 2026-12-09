@@ -318,6 +318,41 @@
     return false;
   }
 
+  // --- COMPTES SUPPORT (ordre de Steve, 8 déc. 2026) ---
+  // Un compte Support par application + Fame Software, badge DIAMANT
+  // gratuit (produits de The Fame Corporation). Boîte de messages
+  // 100 % auto-gérée par OMEGA AI (xchange-support.js v1.0.0) :
+  // @XchanGeSupport comme @FameSoftwareSupport, et un compte Support
+  // pour chacune des 6 autres applications. Identifiants bloqués
+  // (handles-reserves.js, genre « support »), jamais remis.
+  var SUPPORT_ACCOUNTS = [
+    { handle: "famesoftwaresupport", display: "@FameSoftwareSupport", name: "Fame Software Support", app: "famesoftware", appName: "Fame Software", badge: "diamond", badgeFree: true, photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/fame-software.png", managedBy: "OMEGA AI", autoManaged: true },
+    { handle: "xchangesupport", display: "@XchanGeSupport", name: "XchanGe Support", app: "xchange", appName: "XchanGe", badge: "diamond", badgeFree: true, photo: "assets/img/xchange-logo.webp", managedBy: "OMEGA AI", autoManaged: true },
+    { handle: "relaysupport", display: "@RelaySupport", name: "Relay Support", app: "relay", appName: "Relay", badge: "diamond", badgeFree: true, photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/relay-hd-1080.png", managedBy: "OMEGA AI", autoManaged: true },
+    { handle: "omegaaisupport", display: "@OmegaAISupport", name: "OMEGA AI Support", app: "omega-ai", appName: "OMEGA AI", badge: "diamond", badgeFree: true, photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/omega-ai-hd-1080.png", managedBy: "OMEGA AI", autoManaged: true },
+    { handle: "marketpulsesupport", display: "@MarketPulseSupport", name: "MarketPulse Support", app: "marketpulse", appName: "MarketPulse", badge: "diamond", badgeFree: true, photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/marketpulse-hd-1080.png", managedBy: "OMEGA AI", autoManaged: true },
+    { handle: "businessultimumsupport", display: "@BusinessUltimumSupport", name: "Business Ultimum Support", app: "business-ultimum", appName: "Business Ultimum", badge: "diamond", badgeFree: true, photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/business-ultimum-hd-1080.png", managedBy: "OMEGA AI", autoManaged: true },
+    { handle: "bunkersoszetasupport", display: "@BunkersOSZetaSupport", name: "Bunkers OS Zeta Support", app: "bunkers-os-zeta", appName: "Bunkers OS Zeta", badge: "diamond", badgeFree: true, photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/bunkers-os.jpg", managedBy: "OMEGA AI", autoManaged: true },
+    { handle: "wb1support", display: "@WB1Support", name: "WB1 Support", app: "wb1", appName: "WB1", badge: "diamond", badgeFree: true, photo: "https://raw.githubusercontent.com/thefamecorporation/thefamecorporation/main/assets/logos/wb1.jpg", managedBy: "OMEGA AI", autoManaged: true }
+  ];
+
+  function getSupportAccount(handleOrApp) {
+    var norm = normalize(handleOrApp);
+    if (!norm) return null;
+    for (var i = 0; i < SUPPORT_ACCOUNTS.length; i++) {
+      if (SUPPORT_ACCOUNTS[i].handle === norm || normalize(SUPPORT_ACCOUNTS[i].app) === norm ||
+          normalize(SUPPORT_ACCOUNTS[i].name) === norm) return SUPPORT_ACCOUNTS[i];
+    }
+    return null;
+  }
+
+  function isSupportAccount(handleOrApp) { return !!getSupportAccount(handleOrApp); }
+
+  function supportHandleForApp(app) {
+    var a = getSupportAccount(app);
+    return a ? a.display : null;
+  }
+
   // Prix d'un badge pour un identifiant donné : 0 $ / Gratuit pour un
   // produit de Steve, prix public (BADGE_PRICES) pour les autres comptes.
   function priceForHandle(handle, badgeKey, period) {
@@ -325,6 +360,11 @@
       return { key: badgeKey, monthlyCad: 0, annualCad: 0, forSale: false, freeForLife: true,
         noteFr: "Gratuit à vie — badge diamant offert à @JanieClermont (ordre de Steve, 8 déc. 2026), jamais facturé, jamais expiré.",
         noteEn: "Free for life — diamond badge given to @JanieClermont (Steve's order, 8 Dec. 2026), never charged, never expires." };
+    }
+    if (isSupportAccount(handle)) {
+      return { key: badgeKey, monthlyCad: 0, annualCad: 0, forSale: false, freeSupportAccount: true,
+        noteFr: "Gratuit — compte Support officiel, badge diamant. Boîte 100 % gérée par OMEGA AI.",
+        noteEn: "Free — official Support account, diamond badge. Inbox 100% managed by OMEGA AI." };
     }
     if (isSteveProduct(handle)) {
       return { key: badgeKey, monthlyCad: 0, annualCad: 0, forSale: false, freeForSteveProduct: true,
@@ -336,6 +376,7 @@
 
   function priceLabelForHandle(handle, badgeKey, period) {
     if (isFreeDiamondForever(handle)) return lang() === "en" ? "Free for life" : "Gratuit à vie";
+    if (isSupportAccount(handle)) return lang() === "en" ? "Free" : "Gratuit";
     if (isSteveProduct(handle)) return lang() === "en" ? "Free" : "Gratuit";
     return priceLabel(badgeKey, period);
   }
@@ -1428,6 +1469,7 @@
     }
     if (normalize(handle) === "stevefame") return "diamond";
     if (isFreeDiamondForeverVerified(handle)) return "diamond";
+    if (isSupportAccount(handle)) return "diamond";
     if (getSteveProduct(handle)) return "diamond";
     if (getCompanyByHandle(handle)) return "diamond";
     if (isWorldOrganizationAccount(handle)) return "blue";
@@ -1447,6 +1489,7 @@
     var norm = normalize(name);
     if (norm === "stevefame" || norm === "stevepronovost" || name === "Steve Fame") return "diamond";
     if (isFreeDiamondForeverVerified(name)) return "diamond";
+    if (isSupportAccount(name)) return "diamond";
     if (getSteveProduct(name)) return "diamond";
     for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
       if (normalize(COMPANY_ACCOUNTS[i].name) === norm) return "diamond";
@@ -1762,6 +1805,10 @@
     getFreeDiamondForever: getFreeDiamondForever,
     isFreeDiamondForever: isFreeDiamondForever,
     isFreeDiamondForeverVerified: isFreeDiamondForeverVerified,
+    SUPPORT_ACCOUNTS: SUPPORT_ACCOUNTS,
+    getSupportAccount: getSupportAccount,
+    isSupportAccount: isSupportAccount,
+    supportHandleForApp: supportHandleForApp,
     priceForHandle: priceForHandle,
     priceLabelForHandle: priceLabelForHandle,
     COMPANY_ACCOUNTS: COMPANY_ACCOUNTS,
