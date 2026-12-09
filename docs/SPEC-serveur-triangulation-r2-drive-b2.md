@@ -19,31 +19,30 @@ sauf la lecture publique des médias.
 | Route | Gratuit | Rôle |
 |---|---|---|
 | Cloudflare R2 (`xchange-media`) | 10 Go, 1 M écritures/mois, 10 M lectures/mois, 0 $ de sortie | Principal, affichage public |
-| Google Drive (compte de l'utilisateur) | 15 Go par compte Google | Repli, copie des versions réduites |
+| Google Drive (coffre froid XchanGe, `4tedybear@gmail.com`) | **100 Go** (Steve, 8 déc. 2026, 20 h 38) | Coffre froid : originaux, archives ZIP, sauvegardes |
 | Backblaze B2 (`xchange-media-b2`) | 10 Go, 1 Go de téléchargement/jour, 2 500 transactions classe B + 2 500 classe C / jour | 3e repli |
-| **Total brut triangulé** | **35 Go** | |
+| **Total brut triangulé** | **120 Go** | |
 
-**Objectif « 90 Go effectifs » (Steve) : 35 Go bruts × ratio de
-compression moyen ≈ 2,6×.** Le ratio n'est pas mesuré aujourd'hui :
-il doit être mesuré sur les envois réels (module
-`xchange-compression.js` : images WebP, vidéos 720p, audios Opus) et
-confirmé par Steve. Sans ce ratio, le chiffre honnête est **35 Go
-bruts**. Ne jamais afficher 90 Go comme une capacité acquise.
+**Capacité effective (8 déc. 2026, Steve, 20 h 38) : ~232 Go
+d'originaux équivalents.** Le site ne garde que les versions
+compressées (ratios mesurés sur fichiers réels : photo 7,03×, vidéo
+6,50×, audio 6,07× — voir `docs/CAPACITE-100GO-XCHANGE.md`), soit
+~65 Go d'originaux pour 10 Go de R2 et ~65 Go pour 10 Go de B2 ; le
+Drive, lui, garde les originaux (ZIP sans perte ~1,02×), soit ~102 Go
+d'originaux pour 100 Go. Total : 65 + 102 + 65 ≈ **232 Go**. L'ancien
+objectif « 90 Go effectifs » (35 Go bruts × 2,6×) est dépassé par le
+seul passage du Drive à 100 Go. Budgets du coffre froid : originaux
+60 Go, archives ZIP 25 Go, sauvegardes 15 Go (alerte à 80 % côté
+client, plafond dur côté serveur — voir spec stockage §5).
 
-**Mise à jour (Steve, 8 déc. 2026, 20 h 38) : la boîte XchanGe a
-maintenant 100 Go disponibles.** Comprendre : le Drive désigné de
-XchanGe (`4tedybear@gmail.com`) disposerait de 100 Go (au lieu des
-15 Go gratuits du tableau ci-dessus). Si c'est confirmé, le triangle
-XchanGe avec ce compte vaut **10 + 100 + 10 = 120 Go bruts** — au-delà
-de l'objectif 90 Go, sans même compter la compression. Le module
-client v1.0.0 affiche encore la référence gratuite (15 Go, 35 Go
-bruts) : c'est la valeur valable pour le Drive personnel de chaque
-utilisateur. Pour afficher le quota réel du compte désigné, la route
-`GET /api/xchange/drive/status` (v2) devra renvoyer `quotaBytes` /
-`quotaUsedBytes` mesurés — à ajouter par Kit1 quand la v2 sera en
-place, et le module passera alors en v1.0.1. En attendant, ne pas
-présenter 120 Go comme mesuré : c'est le chiffre annoncé par Steve,
-à confirmer par la mesure.
+Le chiffre 100 Go est celui annoncé par Steve pour la boîte XchanGe
+(`4tedybear@gmail.com`) : ce n'est pas encore une mesure serveur. La
+route `GET /api/xchange/drive/status` (v2) devra renvoyer
+`quotaBytes` / `quotaUsedBytes` mesurés — à ajouter par Kit1 quand la
+v2 sera en place ; en attendant, le client comptabilise ses propres
+envois (`coldVaultStatus()`, local seulement) et affiche 100 Go comme
+quota annoncé. C'est le compte désigné de XchanGe, pas 100 Go par
+utilisateur : les budgets sont globaux.
 
 Tarifs au-delà du gratuit (publics, à confirmer à la création) :
 R2 0,015 $ / Go / mois ; B2 ~0,006 $ / Go / mois, sortie 0,01 $ / Go
@@ -254,8 +253,10 @@ table D1 `xchange_media_quota` (`handle`, `bytes_used`, `badge`) et
 - L'egress B2 → Cloudflare gratuite (Bandwidth Alliance) est un
   avantage public de Backblaze au 8 déc. 2026 : à re-vérifier au
   moment de la création du bucket.
-- Le total « 90 Go effectifs » dépend du ratio de compression mesuré
-  (§0) — à ce jour, seuls 35 Go bruts sont garantis par le triangle.
+- Le total « ~232 Go d'originaux équivalents » dépend des ratios de
+  compression mesurés (§0, docs/CAPACITE-100GO-XCHANGE.md) — à ce jour,
+  120 Go bruts sont annoncés (R2 10 + Drive 100 + B2 10), dont les
+  100 Go du Drive annoncés par Steve, mesure serveur à venir (v2).
 - La génération réelle MP3/JPG/MP4 et l'hyper-mastering OMEGA AI ne
   sont pas concernés par cette spec (routes `/api/omega/generate`
   toujours en 404, chantier séparé).

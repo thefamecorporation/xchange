@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-/* XchanGe — Google Drive en option : tests (8 déc. 2026, Steve).
-   L'utilisateur connecte SON Drive : les versions RÉDUITES
-   (compressées) sont copiées dans un dossier « XchanGe » de son Drive,
-   XchanGe ne garde que le lien. NOUVELLE RÈGLE (v1.3.0, 8 déc. 2026,
-   Steve) : l'original n'est JAMAIS envoyé, ni sur XchanGe ni sur
-   Drive — seul le fichier compressé part vers Drive (uploadCompressed /
-   backupCompressed). L'ancienne règle (« Drive garde l'original ») est
-   remplacée. Compte Google Drive désigné pour XchanGe : 4tedybear@gmail.com
-   (Steve, 8 déc. 2026) — pré-rempli par login_hint, affiché dans
-   le panneau. La connexion OAuth elle-même doit être faite par Steve,
-   dans le navigateur, avec ce compte.
+/* XchanGe — Google Drive, coffre froid 100 Go : tests v1.4.0 (8 déc. 2026, Steve).
+   Le Drive XchanGe (100 Go, 4tedybear@gmail.com) est le coffre froid :
+   originaux, archives ZIP, sauvegardes. Le SITE ne garde que la version
+   compressée ; c'est le DRIVE qui garde les originaux (règle de Steve,
+   8 déc. 2026, 20 h 38 — elle remplace la règle v1.3.0 « l'original
+   n'est jamais envoyé »). Compte Google Drive désigné pour XchanGe :
+   4tedybear@gmail.com (Steve, 8 déc. 2026) — pré-rempli par login_hint,
+   affiché dans le panneau. La connexion OAuth elle-même doit être faite
+   par Steve, dans le navigateur, avec ce compte.
    Usage : node tests/test-xchange-drive.js
    - config serveur (clientId public) ; 404 = Drive désactivé ;
    - OAuth GIS, portée drive.file seulement, jeton en mémoire seulement
      (jamais dans localStorage, jamais dans une URL) ;
-   - dossier « XchanGe », copie de la version réduite, déconnexion = révocation. */
+   - dossier « XchanGe », copie de l'original (coffre froid),
+     version réduite (uploadCompressed, blob déjà réduit),
+     déconnexion = révocation. */
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -23,12 +23,11 @@ const vm = require("vm");
 const { MiniDocument, MiniStorage } = require("../../xchange-profil-recherche-banniere/tests/mini-dom");
 
 const ROOT = path.join(__dirname, "..");
-const PAGES = path.join(ROOT, "..", "xchange-pages", "pages");
 
 let n = 0;
 function ok(cond, msg) { n++; assert(cond, msg); }
 
-const driveJs = fs.readFileSync(path.join(PAGES, "assets/js/xchange-drive.js"), "utf8");
+const driveJs = fs.readFileSync(path.join(ROOT, "assets", "js", "xchange-drive.js"), "utf8");
 
 /* --- 1. Statique : portée minimale, jeton jamais stocké, bonnes routes. --- */
 ok(driveJs.includes("https://www.googleapis.com/auth/drive.file"), "Drive : portée drive.file absente");
@@ -68,7 +67,11 @@ function jsonResponse(obj, status) {
 
 (async function () {
   const { api: D } = loadDrive(function () { return Promise.reject(new Error("pas de réseau")); });
-  ok(D.VERSION === "1.3.0", "version ≠ 1.3.0");
+  ok(D.VERSION === "1.4.0", "version ≠ 1.4.0");
+  ok(D.DRIVE_QUOTA_BYTES === 100 * 1024 * 1024 * 1024, "quota ≠ 100 Go");
+  ok(D.COLD_VAULT_BUDGETS.original === 60 * 1024 * 1024 * 1024, "budget originaux ≠ 60 Go");
+  ok(D.COLD_VAULT_BUDGETS.zip === 25 * 1024 * 1024 * 1024, "budget ZIP ≠ 25 Go");
+  ok(D.COLD_VAULT_BUDGETS.backup === 15 * 1024 * 1024 * 1024, "budget sauvegardes ≠ 15 Go");
   ok(D.DRIVE_ACCOUNT === "4tedybear@gmail.com", "compte Drive désigné ≠ 4tedybear@gmail.com");
   ok(D.DRIVE_SCOPE === "https://www.googleapis.com/auth/drive.file", "portée ≠ drive.file");
   ok(D.folderQuery("XchanGe").indexOf("application/vnd.google-apps.folder") !== -1,
@@ -118,9 +121,10 @@ function jsonResponse(obj, status) {
   await conn.api.disconnect();
   ok(conn.api.isConnected() === false, "disconnect : toujours connecté");
 
-  /* Copie de la version RÉDUITE (v1.3.0) : seul le compressé part sur
-     Drive — l'original n'est jamais envoyé. L'enregistrement porte
-     compressed:true. uploadOriginal reste un alias historique. */
+  /* Copie de la version RÉDUITE (v1.3.0, gardée en v1.4.0) : le blob
+     déjà réduit part sur Drive ; l'enregistrement porte compressed:true
+     et kind "compressed". uploadOriginal, lui, envoie l'original en
+     coffre froid (v1.4.0) — ce n'est plus un alias historique. */
   let driveCalls = [];
   const up = loadDrive(function (url, opts) {
     driveCalls.push(url);
@@ -149,9 +153,13 @@ function jsonResponse(obj, status) {
   const backups = up.api.listBackups();
   ok(backups.length === 1 && backups[0].id === "fileABC", "uploadCompressed : sauvegarde non enregistrée");
   ok(backups[0].compressed === true, "uploadCompressed : l'enregistrement ne porte pas compressed:true");
+  ok(backups[0].kind === "compressed", "uploadCompressed : kind ≠ compressed");
   ok(JSON.stringify(backups).indexOf("ya29.") === -1, "sauvegarde : jeton présent");
-  const resOrig = await up.api.uploadOriginal(file, { kind: "post" });
-  ok(resOrig.ok === true, "uploadOriginal (alias historique) : échec");
+  const resOrig = await up.api.uploadOriginal(file, { kind: "original" });
+  ok(resOrig.ok === true, "uploadOriginal (original, coffre froid) : échec");
+  const backsOrig = up.api.listBackups();
+  ok(backsOrig[0].kind === "original" && backsOrig[0].vault === "froid",
+    "uploadOriginal : kind original / coffre froid non enregistré");
   ok(driveCalls.some(function (u) { return u.indexOf("drive/v3/files?q=") !== -1; }),
     "uploadCompressed : recherche du dossier absente");
 
@@ -169,10 +177,12 @@ function jsonResponse(obj, status) {
     "panneau : message « pas encore activé » absent");
   ok(container.innerHTML.indexOf("4tedybear@gmail.com") !== -1,
     "panneau : compte désigné 4tedybear@gmail.com absent");
-  ok(container.innerHTML.indexOf("réduite") !== -1,
-    "panneau : la règle « version réduite seulement » n'est pas affichée");
-  ok(container.innerHTML.indexOf("l'original n'est jamais envoyé") !== -1,
-    "panneau : la règle « original jamais envoyé » n'est pas affichée");
+  ok(container.innerHTML.indexOf("Coffre froid") !== -1,
+    "panneau : « Coffre froid » absent");
+  ok(container.innerHTML.indexOf("100 Go") !== -1,
+    "panneau : « 100 Go » absent");
+  ok(container.innerHTML.indexOf("jamais l'original") !== -1,
+    "panneau : « le site ne garde que le compressé, jamais l'original » absent");
 
   console.log("test-xchange-drive : " + n + "/" + n + " OK");
 })().catch(function (err) { console.error(err); process.exit(1); });
