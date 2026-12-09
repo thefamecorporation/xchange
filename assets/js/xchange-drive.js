@@ -1,5 +1,5 @@
 /* ==========================================================================
-   XchanGe — Google Drive en option v1.1.0 (8 déc. 2026, Steve)
+   XchanGe — Google Drive en option v1.2.0 (8 déc. 2026, Steve)
    L'utilisateur peut connecter SON compte Google Drive : les originaux
    de ses photos/vidéos sont aussi copiés dans un dossier « XchanGe »
    de son Drive, et XchanGe ne garde que le lien (id Drive + lien).
@@ -25,11 +25,20 @@
    - Sauvegarde serveur des originaux (jeton de rafraîchissement chiffré
      en D1) : v2 côté Kit1, spec en docs/. En v1, la copie Drive se fait
      depuis le navigateur, quand l'utilisateur est connecté.
+   - ZIP (v1.2.0, Steve, 8 déc. 2026) : plusieurs fichiers peuvent être
+     regroupés en un seul ZIP avant l'envoi (module FameZip,
+     assets/js/fame-zip.js, chargé avant celui-ci) — analyse, puis
+     compression (XchanGeCompression si chargé, sinon l'original est
+     zippé tel quel), puis ZIP ; le gain s'affiche avant l'envoi
+     (uploadZip / prepareZipUpload) et le ZIP se décompresse à la
+     récupération (downloadZip). Les originaux d'une publication
+     peuvent partir en un seul ZIP (backupOriginalsZip, arrière-plan,
+     jamais bloquant). Seul le ZIP compressé part sur Drive.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   var SERVER = "https://fame-server.thastevefame.workers.dev";
   var CONFIG_URL = SERVER + "/api/xchange/drive/config";
   var GIS_URL = "https://accounts.google.com/gsi/client";
@@ -281,6 +290,84 @@
     return uploadOriginal(file, meta);
   }
 
+  /* --- ZIP : regrouper plusieurs fichiers en un seul ZIP avant l'envoi
+     (FameZip, assets/js/fame-zip.js). Pipeline : analyse, puis
+     compression (XchanGeCompression si chargé), puis ZIP — seul le ZIP
+     compressé part sur Drive, jamais les originaux. Le gain s'affiche
+     avant l'envoi (prepareZipUpload) ; downloadZip décompresse à la
+     récupération. Sans FameZip : raison « zip-non-disponible », rien
+     n'est envoyé. --- */
+  function zipApi() {
+    if (typeof window !== "undefined" && window.FameZip) return window.FameZip;
+    if (typeof globalThis !== "undefined" && globalThis.FameZip) return globalThis.FameZip;
+    return null;
+  }
+  function emptyZipReport(zipName) {
+    return { ok: false, reason: "zip-non-disponible", zipBlob: null,
+      zipName: zipName || "", files: [], originalBytes: 0, compressedBytes: 0,
+      zipBytes: 0, compressionSavedPct: 0, zipSavedPct: 0, savedPct: 0 };
+  }
+  /* Prépare le ZIP (analyse + compression + ZIP) et rend le rapport de
+     gain, sans rien envoyer : c'est ce qui s'affiche avant l'envoi. */
+  function prepareZipUpload(files, opts) {
+    var zip = zipApi();
+    var o = opts || {};
+    if (!zip || !zip.prepareZip) return Promise.resolve(emptyZipReport(o.zipName || ""));
+    var compressor = null;
+    if (typeof window !== "undefined" && window.XchanGeCompression) compressor = window.XchanGeCompression;
+    else if (typeof globalThis !== "undefined" && globalThis.XchanGeCompression) compressor = globalThis.XchanGeCompression;
+    return zip.prepareZip(files, { zipName: o.zipName,
+      zipPrefix: o.zipPrefix || "xchange-fichiers", kind: o.kind || "post",
+      compressor: compressor, deflate: o.deflate });
+  }
+  /* Envoie plusieurs fichiers regroupés en un seul ZIP sur Drive. */
+  function uploadZip(files, meta) {
+    var m = meta || {};
+    return prepareZipUpload(files, m.zipOptions).then(function (prep) {
+      if (!prep.ok) return { ok: false, reason: prep.reason || "zip-impossible" };
+      var zipFile = prep.zipBlob;
+      if (typeof File !== "undefined") {
+        try { zipFile = new File([prep.zipBlob], prep.zipName, { type: "application/zip" }); } catch (e) {}
+      } else if (prep.zipBlob) {
+        try { prep.zipBlob.name = prep.zipName; } catch (e) {}
+      }
+      return uploadOriginal(zipFile, { kind: "zip" }).then(function (res) {
+        if (res.ok) { res.report = prep; res.zipName = prep.zipName; }
+        return res;
+      });
+    });
+  }
+  /* Copie d'arrière-plan des originaux d'une publication, en un seul
+     ZIP : ne bloque jamais la publication. */
+  function backupOriginalsZip(files, meta) {
+    if (!isConnected() || !files || !files.length) {
+      return Promise.resolve({ ok: false, reason: "drive-non-connecte" });
+    }
+    return uploadZip(files, meta);
+  }
+  function downloadBlob(id) {
+    if (!isDriveId(id)) return Promise.resolve({ ok: false, reason: "id-invalide" });
+    if (!isConnected()) return Promise.resolve({ ok: false, reason: "drive-non-connecte" });
+    return driveFetch("https://www.googleapis.com/drive/v3/files/" +
+      encodeURIComponent(id) + "?alt=media")
+      .then(function (res) { if (!res.ok) throw new Error("drive-" + res.status); return res.arrayBuffer(); })
+      .then(function (buf) { return { ok: true, id: id, buffer: buf }; })
+      .catch(function () { return { ok: false, reason: "drive-erreur" }; });
+  }
+  /* Récupère un ZIP depuis Drive et le décompresse (fichiers d'origine). */
+  function downloadZip(id) {
+    var zip = zipApi();
+    if (!zip || !zip.unzip) return Promise.resolve({ ok: false, reason: "zip-non-disponible" });
+    return downloadBlob(id).then(function (res) {
+      if (!res.ok) return res;
+      return zip.unzip(res.buffer).then(function (files) {
+        return { ok: true, id: id, files: files };
+      }).catch(function (err) {
+        return { ok: false, reason: (err && err.message) || "zip-invalide" };
+      });
+    });
+  }
+
   /* --- Panneau dans le formulaire de profil (profils.html). --- */
   function mountPanel(container) {
     if (typeof document === "undefined" || !container) return false;
@@ -295,6 +382,11 @@
       note.textContent = t("Compte Google Drive de XchanGe : 4tedybear@gmail.com — connectez-vous avec ce compte Google : vos photos et vidéos s'affichent depuis le stockage XchanGe (Cloudflare R2), et leurs originaux sont aussi copiés dans un dossier « XchanGe » de ce Drive — XchanGe ne garde que le lien, vos fichiers restent à vous.",
         "XchanGe Google Drive account: 4tedybear@gmail.com — sign in with this Google account: your photos and videos are shown from XchanGe storage (Cloudflare R2), and their originals are also copied to an « XchanGe » folder in this Drive — XchanGe only keeps the link, your files stay yours.");
       container.appendChild(note);
+      var zipNote = document.createElement("p");
+      zipNote.className = "note";
+      zipNote.textContent = t("ZIP : plusieurs fichiers peuvent être regroupés en un seul ZIP avant l'envoi — analyse, puis compression, puis ZIP ; le gain s'affiche avant l'envoi, et le ZIP se décompresse à la récupération.",
+        "ZIP: several files can be grouped into a single ZIP before upload — analysis, then compression, then ZIP; the gain is shown before sending, and the ZIP can be unzipped when retrieved.");
+      container.appendChild(zipNote);
       var status = document.createElement("p");
       status.className = "drive-status";
       status.setAttribute("role", "status");
@@ -362,6 +454,11 @@
     isConnected: isConnected,
     uploadOriginal: uploadOriginal,
     backupOriginal: backupOriginal,
+    prepareZipUpload: prepareZipUpload,
+    uploadZip: uploadZip,
+    backupOriginalsZip: backupOriginalsZip,
+    downloadBlob: downloadBlob,
+    downloadZip: downloadZip,
     listBackups: listBackups,
     mountPanel: mountPanel,
     folderQuery: folderQuery,
