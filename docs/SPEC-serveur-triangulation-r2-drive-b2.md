@@ -30,6 +30,21 @@ il doit être mesuré sur les envois réels (module
 confirmé par Steve. Sans ce ratio, le chiffre honnête est **35 Go
 bruts**. Ne jamais afficher 90 Go comme une capacité acquise.
 
+**Mise à jour (Steve, 8 déc. 2026, 20 h 38) : la boîte XchanGe a
+maintenant 100 Go disponibles.** Comprendre : le Drive désigné de
+XchanGe (`4tedybear@gmail.com`) disposerait de 100 Go (au lieu des
+15 Go gratuits du tableau ci-dessus). Si c'est confirmé, le triangle
+XchanGe avec ce compte vaut **10 + 100 + 10 = 120 Go bruts** — au-delà
+de l'objectif 90 Go, sans même compter la compression. Le module
+client v1.0.0 affiche encore la référence gratuite (15 Go, 35 Go
+bruts) : c'est la valeur valable pour le Drive personnel de chaque
+utilisateur. Pour afficher le quota réel du compte désigné, la route
+`GET /api/xchange/drive/status` (v2) devra renvoyer `quotaBytes` /
+`quotaUsedBytes` mesurés — à ajouter par Kit1 quand la v2 sera en
+place, et le module passera alors en v1.0.1. En attendant, ne pas
+présenter 120 Go comme mesuré : c'est le chiffre annoncé par Steve,
+à confirmer par la mesure.
+
 Tarifs au-delà du gratuit (publics, à confirmer à la création) :
 R2 0,015 $ / Go / mois ; B2 ~0,006 $ / Go / mois, sortie 0,01 $ / Go
 au-delà du gratuit — **sortie B2 vers Cloudflare gratuite via la
