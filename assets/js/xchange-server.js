@@ -99,7 +99,13 @@
   /* Vérification en direct : santé du serveur + enregistrement de XchanGe.
      Ne transmet aucun identifiant, mot de passe, PIN ni jeton. */
   function check() {
-    return Promise.all([fetchJSON("/api/health"), fetchJSON("/api/apps/status")])
+    /* Cache client v1.0.0 (fame-cache.js) : santé + liste des applications
+       regroupées et mises en cache 10 min, partagées avec les autres
+       modules (panneaux, sonde FamePin) ; sans fame-cache.js, comportement
+       d'avant. */
+    return (window.FameCache && FameCache.getServerStatus
+      ? FameCache.getServerStatus(fetchJSON, ["/api/health", "/api/apps/status"])
+      : Promise.all([fetchJSON("/api/health"), fetchJSON("/api/apps/status")]))
       .then(function (res) {
         var h = res[0], a = res[1];
         state.checkedAt = new Date().toISOString();
