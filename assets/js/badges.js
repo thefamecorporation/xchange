@@ -3,6 +3,18 @@
    - Les compagnies / entreprises vérifiées (hors produits de The Fame Corporation) = badge OR (★).
    - Tous les comptes reliés aux produits de The Fame Corporation = badge DIAMANT (◆),
      gratuitement (ordre de Steve, 7 déc. 2026) : leurs posts sont vus par tous.
+   - Le badge PLATINE (✪) — ordre de Steve, 8 déc. 2026 : 34,99 $ CA / mois
+     (349,90 $ CA / an), disponible pour tous, entre Or (19,99 $) et Diamant
+     (49,99 $). Visibilité accrue : abonnés + Pour vous et Tendances pour
+     tout le monde, classé au-dessus de l'or dans le fil (poids 85, Or 70,
+     Diamant 100 — voir xchange-feed-algorithm.js, BADGE_REACH). Aucun
+     paiement branché : aucun achat possible pour l'instant.
+   - Le badge + (badge « Plus ») — ordre de Steve, 8 déc. 2026 : 4,99 $
+     CA / mois (49,90 $ CA / an), le badge payant le moins cher,
+     disponible pour tous. Visibilité au-dessus du badge blanc gratuit,
+     en dessous de l'argent (9,99 $) : poids 25 dans le fil (Blanc 10,
+     Argent 40 — voir xchange-feed-algorithm.js, BADGE_REACH). Aucun
+     paiement branché : aucun achat possible pour l'instant.
    - Les célébrités vérifiées = badge OR (★) — même couleur, même niveau
      que les compagnies (switch du 7 déc. 2026, à la demande de Steve).
    - Les gouvernements = badge BLEU (⬢).
@@ -79,6 +91,15 @@
       titleEn: "Diamond badge — your posts are seen by everyone",
       cssClass: "badge-diamond"
     },
+    platinum: {
+      key: "platinum",
+      symbol: "✪",
+      labelFr: "Platine",
+      labelEn: "Platinum",
+      titleFr: "Badge platine — visibilité accrue, entre Or et Diamant",
+      titleEn: "Platinum badge — increased visibility, between Gold and Diamond",
+      cssClass: "badge-platinum"
+    },
     gold: {
       key: "gold",
       symbol: "★",
@@ -96,6 +117,15 @@
       titleFr: "Utilisateur vérifié — Badge argent",
       titleEn: "Verified user — Silver badge",
       cssClass: "badge-silver"
+    },
+    plus: {
+      key: "plus",
+      symbol: "+",
+      labelFr: "Plus",
+      labelEn: "Plus",
+      titleFr: "Badge + — visibilité accrue, au-dessus du standard",
+      titleEn: "Plus badge — increased visibility, above standard",
+      cssClass: "badge-plus"
     },
     blue: {
       key: "blue",
@@ -140,6 +170,15 @@
   //   Gratuit pour les produits de Steve (@SteveFame et les 15 autres
   //   produits de The Fame Corporation). Avantage : vos posts sont vus
   //   par tous, partout sur XchanGe (portée maximale, algorithme diamant).
+  // - Platine disponible pour tous — prix public fixé par Steve le 8 déc. 2026 :
+  //   34,99 $ CA / mois (349,90 $ CA / an, 10 mois payés, 2 mois offerts).
+  //   Avantage : visibilité accrue, entre Or et Diamant — abonnés + Pour
+  //   vous et Tendances pour tout le monde, classé au-dessus de l'or
+  //   (poids 85, Or 70, Diamant 100).
+  // - Badge + disponible pour tous — prix public fixé par Steve le 8 déc. 2026 :
+  //   4,99 $ CA / mois (49,90 $ CA / an, 10 mois payés, 2 mois offerts).
+  //   Le badge payant le moins cher. Avantage : visibilité au-dessus du
+  //   blanc gratuit, en dessous de l'argent (poids 25, Blanc 10, Argent 40).
   // - Blanc gratuit, inclus avec tout compte standard.
   // - PRODUITS DE STEVE GRATUITS : les prix ci-dessus s'appliquent aux
   //   autres comptes seulement. Pour un produit de Steve (voir
@@ -149,12 +188,18 @@
     diamond: { key: "diamond", monthlyCad: 49.99, annualCad: 499.90, forSale: true,
       noteFr: "Disponible pour tous — 49,99 $ CA / mois. Gratuit pour les produits de The Fame Corporation. Avantage : vos posts sont vus par tous.",
       noteEn: "Available to everyone — $49.99 CAD / month. Free for The Fame Corporation products. Benefit: your posts are seen by everyone." },
+    platinum: { key: "platinum", monthlyCad: 34.99, annualCad: 349.90, forSale: true,
+      noteFr: "Disponible pour tous — 34,99 $ CA / mois. Avantage : visibilité accrue, entre Or et Diamant — abonnés + Pour vous et Tendances pour tout le monde, classé au-dessus de l'or.",
+      noteEn: "Available to everyone — $34.99 CAD / month. Benefit: increased visibility, between Gold and Diamond — followers + For you and Trending for everyone, ranked above Gold." },
     gold: { key: "gold", monthlyCad: 19.99, annualCad: 199.90, forSale: true,
       noteFr: "Compagnie ou célébrité vérifiée — vérification par Steve.",
       noteEn: "Verified company or celebrity — verification by Steve." },
     silver: { key: "silver", monthlyCad: 9.99, annualCad: 99.90, forSale: true,
       noteFr: "Utilisateur vérifié.",
       noteEn: "Verified user." },
+    plus: { key: "plus", monthlyCad: 4.99, annualCad: 49.90, forSale: true,
+      noteFr: "Disponible pour tous — 4,99 $ CA / mois. Le badge payant le moins cher. Avantage : visibilité au-dessus du blanc gratuit, en dessous de l'argent.",
+      noteEn: "Available to everyone — $4.99 CAD / month. The cheapest paid badge. Benefit: visibility above the free white badge, below silver." },
     blue: { key: "blue", monthlyCad: 24.99, annualCad: 249.90, forSale: true,
       noteFr: "Gouvernement ou organisation mondiale — compte officiel vérifié par XchanGe / Steve.",
       noteEn: "Government or world organization — official account verified by XchanGe / Steve." },
@@ -402,6 +447,111 @@
   }
 
   function getVerifiedUsers() { return VERIFIED_USERS.slice(); }
+
+  // Comptes Platine — badge platine (✪), 34,99 $ CA / mois (ordre de
+  // Steve, 8 déc. 2026). Disponible pour tous : un compte standard,
+  // un utilisateur vérifié ou une célébrité vérifiée peut passer au
+  // platine pour une visibilité accrue (entre Or et Diamant). Aucun
+  // compte platine pour l'instant : la liste est vide, et c'est
+  // affiché tel quel sur le site (aucun faux compte inventé). Aucun
+  // paiement n'est branché : l'ajout à cette liste devra être fait
+  // côté serveur (par Steve / XchanGe) après l'achat, avant toute
+  // mise en ligne réelle ; ici, la liste locale sert de démonstration
+  // du système de badges.
+  var PLATINUM_ACCOUNTS_KEY = "xchange-platinum-accounts-v1";
+  var PLATINUM_ACCOUNTS = [];
+
+  function loadPlatinumAccounts() {
+    try {
+      var raw = localStorage.getItem(PLATINUM_ACCOUNTS_KEY);
+      if (raw) PLATINUM_ACCOUNTS = JSON.parse(raw) || [];
+    } catch (e) { PLATINUM_ACCOUNTS = []; }
+  }
+
+  function savePlatinumAccounts() {
+    try { localStorage.setItem(PLATINUM_ACCOUNTS_KEY, JSON.stringify(PLATINUM_ACCOUNTS)); } catch (e) {}
+  }
+
+  function isPlatinumAccount(handle) {
+    var norm = normalize(handle);
+    if (!norm) return false;
+    for (var i = 0; i < PLATINUM_ACCOUNTS.length; i++) {
+      if (normalize(PLATINUM_ACCOUNTS[i].handle) === norm) return true;
+    }
+    return false;
+  }
+
+  // Démo locale seulement : ajoute un compte platine (badge ✪).
+  // Refusé si l'identifiant porte déjà le diamant (produit de Steve,
+  // créateur), le bleu (gouvernement / organisation mondiale) ou le
+  // vert (personne historique décédée) : ces badges d'identité
+  // priment sur le platine, qui est un niveau de visibilité payant.
+  // Un compte or ou argent peut passer au platine : le platine
+  // remplace alors son badge (visibilité supérieure).
+  function addPlatinumAccount(handle, name) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 3) return null;
+    if (getSteveProduct(handle) || getCompanyByHandle(handle)) return null;
+    if (isWorldOrganizationAccount(handle) || isGovernmentAccount(handle)) return null;
+    if (isHistoricalAccount(handle)) return null;
+    if (isPlatinumAccount(handle)) return null;
+    var acc = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "", badge: "platinum", verified: true };
+    PLATINUM_ACCOUNTS.push(acc);
+    savePlatinumAccounts();
+    return acc;
+  }
+
+  function getPlatinumAccounts() { return PLATINUM_ACCOUNTS.slice(); }
+
+  // Comptes + (badge « Plus ») — 4,99 $ CA / mois (ordre de Steve,
+  // 8 déc. 2026). Le badge payant le moins cher, disponible pour
+  // tous : un compte standard passe au badge + pour une visibilité
+  // au-dessus du blanc gratuit, en dessous de l'argent. Aucun
+  // compte + pour l'instant : la liste est vide, et c'est affiché
+  // tel quel sur le site (aucun faux compte inventé). Aucun
+  // paiement n'est branché : l'ajout à cette liste devra être fait
+  // côté serveur (par Steve / XchanGe) après l'achat, avant toute
+  // mise en ligne réelle ; ici, la liste locale sert de démonstration
+  // du système de badges.
+  var PLUS_ACCOUNTS_KEY = "xchange-plus-accounts-v1";
+  var PLUS_ACCOUNTS = [];
+
+  function loadPlusAccounts() {
+    try {
+      var raw = localStorage.getItem(PLUS_ACCOUNTS_KEY);
+      if (raw) PLUS_ACCOUNTS = JSON.parse(raw) || [];
+    } catch (e) { PLUS_ACCOUNTS = []; }
+  }
+
+  function savePlusAccounts() {
+    try { localStorage.setItem(PLUS_ACCOUNTS_KEY, JSON.stringify(PLUS_ACCOUNTS)); } catch (e) {}
+  }
+
+  function isPlusAccount(handle) {
+    var norm = normalize(handle);
+    if (!norm) return false;
+    for (var i = 0; i < PLUS_ACCOUNTS.length; i++) {
+      if (normalize(PLUS_ACCOUNTS[i].handle) === norm) return true;
+    }
+    return false;
+  }
+
+  // Démo locale seulement : ajoute un compte + (badge « Plus »).
+  // Refusé si l'identifiant porte déjà un badge supérieur (diamant,
+  // platine, or, bleu, vert ou argent) : le badge + ne s'applique
+  // qu'aux comptes standards, au-dessus du blanc gratuit.
+  function addPlusAccount(handle, name) {
+    var norm = normalize(handle);
+    if (!norm || norm.length < 3) return null;
+    if (hasUpperBadge(handle)) return null;
+    if (isPlusAccount(handle)) return null;
+    var acc = { handle: "@" + rawHandle(handle), normalizedHandle: norm, name: name || "", badge: "plus", verified: true };
+    PLUS_ACCOUNTS.push(acc);
+    savePlusAccounts();
+    return acc;
+  }
+
+  function getPlusAccounts() { return PLUS_ACCOUNTS.slice(); }
 
   // Célébrités vérifiées — badge or.
   // Aucune célébrité vérifiée pour l'instant : la liste est vide, et
@@ -1228,6 +1378,8 @@
   }
 
   function diamondBadgeHTML() { return badgeHTML("diamond"); }
+  function platinumBadgeHTML() { return badgeHTML("platinum"); }
+  function plusBadgeHTML() { return badgeHTML("plus"); }
   function goldBadgeHTML() { return badgeHTML("gold"); }
   function silverBadgeHTML() { return badgeHTML("silver"); }
   function blueBadgeHTML() { return badgeHTML("blue"); }
@@ -1242,22 +1394,28 @@
     return null;
   }
 
-  // Un identifiant porte déjà un badge supérieur (diamant, or, bleu,
-  // vert ou argent) ? Le badge blanc ne compte pas : un identifiant
+  // Un identifiant porte déjà un badge supérieur (diamant, platine, or,
+  // bleu, vert, argent ou +) ? Le badge blanc ne compte pas : un identifiant
   // disponible porte le blanc par défaut, et c'est justement ce qu'on
   // veut pouvoir remplacer par un badge supérieur.
   function hasUpperBadge(handle) {
     var b = getBadgeForHandle(handle);
-    return b === "diamond" || b === "gold" || b === "blue" || b === "green" || b === "silver";
+    return b === "diamond" || b === "platinum" || b === "gold" || b === "blue" || b === "green" || b === "silver" || b === "plus";
   }
 
   // Badge d'un identifiant : "diamond" pour @SteveFame (créateur)
   // et pour tout compte relié à un produit de The Fame Corporation,
-  // "gold" pour une célébrité vérifiée (hors produits de Steve),
-  // "blue" pour un gouvernement, "green" pour une personne historique
-  // décédée, "silver" pour un utilisateur vérifié, "white" pour tout
-  // autre compte standard dont l'identifiant est disponible, null si
-  // l'identifiant est bloqué, réservé ou invalide.
+  // "platinum" pour un compte platine (34,99 $ / mois, visibilité
+  // accrue entre Or et Diamant), "blue" pour un gouvernement,
+  // "green" pour une personne historique décédée, "gold" pour une
+  // célébrité vérifiée (hors produits de Steve), "silver" pour un
+  // utilisateur vérifié, "plus" pour un compte + (4,99 $ / mois,
+  // visibilité au-dessus du blanc gratuit, en dessous de l'argent),
+  // "white" pour tout autre compte standard dont l'identifiant est
+  // disponible, null si l'identifiant est bloqué, réservé ou invalide.
+  // Priorité : le diamant (créateur / produits), le bleu et le vert
+  // (badges d'identité) priment sur le platine ; le platine prime sur
+  // l'or et l'argent ; l'argent prime sur le + ; le + prime sur le blanc.
   function getBadgeForHandle(handle) {
     if (typeof window !== "undefined" && window.XchanGeCreator &&
         typeof window.XchanGeCreator.isCreatorHandle === "function" &&
@@ -1271,8 +1429,10 @@
     if (isWorldOrganizationAccount(handle)) return "blue";
     if (isGovernmentAccount(handle)) return "blue";
     if (isHistoricalAccount(handle)) return "green";
+    if (isPlatinumAccount(handle)) return "platinum";
     if (isVerifiedCelebrity(handle)) return "gold";
     if (isVerifiedUser(handle)) return "silver";
+    if (isPlusAccount(handle)) return "plus";
     if (isStandardAccount(handle)) return "white";
     if (isAvailableHandle(handle)) return "white";
     return null;
@@ -1299,6 +1459,10 @@
       if (normalize(HISTORICAL_ACCOUNTS[j].name) === norm ||
           normalize(HISTORICAL_ACCOUNTS[j].handle) === norm) return "green";
     }
+    for (var pl = 0; pl < PLATINUM_ACCOUNTS.length; pl++) {
+      if (normalize(PLATINUM_ACCOUNTS[pl].name) === norm ||
+          normalize(PLATINUM_ACCOUNTS[pl].handle) === norm) return "platinum";
+    }
     for (var j = 0; j < VERIFIED_CELEBRITIES.length; j++) {
       if (normalize(VERIFIED_CELEBRITIES[j].name) === norm ||
           normalize(VERIFIED_CELEBRITIES[j].handle) === norm) return "gold";
@@ -1306,6 +1470,10 @@
     for (var k = 0; k < VERIFIED_USERS.length; k++) {
       if (normalize(VERIFIED_USERS[k].name) === norm ||
           normalize(VERIFIED_USERS[k].handle) === norm) return "silver";
+    }
+    for (var pu = 0; pu < PLUS_ACCOUNTS.length; pu++) {
+      if (normalize(PLUS_ACCOUNTS[pu].name) === norm ||
+          normalize(PLUS_ACCOUNTS[pu].handle) === norm) return "plus";
     }
     for (var s = 0; s < STANDARD_ACCOUNTS.length; s++) {
       if (normalize(STANDARD_ACCOUNTS[s].name) === norm ||
@@ -1357,8 +1525,10 @@
     pushAccounts(WORLD_ORGANIZATION_ACCOUNTS, "blue");
     pushAccounts(GOVERNMENT_ACCOUNTS, "blue");
     pushAccounts(HISTORICAL_ACCOUNTS, "green");
+    pushAccounts(PLATINUM_ACCOUNTS, "platinum");
     pushAccounts(VERIFIED_CELEBRITIES, "gold");
     pushAccounts(VERIFIED_USERS, "silver");
+    pushAccounts(PLUS_ACCOUNTS, "plus");
     pushAccounts(STANDARD_ACCOUNTS, "white");
     var walker = document.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */, null);
     var texts = [];
@@ -1597,6 +1767,8 @@
     VERIFIED_USERS_KEY: VERIFIED_USERS_KEY,
     badgeHTML: badgeHTML,
     diamondBadgeHTML: diamondBadgeHTML,
+    platinumBadgeHTML: platinumBadgeHTML,
+    plusBadgeHTML: plusBadgeHTML,
     goldBadgeHTML: goldBadgeHTML,
     silverBadgeHTML: silverBadgeHTML,
     blueBadgeHTML: blueBadgeHTML,
@@ -1632,6 +1804,14 @@
     isVerifiedUser: isVerifiedUser,
     addVerifiedUser: addVerifiedUser,
     getVerifiedUsers: getVerifiedUsers,
+    PLATINUM_ACCOUNTS_KEY: PLATINUM_ACCOUNTS_KEY,
+    isPlatinumAccount: isPlatinumAccount,
+    addPlatinumAccount: addPlatinumAccount,
+    getPlatinumAccounts: getPlatinumAccounts,
+    PLUS_ACCOUNTS_KEY: PLUS_ACCOUNTS_KEY,
+    isPlusAccount: isPlusAccount,
+    addPlusAccount: addPlusAccount,
+    getPlusAccounts: getPlusAccounts,
     isStandardAccount: isStandardAccount,
     addStandardAccount: addStandardAccount,
     getStandardAccounts: getStandardAccounts,
@@ -1650,6 +1830,8 @@
     document.addEventListener("DOMContentLoaded", function () {
       loadVerifiedUsers();
       loadVerifiedCelebrities();
+      loadPlatinumAccounts();
+      loadPlusAccounts();
       loadGovernmentAccounts();
       loadWorldOrganizationAccounts();
       loadHistoricalAccounts();

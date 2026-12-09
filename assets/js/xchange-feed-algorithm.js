@@ -1,4 +1,14 @@
-/* XchanGe — Algorithme du fil d'actualité par badge v1.4.1 (8 déc. 2026).
+/* XchanGe — Algorithme du fil d'actualité par badge v1.5.0 (8 déc. 2026).
+ *
+ * v1.5.0 — BADGES PLATINE (✪) ET + (Steve, 8 déc. 2026) :
+ *   Platine, 34,99 $ CA / mois, disponible pour tous : visibilité
+ *   accrue, entre Or et Diamant — abonnés + Pour vous et Tendances
+ *   pour tout le monde, poids 85 (Or 70, Diamant 100), classé
+ *   au-dessus de l'or dans chaque bloc. Badge +, 4,99 $ CA / mois,
+ *   le badge payant le moins cher : visibilité au-dessus du blanc
+ *   gratuit, en dessous de l'argent — poids 25 (Blanc 10, Argent 40),
+ *   Pour vous pour les non-abonnés seulement si récent (< 48 h) ou
+ *   partagé (engagement >= 10).
  *
  * v1.3.0 — DÉFILEMENT INFINI PAR BLOCS DE 25 (Steve, 8 déc. 2026) :
  *   le fil affiche d'abord les 25 posts les plus récents, classés
@@ -81,6 +91,9 @@
  * RÈGLES DE PORTÉE PAR BADGE (décidées par Steve, 7 déc. 2026) :
  *   Diamant ◆ (@SteveFame, créateur) : PARTOUT. Tous les fils, tous les
  *     utilisateurs, abonnés ou non — Pour vous, Abonnements, Tendances.
+ *   Platine ✪ (34,99 $ / mois, disponible pour tous) : ACCRUE. Tous
+ *     leurs abonnés, plus Pour vous et Tendances pour tout le monde,
+ *     classé au-dessus de l'or (poids 85, Or 70, Diamant 100).
  *   Or ★ (compagnies + célébrités vérifiées) : LARGE. Tous leurs abonnés,
  *     plus Pour vous et Tendances pour tout le monde (découverte).
  *   Bleu ⬢ (gouvernements) : LARGE INSTITUTIONNEL. Tous leurs abonnés +
@@ -93,6 +106,10 @@
  *   Argent ✦ (utilisateurs vérifiés) : ABONNÉS + DÉCOUVERTE LIMITÉE.
  *     Tous leurs abonnés ; Pour vous pour les non-abonnés seulement si
  *     le post est récent (< 24 h) ou déjà un peu partagé (engagement >= 5).
+ *   Badge + (4,99 $ / mois, le moins cher) : ABONNÉS + DÉCOUVERTE
+ *     RÉDUITE. Tous leurs abonnés ; Pour vous pour les non-abonnés
+ *     seulement si le post est récent (< 48 h) ou partagé
+ *     (engagement >= 10) — au-dessus du blanc, en dessous de l'argent.
  *   Blanc ○ (comptes standards) : ABONNÉS SEULEMENT. Leurs abonnés
  *     uniquement (Pour vous, Abonnements, profil). Percée possible :
  *     un post blanc entre dans Pour vous pour tout le monde seulement
@@ -130,7 +147,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.4.2";
+  var VERSION = "1.5.0";
 
   /* Défilement infini par blocs de 25 (Steve, 8 déc. 2026) : bloc 1 =
      les 25 posts éligibles les plus récents, bloc 2 = les 25 suivants
@@ -392,6 +409,17 @@
       pourVous: true, abonnements: true, tendances: true,
       discoveryNeedsEngagement: 0, discoveryMaxAgeHours: null
     },
+    platinum: {
+      key: "platinum", symbol: "✪",
+      labelFr: "Platine", labelEn: "Platinum",
+      weight: 85, boost: 2, maxPerTop10: 2,
+      discovery: "enhanced",
+      reachFr: "Accrue : tous leurs abonnés, plus Pour vous et Tendances pour tout le monde, classé au-dessus de l'or.",
+      reachEn: "Increased: all their followers, plus For you and Trending for everyone, ranked above Gold.",
+      followers: true, nonFollowers: true,
+      pourVous: true, abonnements: true, tendances: true,
+      discoveryNeedsEngagement: 0, discoveryMaxAgeHours: null
+    },
     blue: {
       key: "blue", symbol: "⬢",
       labelFr: "Gouvernement — Bleu", labelEn: "Government — Blue",
@@ -428,6 +456,18 @@
       discoveryNeedsEngagement: 5, discoveryMaxAgeHours: 24,
       tendancesNeedsEngagement: 5
     },
+    plus: {
+      key: "plus", symbol: "+",
+      labelFr: "Plus", labelEn: "Plus",
+      weight: 25, boost: 1, maxPerTop10: 2,
+      discovery: "plus",
+      reachFr: "Abonnés + découverte réduite : Pour vous pour les non-abonnés seulement si récent (< 48 h) ou partagé (engagement >= 10). Au-dessus du blanc, en dessous de l'argent.",
+      reachEn: "Followers + reduced discovery: For you for non-followers only if recent (< 48 h) or shared (engagement >= 10). Above white, below silver.",
+      followers: true, nonFollowers: false,
+      pourVous: true, abonnements: true, tendances: true,
+      discoveryNeedsEngagement: 10, discoveryMaxAgeHours: 48,
+      tendancesNeedsEngagement: 10
+    },
     white: {
       key: "white", symbol: "○",
       labelFr: "Standard", labelEn: "Standard",
@@ -446,7 +486,7 @@
   var MAX_AGE_DAYS_DISCOVERY = 7; /* hors Pour vous / Tendances après 7 jours */
   var MAX_CONSECUTIVE_SAME_AUTHOR = 2;
 
-  var VALID_BADGES = ["diamond", "gold", "blue", "green", "silver", "white"];
+  var VALID_BADGES = ["diamond", "platinum", "gold", "blue", "green", "silver", "plus", "white"];
   var VALID_TABS = ["pour-vous", "abonnements", "tendances"];
 
   function normalizeHandle(handle) {
@@ -642,7 +682,7 @@
     if (rule.tendances && eng >= trendNeed) inTendances = true;
     else if (!rule.tendances && eng >= trendNeed && trendNeed > 0) inTendances = true;
     if (badge === "blue" && eng < 10) inTendances = false;
-    if (badge === "diamond" || badge === "gold") inTendances = true;
+    if (badge === "diamond" || badge === "platinum" || badge === "gold") inTendances = true;
 
     return { badge: badge, pourVous: inPourVous, abonnements: inAbonnements,
       tendances: inTendances, discovery: discovery,
@@ -861,7 +901,7 @@
       followers: true,
       nonFollowersDiscovery: discovery,
       pourVous: true,
-      tendances: (badge === "diamond" || badge === "gold" || isNew) ? true : eng >= (rule.tendancesNeedsEngagement || 0),
+      tendances: (badge === "diamond" || badge === "platinum" || badge === "gold" || isNew) ? true : eng >= (rule.tendancesNeedsEngagement || 0),
       reachFr: isNew ? "Nouveau compte — visible partout gratuitement pendant le premier mois, puis algorithme régulier." : rule.reachFr,
       reachEn: isNew ? "New account — visible everywhere free during the first month, then the regular algorithm." : rule.reachEn
     };
