@@ -1,0 +1,1504 @@
+{
+  "site": "XchanGe",
+  "repo": "thefamecorporation/xchange",
+  "head": "30c59560cc9a5a7b5d282a92f394b44931b0fadc",
+  "generated": "2026-12-08",
+  "version": "1.0.0",
+  "regle": "chaud = Pages/R2 (affiche, compresse, dedup) ; froid = Drive (originaux, archives ZIP, sauvegardes)",
+  "totals": {
+    "hot": {
+      "files": 169,
+      "bytes": 7068057
+    },
+    "cold": {
+      "files": 0,
+      "bytes": 0
+    },
+    "duplicates": 8,
+    "wasteBytes": 141937
+  },
+  "hot": [
+    {
+      "path": "assets/img/xchange-badges-visibilite-reevalues-fr.jpg",
+      "sha": "035d9b0b085153c1eba4b75a781cf0c2a29bac80",
+      "size": 370966,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/xchange-badges-visibilite-reevalues-fr.jpg"
+    },
+    {
+      "path": "assets/img/xchange-badges-visibilite-reevalues-en.jpg",
+      "sha": "0602ce73f4d3c94552406a0987ffadb5befda906",
+      "size": 365738,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/xchange-badges-visibilite-reevalues-en.jpg"
+    },
+    {
+      "path": "profils.html",
+      "sha": "cbc3f08519e5f408c09efdfde684eb8e47c92989",
+      "size": 114428,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/profils.html"
+    },
+    {
+      "path": "assets/img/stevefame-profile.jpg",
+      "sha": "a86c4359e7651f43da1cf42293b44cc0e0106f17",
+      "size": 94430,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/stevefame-profile.jpg"
+    },
+    {
+      "path": "assets/js/xchange-profile-edit.js",
+      "sha": "179d933bc73f5c6cdc07fad97a8a624c9a2ff1dd",
+      "size": 85754,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-profile-edit.js"
+    },
+    {
+      "path": "assets/js/badges.js",
+      "sha": "cefc1c89a77912c7f8898ecce82e23307c66299e",
+      "size": 78184,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/badges.js"
+    },
+    {
+      "path": "assets/img/xchange-logo.webp",
+      "sha": "56c75bd5b4fd2d6cf98aefe620466e2402a5af17",
+      "size": 75906,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/xchange-logo.webp"
+    },
+    {
+      "path": "assets/img/ads/thefamecorporation/ad4.jpg",
+      "sha": "b489c2e67b1ce6e1407e17d7b5a19f72c5de2786",
+      "size": 75864,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/thefamecorporation/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/thefamecorporation/ad1.jpg",
+      "sha": "480fdb6527c276fa1c87c73774e62217b8fc29a8",
+      "size": 72901,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/thefamecorporation/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/business-ultimum/ad4.jpg",
+      "sha": "c939c6a5b0fba215c7675bf4ffdbee7f5a847940",
+      "size": 72615,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/business-ultimum/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/elpadredelacornus/ad4.jpg",
+      "sha": "34a82db2dd1beab03ceae8584902cda7df693b6c",
+      "size": 72393,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/elpadredelacornus/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/thefamecorporation/ad3.jpg",
+      "sha": "7f236d329f9f929ba2c469e8da17eb1e61b5d87f",
+      "size": 71507,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/thefamecorporation/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/elpadredelacornus/ad3.jpg",
+      "sha": "c3f4acaf2ffbde90177f4167c98c20c007b6a5a6",
+      "size": 68657,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/elpadredelacornus/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/bunkers-os-zeta/ad4.jpg",
+      "sha": "b4705ebfa01e20ef521b964c9dc9115f6aecc6fa",
+      "size": 66737,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/bunkers-os-zeta/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/thefamecorporation/ad2.jpg",
+      "sha": "0b444e91728b86564ff79ffe16ac098ddc54dd25",
+      "size": 66664,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/thefamecorporation/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/kingcognacbear/ad2.jpg",
+      "sha": "67cf8b2930f49d99e98f060ee3756a694a978682",
+      "size": 66537,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/kingcognacbear/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/kingcognacbear/ad3.jpg",
+      "sha": "7a17c47b24eba5bb13dec95ba4251b3d6047a950",
+      "size": 65774,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/kingcognacbear/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/business-ultimum/ad1.jpg",
+      "sha": "d70547ed80967ee88280304ac96020f44dd2805f",
+      "size": 65397,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/business-ultimum/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/elpadredelacornus/ad2.jpg",
+      "sha": "b52ba5f199d3dadded6ce161495db1cb6543498c",
+      "size": 65382,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/elpadredelacornus/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/marketpulse/ad4.jpg",
+      "sha": "508c8cf2d9ddaa09f083c4c0793f3e0bf40f6ac1",
+      "size": 65286,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/marketpulse/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/kingcognacbear/ad1.jpg",
+      "sha": "75bc1f22315a8aba45eb82d39ad8b1d2aaaffc82",
+      "size": 65257,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/kingcognacbear/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/elpadredelacornus/ad1.jpg",
+      "sha": "eb16f1097a3fd9cc4e12bd1289b3b6677e090d32",
+      "size": 65089,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/elpadredelacornus/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/kingcognacbear/ad4.jpg",
+      "sha": "626926983a732d00267719f547fe8f5095907b72",
+      "size": 65051,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/kingcognacbear/ad4.jpg"
+    },
+    {
+      "path": "assets/js/xchange-publier.js",
+      "sha": "133c2bede3e39958247a1548b4a311c87dd15027",
+      "size": 64644,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-publier.js"
+    },
+    {
+      "path": "assets/img/ads/bunkers-os-zeta/ad1.jpg",
+      "sha": "cc25f80e2ed635dfddbd3adfcd30b621fc0acc1e",
+      "size": 64474,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/bunkers-os-zeta/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/business-ultimum/ad3.jpg",
+      "sha": "9f74e0c5381fd82cc51f4eab4ab9742234ce817a",
+      "size": 64343,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/business-ultimum/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/marketpulse/ad2.jpg",
+      "sha": "52efe1e69fe6096f085ae8e598901f131f335def",
+      "size": 64049,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/marketpulse/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/r3rproduction/ad3.jpg",
+      "sha": "9f846b005754d1177025b479d99b08657b1fdb90",
+      "size": 63731,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/r3rproduction/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/famesoftware/ad1.jpg",
+      "sha": "1c6e3475aca9b96add99195e0e77dd37ea491a0e",
+      "size": 63619,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famesoftware/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/r3rproduction/ad4.jpg",
+      "sha": "486d1b7b5787be46725169411e8593eb09095778",
+      "size": 63147,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/r3rproduction/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/r3rproduction/ad1.jpg",
+      "sha": "a60a0415a4333a33ce12490324b9f894dfee152a",
+      "size": 62993,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/r3rproduction/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/business-ultimum/ad2.jpg",
+      "sha": "7e14b14c9cce07e404b366bc6e53aa265139b46c",
+      "size": 62823,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/business-ultimum/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/bunkers-os-zeta/ad3.jpg",
+      "sha": "b55a98c7fbe085e804f80c6af58d2778181564cf",
+      "size": 62773,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/bunkers-os-zeta/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/famesoftware/ad3.jpg",
+      "sha": "b790322725f6afbf6f5daea3cb09ce0aa12c11fb",
+      "size": 62707,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famesoftware/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/stevefame/ad1.jpg",
+      "sha": "f25dfc2f5c877e887e01835bf001e1ebe770402a",
+      "size": 62510,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/stevefame/ad1.jpg"
+    },
+    {
+      "path": "assets/img/og-partage-bilingue.jpg",
+      "sha": "824dce7ebeaba86a3a9c0681e17c25fb0f8acb32",
+      "size": 61467,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/og-partage-bilingue.jpg"
+    },
+    {
+      "path": "assets/img/ads/r3rproduction/ad2.jpg",
+      "sha": "f2248914754ef79b28fbd436df07b20c786c94e1",
+      "size": 61249,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/r3rproduction/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/omega-ai/ad2.jpg",
+      "sha": "43648afa59c6735e8ed02042d24f3f34ba0fe11f",
+      "size": 60943,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/omega-ai/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/omega-ai/ad4.jpg",
+      "sha": "84846c2a46158a0f567549a743a1593f95156617",
+      "size": 60649,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/omega-ai/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/stevefame/ad2.jpg",
+      "sha": "5ae59a8f104ad9d209cc96e2dafa636c5665ac5c",
+      "size": 60044,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/stevefame/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/stevefame/ad4.jpg",
+      "sha": "25373c658208b8acb53c8614b6acd9e3d146f946",
+      "size": 59775,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/stevefame/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/famesoftware/ad2.jpg",
+      "sha": "1eb47f8a15ea6dadcac6041902953388648c890c",
+      "size": 59703,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famesoftware/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/omega-ai/ad1.jpg",
+      "sha": "d41171e72a134637b4081426b906da104ad0ba8a",
+      "size": 59648,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/omega-ai/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/famestyle/ad4.jpg",
+      "sha": "5fd9a8aa2798d01a2864ddcc14b6ca045f956a6b",
+      "size": 59205,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famestyle/ad4.jpg"
+    },
+    {
+      "path": "assets/js/fame-pin.js",
+      "sha": "125fbf485f208114faf5956610a7c7c7c8ed8fa5",
+      "size": 59102,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-pin.js"
+    },
+    {
+      "path": "assets/img/ads/bunkers-os-zeta/ad2.jpg",
+      "sha": "deaa5c571ef9151572e2d535b8d39decde1b2196",
+      "size": 58738,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/bunkers-os-zeta/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/marketpulse/ad1.jpg",
+      "sha": "202765a16db64865ef7e016b848ff7a5533a3a21",
+      "size": 58475,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/marketpulse/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/famesoftware/ad4.jpg",
+      "sha": "ecf472b3c5877bdb49318e54defcc9896902d796",
+      "size": 58375,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famesoftware/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/relay/ad1.jpg",
+      "sha": "d23023b6236335657702e19feaaa7e9095429772",
+      "size": 58270,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/relay/ad1.jpg"
+    },
+    {
+      "path": "assets/js/handles-reserves.js",
+      "sha": "67a7a0d90ebb24741a81627daaee07b9c34bec0e",
+      "size": 58051,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/handles-reserves.js"
+    },
+    {
+      "path": "assets/img/ads/omega-ai/ad3.jpg",
+      "sha": "c8b8e30ed19c31597b331ef83028bf822ab293a9",
+      "size": 57833,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/omega-ai/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/relay/ad4.jpg",
+      "sha": "f4b051fdb04d538f40fa14341948769781c0271a",
+      "size": 57331,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/relay/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/thefamecorporation/ad5.jpg",
+      "sha": "e915a5c1d3129410f8413c8ca6142749823dc197",
+      "size": 57078,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/thefamecorporation/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/marketpulse/ad3.jpg",
+      "sha": "e90134defd013c824f1c0e88f6228db86c8c8dfd",
+      "size": 56481,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/marketpulse/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/chikas/ad4.jpg",
+      "sha": "77429634aca338c7ca4d5a43c20726ab0c1c7131",
+      "size": 55615,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/chikas/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/chikas/ad1.jpg",
+      "sha": "6c576ccc2bdc23f64282ed60243b5612a95e129a",
+      "size": 54666,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/chikas/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/stevefame/ad3.jpg",
+      "sha": "fc7db1a4aa40c2990b87843e55692833e1b0adf5",
+      "size": 54372,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/stevefame/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/famestyle/ad1.jpg",
+      "sha": "f11133efae60cfa4b5a8a0b1c057ac5ce257323a",
+      "size": 54062,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famestyle/ad1.jpg"
+    },
+    {
+      "path": "assets/js/xchange-ads.js",
+      "sha": "c40d15269faf44581a02ab6954b2fea64528ec52",
+      "size": 53465,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-ads.js"
+    },
+    {
+      "path": "assets/img/ads/chikas/ad3.jpg",
+      "sha": "ac6dd59df2bf4b3d2a29c9747737e52db67215b6",
+      "size": 52726,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/chikas/ad3.jpg"
+    },
+    {
+      "path": "assets/js/xchange-access-gate.js",
+      "sha": "feaf088a1f3c139d7a483064eaae617fae708203",
+      "size": 52680,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-access-gate.js"
+    },
+    {
+      "path": "assets/img/ads/chikas/ad2.jpg",
+      "sha": "156a4253b376b179d96f2ebcc25c15ce77e95224",
+      "size": 52579,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/chikas/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/relay/ad3.jpg",
+      "sha": "7553f7e6c894d3013c974926e2dd76b0099c12b9",
+      "size": 52510,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/relay/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/famestyle/ad3.jpg",
+      "sha": "bb893e7b92a101fc92c627138bbce8e702548cfb",
+      "size": 52323,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famestyle/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/stevefame/ad5.jpg",
+      "sha": "147bd639f981edf7d412e5af403667746a2caccb",
+      "size": 51735,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/stevefame/ad5.jpg"
+    },
+    {
+      "path": "assets/js/fame.js",
+      "sha": "288753628ea64b53fa8bfc357c73c8bb0e72cb0c",
+      "size": 51534,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame.js"
+    },
+    {
+      "path": "assets/img/ads/ftn/ad4.jpg",
+      "sha": "50fc7b25e466312fb1eff19d87ce482d7fa80a08",
+      "size": 51369,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/ftn/ad4.jpg"
+    },
+    {
+      "path": "assets/img/ads/marketpulse/ad5.jpg",
+      "sha": "957ff3aafb6baeed4d22c9fe1ef632e340bdf243",
+      "size": 51260,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/marketpulse/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/r3rproduction/ad5.jpg",
+      "sha": "5ba5755256540a9bdcdc0800662cdf4346640c2f",
+      "size": 51259,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/r3rproduction/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/famesoftware/ad5.jpg",
+      "sha": "9358142dd5bcad7b0c624f0bb1921256a51629c7",
+      "size": 51239,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famesoftware/ad5.jpg"
+    },
+    {
+      "path": "assets/css/xchange-pages.css",
+      "sha": "cdd72b2e1faca5eaa04880be0a1053526ce59981",
+      "size": 51028,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/css/xchange-pages.css"
+    },
+    {
+      "path": "assets/img/ads/famestyle/ad2.jpg",
+      "sha": "891e9c76ed9f7c383ae795f3c4a087f2eca7a604",
+      "size": 50680,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famestyle/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/kingcognacbear/ad5.jpg",
+      "sha": "43e2492033e6ac93034a0d4e1f4db3c8037b8dd9",
+      "size": 50601,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/kingcognacbear/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/bunkers-os-zeta/ad5.jpg",
+      "sha": "e38d70065f758e96047be3ea393ebd73d059f9c6",
+      "size": 49959,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/bunkers-os-zeta/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/ftn/ad3.jpg",
+      "sha": "0356164c421e3e2ba0ae922ab4b5258601487eb8",
+      "size": 49924,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/ftn/ad3.jpg"
+    },
+    {
+      "path": "assets/img/ads/elpadredelacornus/ad5.jpg",
+      "sha": "f93e7ebc59a33791b4e20581b514456afdc8773e",
+      "size": 49824,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/elpadredelacornus/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/business-ultimum/ad5.jpg",
+      "sha": "22edc9f395412cf7a0812a6e2400a2dde3a7f973",
+      "size": 49525,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/business-ultimum/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/ftn/ad1.jpg",
+      "sha": "60c343438c9e3eb4c6265984c951cef2e3a59b0b",
+      "size": 49066,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/ftn/ad1.jpg"
+    },
+    {
+      "path": "assets/img/ads/relay/ad2.jpg",
+      "sha": "77b6b59feb2b0ac519d53937fccefd8052da245f",
+      "size": 48497,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/relay/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/ftn/ad2.jpg",
+      "sha": "05b13a757c1c4a0fb5b82965585ebde8377dbb7b",
+      "size": 48456,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/ftn/ad2.jpg"
+    },
+    {
+      "path": "assets/img/ads/omega-ai/ad5.jpg",
+      "sha": "1231c388ee4ceee807aa481a28d6a7e8c9656a2d",
+      "size": 48151,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/omega-ai/ad5.jpg"
+    },
+    {
+      "path": "assets/js/xchange-feed-algorithm.js",
+      "sha": "a53a1eb4e8b11bc5ed98d84d0ee4b5fbd771e651",
+      "size": 47289,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-feed-algorithm.js"
+    },
+    {
+      "path": "assets/img/ads/relay/ad5.jpg",
+      "sha": "25ae8b1ba4696b82b2910d0adb905d7abe0e5020",
+      "size": 45748,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/relay/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/famestyle/ad5.jpg",
+      "sha": "e942de9060f94626609be12105d62d05a6e0ba08",
+      "size": 44343,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/famestyle/ad5.jpg"
+    },
+    {
+      "path": "assets/img/ads/chikas/ad5.jpg",
+      "sha": "ea3a17a8c3ee31e5f5288a2c09c4d8d651293c09",
+      "size": 43001,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/chikas/ad5.jpg"
+    },
+    {
+      "path": "assets/js/xchange-compression.js",
+      "sha": "e56284a6af9129952be91067128b13060928abd1",
+      "size": 39205,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-compression.js"
+    },
+    {
+      "path": "assets/js/xchange-messagerie.js",
+      "sha": "c9a0b368a2d29bb05853f53a2fcf65f0a6fbce51",
+      "size": 39166,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-messagerie.js"
+    },
+    {
+      "path": "assets/js/xchange-drive.js",
+      "sha": "67e18d2d06455badb32f2d1da4edd1c0ce1ec2e4",
+      "size": 37698,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-drive.js"
+    },
+    {
+      "path": "assets/img/ads/ftn/ad5.jpg",
+      "sha": "16eb8eaffa6e4e117ab43c0ae23b2bbf0862dad1",
+      "size": 37163,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/ads/ftn/ad5.jpg"
+    },
+    {
+      "path": "assets/js/xchange-indexeddb.js",
+      "sha": "c5c6eadd54f74bea92b981b998ab622fbd9051f2",
+      "size": 33383,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-indexeddb.js"
+    },
+    {
+      "path": "assets/data/ads-images.json",
+      "sha": "9a8ef1273214fa1c55f923b2ab41ea84623bc148",
+      "size": 32224,
+      "kind": "donnees",
+      "url": "https://thefamecorporation.github.io/xchange/assets/data/ads-images.json"
+    },
+    {
+      "path": "assets/js/xchange-triangulation.js",
+      "sha": "0085762ea38590926e2b7aff94c1462d590b176d",
+      "size": 32122,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-triangulation.js"
+    },
+    {
+      "path": "assets/css/fame.css",
+      "sha": "c3f14af085b290d1f9e4ac310fb6c81f66619de0",
+      "size": 31867,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/css/fame.css"
+    },
+    {
+      "path": "chiffres.html",
+      "sha": "aedc8d89fa4730f3338ba69fae931f3efb431631",
+      "size": 30998,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/chiffres.html"
+    },
+    {
+      "path": "statistiques.html",
+      "sha": "b11b149409e8e73b5c59700466d295f34b580418",
+      "size": 30496,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/statistiques.html"
+    },
+    {
+      "path": "tarifs.html",
+      "sha": "b75facb34407b0abd5850fb585554f6e0ffdb5e6",
+      "size": 29685,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/tarifs.html"
+    },
+    {
+      "path": "assets/js/fame-compiled-data-e2ee.js",
+      "sha": "dd84bf7b0ab837cb77b8d687438c83e959ecefbd",
+      "size": 28759,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-compiled-data-e2ee.js"
+    },
+    {
+      "path": "switch.html",
+      "sha": "cdcfa95c09202cfb22ec2bc66b6ca76788adfbb1",
+      "size": 28697,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/switch.html"
+    },
+    {
+      "path": "assets/js/xchange-switch.js",
+      "sha": "56fec532fa29ad529dd1f46f307088845073adf1",
+      "size": 28584,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-switch.js"
+    },
+    {
+      "path": "assets/js/fame-zip.js",
+      "sha": "2a8e2dbefa09d84e5bf10c1e7303e69a02b0ee2d",
+      "size": 25105,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-zip.js"
+    },
+    {
+      "path": "messagerie.html",
+      "sha": "654c91b4dbd3e81da9d24f61e93a284af145f2e0",
+      "size": 24556,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/messagerie.html"
+    },
+    {
+      "path": "portails.html",
+      "sha": "6d784fcd3d202011a5240ed62d9bb82b10b3b0f7",
+      "size": 24180,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/portails.html"
+    },
+    {
+      "path": "stories.html",
+      "sha": "2137982502180cff2c6eebc692be54704832158e",
+      "size": 22921,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/stories.html"
+    },
+    {
+      "path": "evenements.html",
+      "sha": "8d011a122972968dac55e342cc6313787caa6b4f",
+      "size": 22761,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/evenements.html"
+    },
+    {
+      "path": "fil.html",
+      "sha": "17c6ae0017654c7f8084311fd3a21bb13e9d54d8",
+      "size": 22733,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/fil.html"
+    },
+    {
+      "path": "groupes.html",
+      "sha": "a91d5aa0a6d2514f76c756f9965a0b1c312092bb",
+      "size": 22717,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/groupes.html"
+    },
+    {
+      "path": "publicites.html",
+      "sha": "9ab6152483e7840edd352df748a5ffc20c3ed90a",
+      "size": 22717,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/publicites.html"
+    },
+    {
+      "path": "pages.html",
+      "sha": "b51d74e38960f0f46ff7a7baea26d14c57fa07bb",
+      "size": 22696,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/pages.html"
+    },
+    {
+      "path": "tests/test-xchange-zip.js",
+      "sha": "7f03a32a01bc99173a09d97a39141fd24aecdab1",
+      "size": 21653,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-zip.js"
+    },
+    {
+      "path": "assets/js/xchange-support.js",
+      "sha": "ec1e1b52dcc9d53b5c37411eec24c5adbf402ec1",
+      "size": 21127,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-support.js"
+    },
+    {
+      "path": "assets/js/fame-trusted-device.js",
+      "sha": "0fc4ec8ad7f29df1a21635181950a79b51db565e",
+      "size": 20826,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-trusted-device.js"
+    },
+    {
+      "path": "tests/test-xchange-indexeddb.js",
+      "sha": "5fb875fbdedbff84e94cd3eeb5e6de02189734de",
+      "size": 20406,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-indexeddb.js"
+    },
+    {
+      "path": "assets/js/xchange-stories.js",
+      "sha": "99c1026faf9d1ded5d5cc6e091c6150419a12a3a",
+      "size": 20381,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-stories.js"
+    },
+    {
+      "path": "assets/js/omega-assistant.js",
+      "sha": "0b9c645b15c106558cf19b6114c4cbfbace54c8a",
+      "size": 20373,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/omega-assistant.js"
+    },
+    {
+      "path": "tests/test-xchange-triangulation.js",
+      "sha": "b28ad44e3489f06035248afb12f904a2e2907df4",
+      "size": 19752,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-triangulation.js"
+    },
+    {
+      "path": "assets/js/xchange-statistiques.js",
+      "sha": "ed6ff020f3ee8a014f678416fc179116094eb2d6",
+      "size": 18655,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-statistiques.js"
+    },
+    {
+      "path": "assets/js/fame-privacy-lockdown.js",
+      "sha": "8883f13e53b5ce6abb4df8c26e450b6dd3643684",
+      "size": 18307,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-privacy-lockdown.js"
+    },
+    {
+      "path": "assets/js/fame-visitors.js",
+      "sha": "ab542c614ca1bcd2a2ebf739456eb5a8fc8b269e",
+      "size": 17859,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-visitors.js"
+    },
+    {
+      "path": "assets/js/fame-autogestion/routeur-v2.js",
+      "sha": "400d0f205d800ed28ae0154c5ebf44db17fcd198",
+      "size": 16780,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-autogestion/routeur-v2.js"
+    },
+    {
+      "path": "assets/js/xchange-e2ee.js",
+      "sha": "b1848e10953550194504c643d9d305c31a4fd4e0",
+      "size": 16000,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-e2ee.js"
+    },
+    {
+      "path": "assets/js/xchange-ticker.js",
+      "sha": "2c37efe67b91b1425b6583d062b9ea0a89786029",
+      "size": 15574,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-ticker.js"
+    },
+    {
+      "path": "tests/test-xchange-drive-100go.js",
+      "sha": "2dce7c8421dc0426ce183cbf311fb06feddd5274",
+      "size": 15269,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-drive-100go.js"
+    },
+    {
+      "path": "assets/js/xchange-login-form.js",
+      "sha": "ed0679df5973ad948fa16a1abd5d39c14ba2c691",
+      "size": 15200,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-login-form.js"
+    },
+    {
+      "path": "assets/js/xchange-embeds.js",
+      "sha": "c1699a9ff3386ce62978d6bdd887c5ea084bde14",
+      "size": 14514,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-embeds.js"
+    },
+    {
+      "path": "assets/js/fame-ultra-nano-store.js",
+      "sha": "4c31d92fca1e0c0ee8a33541805329e03eea4287",
+      "size": 14320,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-ultra-nano-store.js"
+    },
+    {
+      "path": "docs/SPEC-serveur-stockage-r2-drive.md",
+      "sha": "ad96a46c79530162acbb8ee00daeb5e98532cb68",
+      "size": 14052,
+      "kind": "autre",
+      "url": "https://thefamecorporation.github.io/xchange/docs/SPEC-serveur-stockage-r2-drive.md"
+    },
+    {
+      "path": "assets/js/xchange-chiffres.js",
+      "sha": "5b195e1112a96dd8d50899cb000d5914a80409ab",
+      "size": 14001,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-chiffres.js"
+    },
+    {
+      "path": "assets/js/xchange-link-previews.js",
+      "sha": "8108c44658c31c98ede8c017d3b8831ec7a8afeb",
+      "size": 13766,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-link-previews.js"
+    },
+    {
+      "path": "ages.html",
+      "sha": "ff756ad42008627998a5f0514d699b8f7a3bc26a",
+      "size": 13563,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/ages.html"
+    },
+    {
+      "path": "docs/SPEC-serveur-triangulation-r2-drive-b2.md",
+      "sha": "fbdfedc5cc1ff7f26930e5686e627085f882faeb",
+      "size": 13374,
+      "kind": "autre",
+      "url": "https://thefamecorporation.github.io/xchange/docs/SPEC-serveur-triangulation-r2-drive-b2.md"
+    },
+    {
+      "path": "assets/js/xchange-search.js",
+      "sha": "8e73a7dd3fcad32842a04ab4c07c4e25d7e7a033",
+      "size": 13125,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-search.js"
+    },
+    {
+      "path": "assets/js/fame-autogestion/file-taches.js",
+      "sha": "77e6ccd9cf1f6a8e97bed864ed88ba5ba361d541",
+      "size": 12382,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-autogestion/file-taches.js"
+    },
+    {
+      "path": "tests/test-xchange-badges-platine-plus.js",
+      "sha": "0fd1e398137029e48635dc8b2df7552d91c49b99",
+      "size": 12059,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-badges-platine-plus.js"
+    },
+    {
+      "path": "assets/js/creator-account.js",
+      "sha": "24c5da7122eab8bfadd7a3d0a54816bc0fa6205a",
+      "size": 11475,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/creator-account.js"
+    },
+    {
+      "path": "assets/js/fame-portails-applications.js",
+      "sha": "ea771df2d5912cf838f658eb6d2abfbaf7735e53",
+      "size": 11216,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-portails-applications.js"
+    },
+    {
+      "path": "tests/test-xchange-compression.js",
+      "sha": "1856cb3d24359c612f6cb018f1c509c9388d56e7",
+      "size": 11114,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-compression.js"
+    },
+    {
+      "path": "assets/js/fame-assistant-gratuit.js",
+      "sha": "b0d362d05668dac7112623ce707bd439a1f3a52c",
+      "size": 10850,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-assistant-gratuit.js"
+    },
+    {
+      "path": "assets/js/fame-autogestion/assistants-gratuits.js",
+      "sha": "b0d362d05668dac7112623ce707bd439a1f3a52c",
+      "size": 10850,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-autogestion/assistants-gratuits.js"
+    },
+    {
+      "path": "tests/test-xchange-rappeurs-us.js",
+      "sha": "0889fec857973c94fc3e22e0c3beda1e64d2024d",
+      "size": 10772,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-rappeurs-us.js"
+    },
+    {
+      "path": "tests/test-xchange-drive.js",
+      "sha": "671114196dc913f026a16155525e233c64f37d19",
+      "size": 10715,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-drive.js"
+    },
+    {
+      "path": "assets/js/xchange-storage.js",
+      "sha": "e1dd1dabf65b8a5acb2224c0b4dd8053223b6950",
+      "size": 10450,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-storage.js"
+    },
+    {
+      "path": "tests/test-xchange-janieclermont.js",
+      "sha": "0661216cb64cedea03796002250144695fa5c3fe",
+      "size": 10095,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-janieclermont.js"
+    },
+    {
+      "path": "assets/js/fame-cache.js",
+      "sha": "affd40fb471d4a032013bc371ae05d4d3c4e3e6d",
+      "size": 9711,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-cache.js"
+    },
+    {
+      "path": "tests/test-xchange-comptes-support.js",
+      "sha": "e99f39400dc34e1190b21276384a26d6c2ff286f",
+      "size": 9431,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-comptes-support.js"
+    },
+    {
+      "path": "assets/js/xchange-ages.js",
+      "sha": "cce16717027e2cacf90148c0987d00a08c763b3e",
+      "size": 9331,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-ages.js"
+    },
+    {
+      "path": "assets/js/xchange-profiles.js",
+      "sha": "c61444da4e0c18aca9536c7d93a59cd7500f3d1d",
+      "size": 9175,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-profiles.js"
+    },
+    {
+      "path": "tests/test-xchange-verification-email.js",
+      "sha": "bb126f17a9f0c10466ed35ac1f04b8061703f611",
+      "size": 8564,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-verification-email.js"
+    },
+    {
+      "path": "tests/test-xchange-revendication-identifiant.js",
+      "sha": "dea1328b48a66204e38599eacff22a8a1d023b0a",
+      "size": 8452,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-revendication-identifiant.js"
+    },
+    {
+      "path": "assets/js/xchange-server.js",
+      "sha": "62f82964a4fc908d75d86eea97b6aaf60788fff8",
+      "size": 7914,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-server.js"
+    },
+    {
+      "path": "assets/css/xchange-mobile.css",
+      "sha": "fd66b4f425545516189353f6baaeff6fb2ec1044",
+      "size": 7879,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/css/xchange-mobile.css"
+    },
+    {
+      "path": "index.html",
+      "sha": "3af2d9f82e07e7b56809c8da3625c2c049a17715",
+      "size": 6698,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/index.html"
+    },
+    {
+      "path": "tests/test-xchange-reverification-pseudonymes.js",
+      "sha": "b751b39c243b9ef2780ce0f7d5076145b94d4947",
+      "size": 6456,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-reverification-pseudonymes.js"
+    },
+    {
+      "path": "assets/js/fame-autogestion/omega-conducteur.js",
+      "sha": "3cbb1b62bee9e40ed600dfafd1bb11bc2b38ac91",
+      "size": 6448,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-autogestion/omega-conducteur.js"
+    },
+    {
+      "path": "docs/CAPACITE-100GO-XCHANGE.md",
+      "sha": "55d1e744ebdd2570ff0ca5f37cb3c11d9f417df1",
+      "size": 6258,
+      "kind": "autre",
+      "url": "https://thefamecorporation.github.io/xchange/docs/CAPACITE-100GO-XCHANGE.md"
+    },
+    {
+      "path": "tests/test-xchange-droit-createur.js",
+      "sha": "6cabfb0a562c8b410f8674b3fb4377843120f072",
+      "size": 6163,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-droit-createur.js"
+    },
+    {
+      "path": "assets/js/xchange-bienvenue.js",
+      "sha": "689ce927826df3039149a935d0ce680d70390e64",
+      "size": 5739,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-bienvenue.js"
+    },
+    {
+      "path": "tests/test-xchange-cfou-uqtr.js",
+      "sha": "50bbe23bb44756e4e4d1a966b1272b4e2435d9c5",
+      "size": 5239,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-cfou-uqtr.js"
+    },
+    {
+      "path": "assets/js/fame-autogestion/calibration.js",
+      "sha": "a6c23933d232bd5be04f0572fbe146cf849c058c",
+      "size": 5215,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/fame-autogestion/calibration.js"
+    },
+    {
+      "path": "assets/js/xchange-auto-translate.js",
+      "sha": "7b2940b013f6e660929a6b6424eae398bf05dfc2",
+      "size": 4293,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-auto-translate.js"
+    },
+    {
+      "path": "tests/test-xchange-nirvana-metallica.js",
+      "sha": "b3ed193b02bb5d7833a7746865e53ad4a6016559",
+      "size": 4280,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-nirvana-metallica.js"
+    },
+    {
+      "path": "tests/test-xchange-danielroy-danroy.js",
+      "sha": "b2618821037f5fdc21be4a2062615d8a1318e018",
+      "size": 3996,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-danielroy-danroy.js"
+    },
+    {
+      "path": "assets/js/xchange-mobile-nav.js",
+      "sha": "1843c8b244c18cf7e3411f6482ceecaefca267ff",
+      "size": 3932,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/assets/js/xchange-mobile-nav.js"
+    },
+    {
+      "path": "tests/test-xchange-kardashian-jenner.js",
+      "sha": "d9f4069ad5df1870c307c1cef475b2dac3bb222e",
+      "size": 3842,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-kardashian-jenner.js"
+    },
+    {
+      "path": "tests/test-xchange-eva-jessica-vrod-riley.js",
+      "sha": "2f3697b8a5c08b32ab7187578ccb13841d96f953",
+      "size": 3685,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-eva-jessica-vrod-riley.js"
+    },
+    {
+      "path": "tests/test-xchange-ivankatrump.js",
+      "sha": "280d49237c8e942b7627dd72a3d87c23e734b66d",
+      "size": 3579,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-ivankatrump.js"
+    },
+    {
+      "path": "tests/test-xchange-youtube-spotify.js",
+      "sha": "f5298fd25ed413bbe3bce0310ad85626b73d757d",
+      "size": 3412,
+      "kind": "code",
+      "url": "https://thefamecorporation.github.io/xchange/tests/test-xchange-youtube-spotify.js"
+    },
+    {
+      "path": "apercu-badges-xg.html",
+      "sha": "b58874263bcc39abf2ed5657be133ce359992f10",
+      "size": 3344,
+      "kind": "page",
+      "url": "https://thefamecorporation.github.io/xchange/apercu-badges-xg.html"
+    },
+    {
+      "path": "assets/data/creator-account.json",
+      "sha": "f92a1e22a41e8658d5a649e0672c85329316abb1",
+      "size": 1778,
+      "kind": "donnees",
+      "url": "https://thefamecorporation.github.io/xchange/assets/data/creator-account.json"
+    },
+    {
+      "path": "assets/img/flag-quebec.svg",
+      "sha": "f2ee0bdba632adf6a47d8643b288548bde28fbe5",
+      "size": 1722,
+      "kind": "media",
+      "url": "https://thefamecorporation.github.io/xchange/assets/img/flag-quebec.svg"
+    }
+  ],
+  "cold": [],
+  "duplicates": [
+    {
+      "sha": "ab542c614ca1bcd2a2ebf739456eb5a8fc8b269e",
+      "size": 17859,
+      "keep": {
+        "site": "Bunkers OS Zeta",
+        "path": "assets/js/fame-visitors.js"
+      },
+      "remove": [
+        {
+          "site": "OMEGA AI",
+          "path": "assets/js/fame-visitors.js"
+        },
+        {
+          "site": "XchanGe",
+          "path": "assets/js/fame-visitors.js"
+        },
+        {
+          "site": "Relay",
+          "path": "assets/js/fame-visitors.js"
+        },
+        {
+          "site": "MarketPulse",
+          "path": "assets/js/fame-visitors.js"
+        },
+        {
+          "site": "Business Ultimum",
+          "path": "assets/js/fame-visitors.js"
+        },
+        {
+          "site": "WB1",
+          "path": "assets/js/fame-visitors.js"
+        },
+        {
+          "site": "Fame Software",
+          "path": "assets/js/fame-visitors.js"
+        },
+        {
+          "site": "The Fame Corporation",
+          "path": "assets/js/fame-visitors.js"
+        },
+        {
+          "site": "R3R Production",
+          "path": "assets/js/fame-visitors.js"
+        }
+      ]
+    },
+    {
+      "sha": "4c31d92fca1e0c0ee8a33541805329e03eea4287",
+      "size": 14320,
+      "keep": {
+        "site": "Bunkers OS Zeta",
+        "path": "assets/js/fame-ultra-nano-store.js"
+      },
+      "remove": [
+        {
+          "site": "OMEGA AI",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        },
+        {
+          "site": "XchanGe",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        },
+        {
+          "site": "Relay",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        },
+        {
+          "site": "MarketPulse",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        },
+        {
+          "site": "Business Ultimum",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        },
+        {
+          "site": "WB1",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        },
+        {
+          "site": "Fame Software",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        },
+        {
+          "site": "The Fame Corporation",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        },
+        {
+          "site": "R3R Production",
+          "path": "assets/js/fame-ultra-nano-store.js"
+        }
+      ]
+    },
+    {
+      "sha": "b0d362d05668dac7112623ce707bd439a1f3a52c",
+      "size": 10850,
+      "keep": {
+        "site": "Bunkers OS Zeta",
+        "path": "assets/js/fame-assistant-gratuit.js"
+      },
+      "remove": [
+        {
+          "site": "OMEGA AI",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        },
+        {
+          "site": "OMEGA AI",
+          "path": "assets/js/fame-autogestion/assistants-gratuits.js"
+        },
+        {
+          "site": "XchanGe",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        },
+        {
+          "site": "XchanGe",
+          "path": "assets/js/fame-autogestion/assistants-gratuits.js"
+        },
+        {
+          "site": "Relay",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        },
+        {
+          "site": "MarketPulse",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        },
+        {
+          "site": "Business Ultimum",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        },
+        {
+          "site": "WB1",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        },
+        {
+          "site": "Fame Software",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        },
+        {
+          "site": "The Fame Corporation",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        },
+        {
+          "site": "R3R Production",
+          "path": "assets/js/fame-assistant-gratuit.js"
+        }
+      ]
+    },
+    {
+      "sha": "0b9c645b15c106558cf19b6114c4cbfbace54c8a",
+      "size": 20373,
+      "keep": {
+        "site": "Bunkers OS Zeta",
+        "path": "assets/omega-assistant.js"
+      },
+      "remove": [
+        {
+          "site": "XchanGe",
+          "path": "assets/js/omega-assistant.js"
+        },
+        {
+          "site": "Relay",
+          "path": "assets/omega-assistant.js"
+        },
+        {
+          "site": "MarketPulse",
+          "path": "assets/omega-assistant.js"
+        },
+        {
+          "site": "Business Ultimum",
+          "path": "assets/omega-assistant.js"
+        },
+        {
+          "site": "WB1",
+          "path": "assets/omega-assistant.js"
+        }
+      ]
+    },
+    {
+      "sha": "ea771df2d5912cf838f658eb6d2abfbaf7735e53",
+      "size": 11216,
+      "keep": {
+        "site": "Bunkers OS Zeta",
+        "path": "assets/js/fame-portails-applications.js"
+      },
+      "remove": [
+        {
+          "site": "OMEGA AI",
+          "path": "assets/js/fame-portails-applications.js"
+        },
+        {
+          "site": "XchanGe",
+          "path": "assets/js/fame-portails-applications.js"
+        },
+        {
+          "site": "Relay",
+          "path": "assets/js/fame-portails-applications.js"
+        },
+        {
+          "site": "MarketPulse",
+          "path": "assets/js/fame-portails-applications.js"
+        },
+        {
+          "site": "Business Ultimum",
+          "path": "assets/js/fame-portails-applications.js"
+        },
+        {
+          "site": "WB1",
+          "path": "assets/js/fame-portails-applications.js"
+        },
+        {
+          "site": "Fame Software",
+          "path": "assets/js/fame-portails-applications.js"
+        },
+        {
+          "site": "The Fame Corporation",
+          "path": "assets/js/fame-portails-applications.js"
+        },
+        {
+          "site": "R3R Production",
+          "path": "assets/js/fame-portails-applications.js"
+        }
+      ]
+    },
+    {
+      "sha": "affd40fb471d4a032013bc371ae05d4d3c4e3e6d",
+      "size": 9711,
+      "keep": {
+        "site": "Bunkers OS Zeta",
+        "path": "assets/fame-cache.js"
+      },
+      "remove": [
+        {
+          "site": "OMEGA AI",
+          "path": "assets/fame-cache.js"
+        },
+        {
+          "site": "XchanGe",
+          "path": "assets/js/fame-cache.js"
+        },
+        {
+          "site": "Relay",
+          "path": "assets/fame-cache.js"
+        },
+        {
+          "site": "MarketPulse",
+          "path": "assets/fame-cache.js"
+        },
+        {
+          "site": "Business Ultimum",
+          "path": "assets/fame-cache.js"
+        },
+        {
+          "site": "WB1",
+          "path": "assets/fame-cache.js"
+        },
+        {
+          "site": "Fame Software",
+          "path": "assets/fame-cache.js"
+        },
+        {
+          "site": "The Fame Corporation",
+          "path": "assets/fame-cache.js"
+        },
+        {
+          "site": "R3R Production",
+          "path": "assets/fame-cache.js"
+        }
+      ]
+    },
+    {
+      "sha": "2a8e2dbefa09d84e5bf10c1e7303e69a02b0ee2d",
+      "size": 25105,
+      "keep": {
+        "site": "OMEGA AI",
+        "path": "assets/js/fame-zip.js"
+      },
+      "remove": [
+        {
+          "site": "XchanGe",
+          "path": "assets/js/fame-zip.js"
+        }
+      ]
+    },
+    {
+      "sha": "7f03a32a01bc99173a09d97a39141fd24aecdab1",
+      "size": 21653,
+      "keep": {
+        "site": "OMEGA AI",
+        "path": "docs/omega-drive/tests/test-omega-zip.js"
+      },
+      "remove": [
+        {
+          "site": "XchanGe",
+          "path": "tests/test-xchange-zip.js"
+        }
+      ]
+    }
+  ]
+}
