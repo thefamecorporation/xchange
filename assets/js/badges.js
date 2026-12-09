@@ -986,6 +986,46 @@ normalize(STANDARD_ACCOUNTS[s].handle) === norm) return "white";
 if (norm.length >= 3 && isAvailableHandle(name)) return "white";
 return null;
 }
+/* Echappe une chaine pour une RegExp (recherche d'identifiant). */
+function escapeRegExp(s) {
+return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+/* Recherche une mention "@identifiant" dans un texte et renvoie
+{ key, handle } (badge + identifiant canonique), ou null.
+Regle badges (9 dec. 2026, Steve) : seuls les identifiants @ sont
+testes — jamais les noms d'affichage. L'ordre de priorite est le
+meme que l'ancien code (Steve, produits, entreprises, organisations,
+gouvernements, historiques, celebrites, utilisateurs, standards). */
+function matchHandleBadge(text) {
+var t = String(text || "");
+if (/@SteveFame/i.test(t)) return { key: "diamond", handle: "@SteveFame" };
+for (var sp = 0; sp < STEVE_PRODUCTS.length; sp++) {
+var prod = STEVE_PRODUCTS[sp];
+if (new RegExp(escapeRegExp("@" + prod.handle), "i").test(t)) return { key: "diamond", handle: "@" + prod.handle };
+}
+for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
+if (new RegExp(escapeRegExp(COMPANY_ACCOUNTS[i].handle), "i").test(t)) return { key: "diamond", handle: COMPANY_ACCOUNTS[i].handle };
+}
+for (var w = 0; w < WORLD_ORGANIZATION_ACCOUNTS.length; w++) {
+if (new RegExp(escapeRegExp(WORLD_ORGANIZATION_ACCOUNTS[w].handle), "i").test(t)) return { key: "blue", handle: WORLD_ORGANIZATION_ACCOUNTS[w].handle };
+}
+for (var h = 0; h < GOVERNMENT_ACCOUNTS.length; h++) {
+if (new RegExp(escapeRegExp(GOVERNMENT_ACCOUNTS[h].handle), "i").test(t)) return { key: "blue", handle: GOVERNMENT_ACCOUNTS[h].handle };
+}
+for (var hh = 0; hh < HISTORICAL_ACCOUNTS.length; hh++) {
+if (new RegExp(escapeRegExp(HISTORICAL_ACCOUNTS[hh].handle), "i").test(t)) return { key: "green", handle: HISTORICAL_ACCOUNTS[hh].handle };
+}
+for (var j = 0; j < VERIFIED_CELEBRITIES.length; j++) {
+if (new RegExp(escapeRegExp(VERIFIED_CELEBRITIES[j].handle), "i").test(t)) return { key: "gold", handle: VERIFIED_CELEBRITIES[j].handle };
+}
+for (var k = 0; k < VERIFIED_USERS.length; k++) {
+if (new RegExp(escapeRegExp(VERIFIED_USERS[k].handle), "i").test(t)) return { key: "silver", handle: VERIFIED_USERS[k].handle };
+}
+for (var u = 0; u < STANDARD_ACCOUNTS.length; u++) {
+if (new RegExp(escapeRegExp(STANDARD_ACCOUNTS[u].handle), "i").test(t)) return { key: "white", handle: STANDARD_ACCOUNTS[u].handle };
+}
+return null;
+}
 function addBadges(root) {
 if (typeof document === "undefined" || !root) return 0;
 var added = 0;
@@ -995,94 +1035,22 @@ var node;
 while ((node = walker.nextNode())) texts.push(node);
 texts.forEach(function (textNode) {
 var text = textNode.nodeValue || "";
-/* Profil (8 déc. 2026, Steve) : aucun badge à côté du nom ni de
-l'identifiant sur le profil — ni dans l'en-tête, ni dans les
-infos. Le badge reste sur les posts et les mentions. */
+/* Profil (8 dec. 2026, Steve) : ce marcheur ne touche pas aux
+cartes de profil (.profile-hero-card) — le module de profil
+(xchange-profile-edit.js) remplit l'emplacement dedie
+.profile-badge-slot, a cote de l'identifiant @, jamais a cote du
+nom (regle badges, 9 dec. 2026). */
 var parent0 = textNode.parentNode;
 if (parent0 && parent0.closest && parent0.closest(".profile-hero-card")) return;
-var badgeKey = null;
-if (text.indexOf("@SteveFame") !== -1 || text.indexOf("Steve Fame") !== -1) {
-badgeKey = "diamond";
-} else {
-for (var sp = 0; sp < STEVE_PRODUCTS.length; sp++) {
-var prod = STEVE_PRODUCTS[sp];
-if (text.toLowerCase().indexOf("@" + prod.handle) !== -1 || text.indexOf(prod.name) !== -1) {
-badgeKey = "diamond";
-break;
-}
-}
-if (badgeKey) {
-} else {
-for (var i = 0; i < COMPANY_ACCOUNTS.length; i++) {
-var c = COMPANY_ACCOUNTS[i];
-if (text.indexOf(c.handle) !== -1 || text.indexOf(c.name) !== -1) {
-badgeKey = "diamond";
-break;
-}
-}
-if (!badgeKey) {
-for (var w = 0; w < WORLD_ORGANIZATION_ACCOUNTS.length; w++) {
-var orgAcc = WORLD_ORGANIZATION_ACCOUNTS[w];
-if (text.indexOf(orgAcc.handle) !== -1 ||
-(orgAcc.name && text.indexOf(orgAcc.name) !== -1)) {
-badgeKey = "blue";
-break;
-}
-}
-}
-if (!badgeKey) {
-for (var h = 0; h < GOVERNMENT_ACCOUNTS.length; h++) {
-var gov = GOVERNMENT_ACCOUNTS[h];
-if (text.indexOf(gov.handle) !== -1 ||
-(gov.name && text.indexOf(gov.name) !== -1)) {
-badgeKey = "blue";
-break;
-}
-}
-}
-if (!badgeKey) {
-for (var hh = 0; hh < HISTORICAL_ACCOUNTS.length; hh++) {
-var hist = HISTORICAL_ACCOUNTS[hh];
-if (text.indexOf(hist.handle) !== -1 ||
-(hist.name && text.indexOf(hist.name) !== -1)) {
-badgeKey = "green";
-break;
-}
-}
-}
-if (!badgeKey) {
-for (var j = 0; j < VERIFIED_CELEBRITIES.length; j++) {
-var celeb = VERIFIED_CELEBRITIES[j];
-if (text.indexOf(celeb.handle) !== -1 ||
-(celeb.name && text.indexOf(celeb.name) !== -1)) {
-badgeKey = "gold";
-break;
-}
-}
-}
-if (!badgeKey) {
-for (var k = 0; k < VERIFIED_USERS.length; k++) {
-var user = VERIFIED_USERS[k];
-if (text.indexOf(user.handle) !== -1 ||
-(user.name && text.indexOf(user.name) !== -1)) {
-badgeKey = "silver";
-break;
-}
-}
-}
-if (!badgeKey) {
-for (var u = 0; u < STANDARD_ACCOUNTS.length; u++) {
-var acc = STANDARD_ACCOUNTS[u];
-if (text.indexOf(acc.handle) !== -1 ||
-(acc.name && text.indexOf(acc.name) !== -1)) {
-badgeKey = "white";
-break;
-}
-}
-}
-}
-}
-if (!badgeKey) return;
+/* Regle badges (9 dec. 2026, Steve) : la pastille ne s'affiche
+JAMAIS a cote du nom d'affichage — SEULEMENT a cote de
+l'identifiant @. Ce marcheur ne reagit donc qu'aux mentions
+"@identifiant" (insensible a la casse) ; un nom seul ne recoit
+aucune pastille. La pastille est inseree juste apres l'identifiant
+mentionne (decoupage du noeud texte), pas en fin de noeud. */
+var match = matchHandleBadge(text);
+if (!match) return;
+var badgeKey = match.key;
 var parent = textNode.parentNode;
 if (!parent) return;
 var cls = BADGES[badgeKey].cssClass;
@@ -1091,7 +1059,14 @@ var span = document.createElement("span");
 span.innerHTML = badgeHTML(badgeKey);
 var badge = span.firstChild;
 if (badge) {
+var re = new RegExp(escapeRegExp(match.handle), "i");
+var m = re.exec(text);
+if (m && typeof textNode.splitText === "function") {
+var after = textNode.splitText(m.index + m[0].length);
+parent.insertBefore(badge, after);
+} else {
 parent.insertBefore(badge, textNode.nextSibling);
+}
 added++;
 }
 });
@@ -1137,10 +1112,13 @@ if (histList && !histList.querySelector("[data-verified-item]")) {
 HISTORICAL_ACCOUNTS.forEach(function (acc) {
 var li = document.createElement("li");
 li.setAttribute("data-verified-item", "green");
-li.textContent = acc.handle + " — " + acc.name + " ";
+/* Regle badges (9 dec. 2026, Steve) : pastille apres
+l'identifiant @, jamais apres le nom. */
+li.textContent = acc.handle + " ";
 var span = document.createElement("span");
 span.innerHTML = greenBadgeHTML();
 if (span.firstChild) li.appendChild(span.firstChild);
+li.appendChild(document.createTextNode(" — " + acc.name));
 histList.appendChild(li);
 });
 }

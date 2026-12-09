@@ -1,348 +1,237 @@
-/* XchanGe — lecteurs embarqués YouTube + Spotify dans les posts v1.0.0
-   (8 déc. 2026, Steve : les liens YouTube et Spotify doivent s'écouter
-   directement dans les posts, sans quitter XchanGe).
-   v1.1.0 (8 déc. 2026, Steve) : EXTRAITS SPOTIFY — l'utilisateur
-   choisit une chanson Spotify et la met en extrait dans son post ou
-   sa story (bouton « 🎵 Extrait Spotify » du compositeur, champ
-   d'extrait du compositeur de story). L'extrait, c'est le lecteur
-   Spotify de la piste : aperçu de 30 s pour un visiteur sans compte
-   Spotify, piste entière pour un compte Spotify connecté — c'est la
-   règle de Spotify, pas de XchanGe. AUCUNE LIMITE DE LONGUEUR
-   imposée par XchanGe sur l'extrait choisi (ordre de Steve, 8 déc.
-   2026) : n'importe quelle piste, de n'importe quelle durée.
-   Un lien YouTube ou Spotify collé dans le texte d'un post devient un
-   lecteur embarqué sous le texte ; les entrées média de type "youtube"
-   ou "spotify" (posts serveur à venir) sont rendues pareil.
-   Sécurité : seuls les identifiants valides sont acceptés (YouTube :
-   11 caractères [A-Za-z0-9_-] ; Spotify : 22 caractères [A-Za-z0-9],
-   type parmi track/album/playlist/episode/show/artist). Tout le reste
-   est ignoré — aucune URL arbitraire ne peut devenir une iframe, aucun
-   HTML du texte n'est jamais interprété (le texte est toujours échappé).
-   Domaines des iframes : youtube-nocookie.com (YouTube, sans cookies
-   de suivi) et open.spotify.com/embed (Spotify). Aucune autre origine.
-   Lecture : pas de lecture automatique — l'utilisateur appuie sur
-   Lecture dans le lecteur embarqué. Aucun appel réseau par ce module
-   (les iframes chargent leur lecteur chez YouTube / Spotify).
-   Local seulement comme le reste des posts : aucune donnée envoyée. */
+/* ==========================================================================
+   XchanGe — Lecteurs vidéo YouTube intégrés dans les posts (v1.0.0,
+   9 déc. 2026, Steve).
+   Quand un post contient un lien YouTube, la vidéo s'affiche DIRECTEMENT
+   dans le post (lecteur intégré) et le lien URL brut ne doit PLUS
+   apparaître dans le texte du post.
+   Branchement : `fame.js` (fil) et `xchange-profile-edit.js` (profils)
+   appellent déjà `window.XchanGeEmbeds.renderPostText(texte)` et
+   `window.XchanGeEmbeds.embedsHtmlForPost(post)` quand le module est
+   présent ; sans lui, les liens restent des liens cliquables (repli
+   existant, rien n'est perdu). Ce fichier est le module manquant.
+   Sources d'un lecteur, par ordre :
+     1. Serveur : `post.videoId` + `post.provider === "youtube"`.
+     2. Média du post : entrée `{ type: "youtube", videoId }` ou
+        `{ type: "youtube", src: "<url youtube>" }`.
+     3. Texte du post : URL YouTube brute (repli côté client, posts
+        existants inclus) — l'URL est alors retirée du texte affiché.
+   Formats supportés : youtube.com/watch?v=ID, youtu.be/ID,
+   youtube.com/shorts/ID, youtube.com/embed/ID (et youtube-nocookie.com),
+   avec paramètres (t=, start=, list=).
+   Sécurité : seuls les domaines officiels sont acceptés (youtube.com,
+   www.youtube.com, youtu.be, youtube-nocookie.com,
+   www.youtube-nocookie.com) ; le videoId doit faire exactement 11
+   caractères ([A-Za-z0-9_-]{11}) ; tout le reste du texte est échappé
+   (jamais de innerHTML avec du contenu non fiable — l'iframe n'est
+   construite qu'à partir d'un ID validé). Aucun autoplay : la vidéo ne
+   démarre que si l'utilisateur appuie sur lecture. Intégration via
+   youtube-nocookie.com (confidentialité).
+   Exposé via `window.XchanGeEmbeds` (+ `module.exports` pour les tests).
+   ========================================================================== */
 (function () {
   "use strict";
 
-  var YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
-  var SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
-  var SPOTIFY_KINDS = ["track", "album", "playlist", "episode", "show", "artist"];
-  var MAX_EMBEDS_PER_POST = 4;
+  var VERSION = "1.0.0";
+  var VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  var PLAYLIST_ID_RE = /^[A-Za-z0-9_-]{6,}$/;
+  var ALLOWED_HOSTS = {
+    "youtube.com": true,
+    "www.youtube.com": true,
+    "youtu.be": true,
+    "youtube-nocookie.com": true,
+    "www.youtube-nocookie.com": true
+  };
+  var URL_CANDIDATE_RE = /https?:\/\/[^\s<>"']+/g;
+  var TRAILING_PUNCT_RE = /[.,;:!?)\]}'"]+$/;
 
   function esc(s) {
     return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
-  /* Ponctuation finale collée par l'utilisateur (point, virgule,
-     parenthèse) : elle ne fait pas partie du lien. */
-  function trimUrl(raw) {
-    var u = String(raw || "").replace(/[)\]}.,;:!?]+$/, "");
-    return u;
+  function isValidVideoId(id) {
+    return typeof id === "string" && VIDEO_ID_RE.test(id);
   }
-  function parseQuery(qs) {
-    var out = {};
-    if (!qs) return out;
-    qs.split("&").forEach(function (pair) {
-      var i = pair.indexOf("=");
-      if (i === -1) return;
-      try {
-        out[decodeURIComponent(pair.slice(0, i))] =
-          decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " "));
-      } catch (e) { /* paramètre illisible : on ignore */ }
-    });
-    return out;
-  }
-  /* "1m30s", "90s", "90" -> secondes (démarrage YouTube). */
-  function parseStart(v) {
-    if (v == null || v === "") return 0;
-    var s = String(v).trim();
-    var m = /^(\d+)h(\d+)m(\d+)s$/.exec(s) ||
-      /^(\d+)m(\d+)s$/.exec(s) || /^(\d+)s$/.exec(s) || /^(\d+)$/.exec(s);
-    if (!m) return 0;
-    var parts = m.slice(1).map(function (x) { return parseInt(x, 10) || 0; });
-    var total = 0;
-    if (parts.length === 3) total = parts[0] * 3600 + parts[1] * 60 + parts[2];
-    else if (parts.length === 2) total = parts[0] * 60 + parts[1];
-    else total = parts[0];
-    return total > 0 ? total : 0;
-  }
-  function splitUrl(raw) {
-    var u = trimUrl(raw);
-    var hash = u.indexOf("#");
-    if (hash !== -1) u = u.slice(0, hash);
-    var q = u.indexOf("?");
-    return { base: q === -1 ? u : u.slice(0, q), query: q === -1 ? "" : u.slice(q + 1) };
+  function isValidPlaylistId(id) {
+    return typeof id === "string" && PLAYLIST_ID_RE.test(id);
   }
 
-  /* --- YouTube --- */
+  /* "90" / "90s" / "1m30s" / "1h2m3s" -> secondes (entier >= 0), sinon null. */
+  function parseTimeParam(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return null;
+    var m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(s);
+    if (!m || (m[1] === undefined && m[2] === undefined && m[3] === undefined)) return null;
+    var total = (m[1] ? parseInt(m[1], 10) * 3600 : 0) +
+      (m[2] ? parseInt(m[2], 10) * 60 : 0) +
+      (m[3] ? parseInt(m[3], 10) : 0);
+    return total >= 0 ? total : null;
+  }
+  function parseStartParam(v) {
+    if (v == null || v === "") return null;
+    var n = parseInt(String(v), 10);
+    if (!isNaN(n) && String(n) === String(v).trim()) return n >= 0 ? n : null;
+    return parseTimeParam(v);
+  }
+
+  /* Découpe une URL candidate : enlève la ponctuation finale qui fait
+     partie de la phrase, pas du lien ("...youtu.be/ID." / "(...ID)"). */
+  function cleanCandidate(raw) {
+    return String(raw || "").replace(TRAILING_PUNCT_RE, "");
+  }
+
+  /* Analyse une URL YouTube. Retourne { id, start, list } ou null.
+     `start` : secondes (t= / start=) ; `list` : id de playlist (list=). */
   function parseYouTubeUrl(raw) {
-    var u = trimUrl(raw);
-    if (!/^https?:\/\//i.test(u)) return null;
-    var parts = splitUrl(u);
-    var q = parseQuery(parts.query);
-    var host = "";
-    var path = "";
-    var m = /^https?:\/\/([^\/]+)(\/.*)?$/i.exec(parts.base);
-    if (!m) return null;
-    host = m[1].toLowerCase().replace(/^www\./, "");
-    path = m[2] || "";
-    var id = "";
-    var start = parseStart(q.t || q.start || "");
+    var cleaned = cleanCandidate(raw);
+    if (!cleaned) return null;
+    var u = null;
+    try {
+      if (typeof URL !== "undefined") u = new URL(cleaned);
+    } catch (e) { u = null; }
+    if (!u) {
+      /* Repli sans URL (très vieux navigateur) : analyse par regex. */
+      var m = /^https?:\/\/([^\/?#]+)(\/[^?#]*)?(?:\?([^#]*))?/.exec(cleaned);
+      if (!m) return null;
+      u = {
+        hostname: m[1] || "",
+        pathname: m[2] || "/",
+        searchParams: { get: function (k) {
+          var q = m[3] || "";
+          var mm = new RegExp("(?:^|&)" + k + "=([^&]*)").exec(q);
+          return mm ? decodeURIComponent(mm[1].replace(/\+/g, " ")) : null;
+        } }
+      };
+    }
+    var host = String(u.hostname || "").toLowerCase();
+    if (!ALLOWED_HOSTS[host]) return null;
+    var path = String(u.pathname || "");
+    var seg = path.split("/").filter(function (s) { return s !== ""; });
+    var id = null;
+    var start = parseStartParam(u.searchParams.get("t") || u.searchParams.get("start"));
+    var list = u.searchParams.get("list");
     if (host === "youtu.be") {
-      id = path.replace(/^\//, "").split("/")[0];
-    } else if (host === "youtube.com" || host === "m.youtube.com" ||
-               host === "music.youtube.com") {
-      if (path === "/watch" || path.indexOf("/watch") === 0) {
-        id = q.v || "";
-      } else {
-        var seg = path.split("/").filter(Boolean);
-        if (seg.length >= 2 &&
-            (seg[0] === "embed" || seg[0] === "shorts" ||
-             seg[0] === "live" || seg[0] === "v")) {
-          id = seg[1];
-        }
-      }
+      id = seg[0] || null;
+    } else if (seg[0] === "watch") {
+      id = u.searchParams.get("v");
+    } else if (seg[0] === "shorts" || seg[0] === "embed" || seg[0] === "live") {
+      id = seg[1] || null;
     } else {
       return null;
     }
-    if (!YOUTUBE_ID.test(id)) return null;
-    return { provider: "youtube", kind: "video", id: id, start: start };
-  }
-  function youtubeEmbedUrl(e) {
-    var url = "https://www.youtube-nocookie.com/embed/" + e.id + "?rel=0";
-    if (e.start) url += "&start=" + e.start;
-    return url;
+    if (!isValidVideoId(id)) return null;
+    if (start !== null && (isNaN(start) || start < 0)) start = null;
+    if (!isValidPlaylistId(list)) list = null;
+    return { id: id, start: start, list: list };
   }
 
-  /* --- Spotify --- */
-  function parseSpotifyUrl(raw) {
-    var u = trimUrl(raw);
-    var m = /^spotify:([a-z]+):([A-Za-z0-9]+)$/i.exec(u);
-    if (m) {
-      var kind = m[1].toLowerCase();
-      if (SPOTIFY_KINDS.indexOf(kind) === -1) return null;
-      if (!SPOTIFY_ID.test(m[2])) return null;
-      return { provider: "spotify", kind: kind, id: m[2], start: 0 };
-    }
-    if (!/^https?:\/\//i.test(u)) return null;
-    var parts = splitUrl(u);
-    var hostm = /^https?:\/\/([^\/]+)(\/.*)?$/i.exec(parts.base);
-    if (!hostm) return null;
-    if (hostm[1].toLowerCase().replace(/^www\./, "") !== "open.spotify.com") return null;
-    var seg = (hostm[2] || "").split("/").filter(Boolean);
-    if (seg.length < 2) return null;
-    if (seg[0] === "embed") seg = seg.slice(1);
-    if (seg.length < 2) return null;
-    var k = seg[0].toLowerCase();
-    if (SPOTIFY_KINDS.indexOf(k) === -1) return null;
-    if (!SPOTIFY_ID.test(seg[1])) return null;
-    return { provider: "spotify", kind: k, id: seg[1], start: 0 };
-  }
-  function spotifyEmbedUrl(e) {
-    return "https://open.spotify.com/embed/" + e.kind + "/" + e.id +
-      "?utm_source=generator&theme=0";
-  }
-  /* Hauteur Spotify : piste / épisode compact (152), album / liste /
-     émission / artiste complet (352). */
-
-  /* --- Extraits Spotify (v1.1.0, 8 déc. 2026, Steve) ---
-     Un extrait, c'est une CHANSON (piste) Spotify choisie par
-     l'utilisateur : lien « Partager → Copier le lien de la chanson »,
-     URI spotify:track:…, ou identifiant brut de 22 caractères.
-     Seul le type "track" est accepté : un album ou une liste n'est
-     pas un extrait de chanson. AUCUNE LIMITE DE LONGUEUR : la durée
-     de la piste ne joue aucun rôle (ordre de Steve, 8 déc. 2026).
-     Le lecteur embarqué joue l'aperçu de 30 s pour un visiteur sans
-     compte Spotify, la piste entière pour un compte connecté. */
-  function parseSpotifyExcerpt(raw) {
-    var s = parseSpotifyUrl(String(raw == null ? "" : raw).trim());
-    if (s && s.provider === "spotify" && s.kind === "track") {
-      return { provider: "spotify", kind: "track", id: s.id, start: 0, excerpt: true };
-    }
-    /* Identifiant brut de piste (22 caractères), collé tel quel. */
-    var bare = String(raw == null ? "" : raw).trim();
-    if (SPOTIFY_ID.test(bare)) {
-      return { provider: "spotify", kind: "track", id: bare, start: 0, excerpt: true };
-    }
-    return null;
-  }
-  /* Entrée média d'un extrait : { type: "spotify-excerpt",
-     src: "<lien / URI / identifiant>" } — ou un média "spotify"
-     de type track marqué excerpt: true. */
-  function excerptFromMedia(m) {
-    if (!m) return null;
-    var type = String(m.type || "").toLowerCase();
-    var src = String(m.src || m.url || m.id || "");
-    if (!src) return null;
-    if (type === "spotify-excerpt") return parseSpotifyExcerpt(src);
-    if (type === "spotify" && m.excerpt === true) return parseSpotifyExcerpt(src);
-    return null;
-  }
-  /* Lecteur d'extrait : le même lecteur Spotify compact (152 px),
-     précédé d'une étiquette « Extrait Spotify · 30 s » (aperçu pour
-     un visiteur sans compte ; piste entière si compte connecté). */
-  function excerptHtml(e) {
-    if (!e || e.provider !== "spotify" || e.kind !== "track") return "";
-    return "<div class='post-embed post-embed-spotify spotify-excerpt'>" +
-      "<p class='spotify-excerpt-label'>🎵 Extrait Spotify · Spotify excerpt — 30 s</p>" +
-      "<iframe class='post-embed-frame' src='" + esc(spotifyEmbedUrl(e)) +
-      "' title='Spotify' width='100%' height='152' frameborder='0' loading='lazy' " +
-      "allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' " +
-      "allowfullscreen></iframe></div>";
-  }
-  /* Premier extrait Spotify d'un post (entrées média), ou null. */
-  function excerptForPost(p) {
-    var media = (p && Array.isArray(p.media)) ? p.media : [];
-    for (var i = 0; i < media.length; i++) {
-      var e = excerptFromMedia(media[i]);
-      if (e) return e;
-    }
-    return null;
-  }
-  function spotifyHeight(e) {
-    return (e.kind === "track" || e.kind === "episode") ? 152 : 352;
-  }
-
-  function parseEmbedUrl(raw) {
-    return parseYouTubeUrl(raw) || parseSpotifyUrl(raw);
-  }
-  function embedKey(e) {
-    return e.provider + ":" + e.kind + ":" + e.id;
-  }
-  /* Tous les liens embarquables d'un texte, dédupliqués, dans l'ordre,
-     plafonnés à 4 par post. */
-  function extractEmbeds(text) {
-    var found = [];
-    var seen = {};
-    if (!text) return found;
-    var re = /(https?:\/\/[^\s<>"']+|spotify:[a-z]+:[A-Za-z0-9]+)/gi;
-    var m;
-    while ((m = re.exec(String(text))) !== null) {
-      var e = parseEmbedUrl(m[0]);
-      if (!e) continue;
-      var k = embedKey(e);
-      if (seen[k]) continue;
-      seen[k] = true;
-      found.push(e);
-      if (found.length >= MAX_EMBEDS_PER_POST) break;
-    }
-    return found;
-  }
-  function embedHtml(e) {
-    if (e && e.excerpt) return excerptHtml(e);
-    if (e.provider === "youtube") {
-      return "<div class='post-embed post-embed-youtube'>" +
-        "<iframe class='post-embed-frame' src='" + esc(youtubeEmbedUrl(e)) +
-        "' title='YouTube' loading='lazy' referrerpolicy='strict-origin-when-cross-origin' " +
-        "allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' " +
-        "allowfullscreen></iframe></div>";
-    }
-    if (e.provider === "spotify") {
-      return "<div class='post-embed post-embed-spotify'>" +
-        "<iframe class='post-embed-frame' src='" + esc(spotifyEmbedUrl(e)) +
-        "' title='Spotify' width='100%' height='" + spotifyHeight(e) +
-        "' frameborder='0' loading='lazy' " +
-        "allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' " +
-        "allowfullscreen></iframe></div>";
-    }
-    return "";
-  }
-  /* Entrée média d'un post (type "youtube" / "spotify", src = lien ou
-     identifiant) -> embed, ou null si invalide. */
-  function embedFromMedia(m) {
-    if (!m) return null;
-    var type = String(m.type || "").toLowerCase();
-    var src = String(m.src || m.url || m.videoId || m.id || "");
-    if (!src) return null;
-    if (type === "youtube") {
-      var y = parseEmbedUrl(src);
-      if (y && y.provider === "youtube") return y;
-      if (YOUTUBE_ID.test(src)) return { provider: "youtube", kind: "video", id: src, start: 0 };
-      return null;
-    }
-    if (type === "spotify") {
-      var s = parseEmbedUrl(src);
-      if (s && s.provider === "spotify") return s;
-      return null;
-    }
-    if (type === "spotify-excerpt") return excerptFromMedia(m);
-    return null;
-  }
-  /* Tous les embeds d'un post : entrées média + liens dans le texte,
-     dédupliqués, plafonnés à 4. */
-  function embedsForPost(p) {
+  /* Toutes les vidéos YouTube trouvées dans un texte, dans l'ordre
+     d'apparition : [{ id, start, list, url }]. */
+  function extractYouTubeLinks(text) {
     var out = [];
     var seen = {};
-    function add(e) {
-      if (!e) return;
-      var k = embedKey(e);
-      if (seen[k]) return;
-      seen[k] = true;
-      out.push(e);
-    }
-    var media = (p && Array.isArray(p.media)) ? p.media : [];
-    media.forEach(function (m) { add(embedFromMedia(m)); });
-    extractEmbeds(p && p.text ? p.text : "").forEach(add);
-    return out.slice(0, MAX_EMBEDS_PER_POST);
+    String(text == null ? "" : text).replace(URL_CANDIDATE_RE, function (raw) {
+      var parsed = parseYouTubeUrl(raw);
+      if (parsed && !seen[parsed.id]) {
+        seen[parsed.id] = true;
+        out.push({ id: parsed.id, start: parsed.start, list: parsed.list, url: cleanCandidate(raw) });
+      }
+      return raw;
+    });
+    return out;
   }
-  function embedsHtmlForPost(p) {
-    var list = embedsForPost(p);
-    if (!list.length) return "";
-    return "<div class='post-embeds'>" +
-      list.map(embedHtml).join("") + "</div>";
+  function extractYouTubeId(text) {
+    var links = extractYouTubeLinks(text);
+    return links.length ? links[0].id : null;
   }
-  /* Texte du post en HTML sûr (v1.2.0, 8 déc. 2026, Steve : TOUS
-     les liens postés doivent s'ouvrir — pas seulement YouTube /
-     Spotify) : le texte est échappé, et TOUS les liens http(s)
-     valides deviennent des liens cliquables. Les liens YouTube /
-     Spotify gardent leur lecteur embarqué ; les autres liens portent
-     data-external-link (la visionneuse de xchange-link-previews.js
-     les ouvre dans XchanGe quand c'est possible) et affichent une
-     carte d'aperçu sous le post. Les URI spotify:… restent
-     cliquables comme avant. */
+
+  /* URL d'intégration (youtube-nocookie, sans autoplay). */
+  function embedUrl(id, opts) {
+    var q = [];
+    if (opts && opts.start !== null && opts.start !== undefined && opts.start > 0) q.push("start=" + opts.start);
+    if (opts && opts.list) q.push("list=" + encodeURIComponent(opts.list));
+    return "https://www.youtube-nocookie.com/embed/" + id + (q.length ? "?" + q.join("&") : "");
+  }
+  function embedHtml(id, opts) {
+    if (!isValidVideoId(id)) return "";
+    var src = embedUrl(id, opts || {});
+    return '<div class="post-youtube-embed" style="position:relative;width:100%;max-width:640px;aspect-ratio:16/9;margin:8px 0">' +
+      '<iframe class="post-youtube-frame" src="' + esc(src) + '" title="Vidéo YouTube" loading="lazy" ' +
+      'style="position:absolute;inset:0;width:100%;height:100%;border:0" ' +
+      'allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+      'allowfullscreen></iframe></div>';
+  }
+
+  /* Texte du post, prêt à afficher : le texte est échappé, chaque URL
+     YouTube est RETIRÉE du texte et remplacée par son lecteur intégré
+     (placé après le texte). Sans lien YouTube : texte échappé seul. */
   function renderPostText(text) {
     var raw = String(text == null ? "" : text);
-    var re = /(https?:\/\/[^\s<>"']+|spotify:[a-z]+:[A-Za-z0-9]+)/gi;
-    var html = "";
-    var last = 0;
-    var m;
-    while ((m = re.exec(raw)) !== null) {
-      var e = parseEmbedUrl(m[0]);
-      var url = trimUrl(m[0]);
-      if (!e && !/^https?:\/\//i.test(url)) continue;
-      html += esc(raw.slice(last, m.index));
-      var extra = e ? "" : " data-external-link";
-      html += "<a class='post-link' href='" + esc(url) + "'" + extra +
-        " target='_blank' rel='noopener noreferrer'>" + esc(url) + "</a>";
-      last = m.index + m[0].length;
+    var links = extractYouTubeLinks(raw);
+    if (!links.length) return esc(raw);
+    var display = raw;
+    links.forEach(function (l) {
+      /* Retire TOUTES les occurrences de l'URL (même vidéo collée 2 fois). */
+      display = display.split(l.url).join("");
+    });
+    /* Nettoie les espaces / ponctuation laissés par le retrait
+       ("Regarde ." -> "Regarde."). */
+    display = display.replace(/[ \t]{2,}/g, " ").replace(/\s+([.,;:!?])/g, "$1").replace(/\n{3,}/g, "\n\n").trim();
+    var embeds = links.map(function (l) { return embedHtml(l.id, l); }).join("");
+    return esc(display) + embeds;
+  }
+
+  /* Lecteurs pour un post complet : videoId serveur (provider youtube)
+     + entrées média de type youtube (videoId ou src). Les vidéos déjà
+     présentes dans le texte du post sont ignorées ici (rendues par
+     renderPostText) pour ne jamais afficher deux fois la même vidéo. */
+  function embedsHtmlForPost(post) {
+    var p = post || {};
+    var ids = [];
+    var seen = {};
+    function add(id, start, list) {
+      if (isValidVideoId(id) && !seen[id]) {
+        seen[id] = true;
+        ids.push({ id: id, start: start || null, list: list || null });
+      }
     }
-    html += esc(raw.slice(last));
-    return html;
+    var inText = {};
+    extractYouTubeLinks(p.text).forEach(function (l) { inText[l.id] = true; });
+    if (String(p.provider || "").toLowerCase() === "youtube") add(p.videoId);
+    var media = Array.isArray(p.media) ? p.media : [];
+    media.forEach(function (m) {
+      if (!m) return;
+      var ty = String(m.type || "").toLowerCase();
+      if (ty === "youtube") {
+        if (m.videoId) add(m.videoId);
+        else if (m.src) { var parsed = parseYouTubeUrl(m.src); if (parsed) add(parsed.id, parsed.start, parsed.list); }
+      } else if (m.src) {
+        /* Média sans type youtube mais dont la source EST une URL
+           YouTube (donnée existante) : même traitement. */
+        var parsed2 = parseYouTubeUrl(m.src);
+        if (parsed2) add(parsed2.id, parsed2.start, parsed2.list);
+      }
+    });
+    return ids.filter(function (e) { return !inText[e.id]; })
+      .map(function (e) { return embedHtml(e.id, e); }).join("");
   }
 
   var api = {
-    version: "1.2.0",
-    maxEmbedsPerPost: MAX_EMBEDS_PER_POST,
+    VERSION: VERSION,
+    isValidVideoId: isValidVideoId,
+    parseTimeParam: parseTimeParam,
     parseYouTubeUrl: parseYouTubeUrl,
-    parseSpotifyUrl: parseSpotifyUrl,
-    parseEmbedUrl: parseEmbedUrl,
-    parseSpotifyExcerpt: parseSpotifyExcerpt,
-    excerptFromMedia: excerptFromMedia,
-    excerptForPost: excerptForPost,
-    excerptHtml: excerptHtml,
-    extractEmbeds: extractEmbeds,
-    embedFromMedia: embedFromMedia,
-    embedsForPost: embedsForPost,
-    embedsHtmlForPost: embedsHtmlForPost,
+    extractYouTubeId: extractYouTubeId,
+    extractYouTubeLinks: extractYouTubeLinks,
+    embedUrl: embedUrl,
     embedHtml: embedHtml,
     renderPostText: renderPostText,
-    youtubeEmbedUrl: youtubeEmbedUrl,
-    spotifyEmbedUrl: spotifyEmbedUrl
+    embedsHtmlForPost: embedsHtmlForPost
   };
-  if (typeof window !== "undefined") window.XchanGeEmbeds = api;
+
   if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof window !== "undefined") window.XchanGeEmbeds = api;
 })();
