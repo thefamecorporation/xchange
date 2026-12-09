@@ -1,8 +1,17 @@
 /* ==========================================================================
-   XchanGe — Google Drive en option v1.2.0 (8 déc. 2026, Steve)
-   L'utilisateur peut connecter SON compte Google Drive : les originaux
-   de ses photos/vidéos sont aussi copiés dans un dossier « XchanGe »
-   de son Drive, et XchanGe ne garde que le lien (id Drive + lien).
+   XchanGe — Google Drive en option v1.3.0 (8 déc. 2026, Steve)
+   L'utilisateur peut connecter SON compte Google Drive : les versions
+   RÉDUITES (compressées) de ses photos/vidéos sont aussi copiées dans
+   un dossier « XchanGe » de son Drive, et XchanGe ne garde que le lien
+   (id Drive + lien).
+   v1.3.0 (8 déc. 2026, Steve) : NOUVELLE RÈGLE — l'original n'est
+   JAMAIS envoyé, ni sur XchanGe ni sur Google Drive. Avant, Drive
+   gardait l'original ; cette règle est REMPLACÉE : seul le fichier
+   COMPRESSÉ part vers Drive (uploadCompressed / backupCompressed —
+   xchange-publier.js leur passe le blob réduit, jamais l'original).
+   uploadOriginal / backupOriginal restent exportés comme alias
+   historiques : ils envoient le blob qu'on leur donne — l'appelant
+   doit désormais leur passer la version réduite, jamais l'original.
    - Compte Google Drive désigné pour XchanGe : 4tedybear@gmail.com
      (Steve, 8 déc. 2026). L'authentification Google pré-remplit ce
      compte (login_hint) : Steve se connecte avec ce compte-là, et
@@ -31,14 +40,15 @@
      compression (XchanGeCompression si chargé, sinon l'original est
      zippé tel quel), puis ZIP ; le gain s'affiche avant l'envoi
      (uploadZip / prepareZipUpload) et le ZIP se décompresse à la
-     récupération (downloadZip). Les originaux d'une publication
+     récupération (downloadZip). Les versions réduites d'une publication
      peuvent partir en un seul ZIP (backupOriginalsZip, arrière-plan,
-     jamais bloquant). Seul le ZIP compressé part sur Drive.
+     jamais bloquant — nom historique, le ZIP ne contient que les
+     versions réduites). Seul le ZIP compressé part sur Drive.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
   var SERVER = "https://fame-server.thastevefame.workers.dev";
   var CONFIG_URL = SERVER + "/api/xchange/drive/config";
   var GIS_URL = "https://accounts.google.com/gsi/client";
@@ -233,7 +243,11 @@
       });
   }
 
-  /* --- Copie d'un original dans le Drive de l'utilisateur. --- */
+  /* --- Envoi d'un fichier dans le Drive de l'utilisateur.
+     v1.3.0 (Steve) : l'appelant doit passer la VERSION COMPRESSÉE
+     (uploadCompressed / backupCompressed) — l'original n'est jamais
+     envoyé, ni sur XchanGe ni sur Drive. uploadOriginal reste un
+     alias historique : il envoie le blob reçu, quel qu'il soit. --- */
   function uploadOriginal(file, meta) {
     if (!file) return Promise.resolve({ ok: false, reason: "fichier-vide" });
     if (!isConnected()) return Promise.resolve({ ok: false, reason: "drive-non-connecte" });
@@ -267,10 +281,19 @@
     }).then(function (res) { if (!res.ok) throw new Error("drive-" + res.status); return res.json(); })
       .then(function (data) {
         recordBackup({ id: data.id, name: data.name, link: data.webViewLink,
-          kind: (meta && meta.kind) || "post", date: Date.now() });
+          kind: (meta && meta.kind) || "post", date: Date.now(),
+          compressed: !!(meta && meta.compressed) });
         return { ok: true, id: data.id, name: data.name, link: data.webViewLink };
       })
       .catch(function () { return { ok: false, reason: "drive-erreur" }; });
+  }
+  /* --- Envoi de la VERSION COMPRESSÉE seulement (v1.3.0, Steve) :
+     c'est le seul chemin d'envoi vers Drive pour un fichier de post —
+     l'original n'est jamais envoyé. --- */
+  function uploadCompressed(file, meta) {
+    var m = meta || {};
+    m.compressed = true;
+    return uploadOriginal(file, m);
   }
   function recordBackup(rec) {
     var list = listBackups();
@@ -288,6 +311,12 @@
   function backupOriginal(file, meta) {
     if (!isConnected() || !file) return Promise.resolve({ ok: false, reason: "drive-non-connecte" });
     return uploadOriginal(file, meta);
+  }
+  /* Copie d'arrière-plan de la VERSION COMPRESSÉE (v1.3.0, Steve) :
+     seul chemin à utiliser pour un fichier de post. */
+  function backupCompressed(file, meta) {
+    if (!isConnected() || !file) return Promise.resolve({ ok: false, reason: "drive-non-connecte" });
+    return uploadCompressed(file, meta);
   }
 
   /* --- ZIP : regrouper plusieurs fichiers en un seul ZIP avant l'envoi
@@ -331,7 +360,7 @@
       } else if (prep.zipBlob) {
         try { prep.zipBlob.name = prep.zipName; } catch (e) {}
       }
-      return uploadOriginal(zipFile, { kind: "zip" }).then(function (res) {
+      return uploadCompressed(zipFile, { kind: "zip" }).then(function (res) {
         if (res.ok) { res.report = prep; res.zipName = prep.zipName; }
         return res;
       });
@@ -374,13 +403,13 @@
     function render() {
       container.innerHTML = "";
       var title = document.createElement("h4");
-      title.textContent = t("Stockage de mes originaux — Google Drive (optionnel)",
-        "Storage for my originals — Google Drive (optional)");
+      title.textContent = t("Stockage des versions réduites — Google Drive (optionnel)",
+        "Storage for reduced versions — Google Drive (optional)");
       container.appendChild(title);
       var note = document.createElement("p");
       note.className = "note";
-      note.textContent = t("Compte Google Drive de XchanGe : 4tedybear@gmail.com — connectez-vous avec ce compte Google : vos photos et vidéos s'affichent depuis le stockage XchanGe (Cloudflare R2), et leurs originaux sont aussi copiés dans un dossier « XchanGe » de ce Drive — XchanGe ne garde que le lien, vos fichiers restent à vous.",
-        "XchanGe Google Drive account: 4tedybear@gmail.com — sign in with this Google account: your photos and videos are shown from XchanGe storage (Cloudflare R2), and their originals are also copied to an « XchanGe » folder in this Drive — XchanGe only keeps the link, your files stay yours.");
+      note.textContent = t("Compte Google Drive de XchanGe : 4tedybear@gmail.com — connectez-vous avec ce compte Google : vos photos et vidéos s'affichent depuis le stockage XchanGe (Cloudflare R2), et leurs versions réduites (compressées) sont aussi copiées dans un dossier « XchanGe » de ce Drive — l'original n'est jamais envoyé, ni sur XchanGe ni sur Drive ; XchanGe ne garde que le lien, vos fichiers restent à vous.",
+        "XchanGe Google Drive account: 4tedybear@gmail.com — sign in with this Google account: your photos and videos are shown from XchanGe storage (Cloudflare R2), and their reduced (compressed) versions are also copied to an « XchanGe » folder in this Drive — the original is never sent, neither to XchanGe nor to Drive; XchanGe only keeps the link, your files stay yours.");
       container.appendChild(note);
       var zipNote = document.createElement("p");
       zipNote.className = "note";
@@ -401,8 +430,8 @@
       var refresh = function () {
         var list = listBackups();
         backups.textContent = list.length
-          ? t(list.length + " original(aux) copié(s) dans votre Google Drive.",
-            list.length + " original(s) copied to your Google Drive.")
+          ? t(list.length + " version(s) réduite(s) copiée(s) dans votre Google Drive.",
+            list.length + " reduced version(s) copied to your Google Drive.")
           : "";
         getConfig().then(function (cfg) {
           if (!cfg.enabled) {
@@ -414,8 +443,8 @@
           }
           btn.disabled = false;
           if (isConnected()) {
-            status.textContent = t("Connecté au Google Drive de 4tedybear@gmail.com — les originaux de vos prochaines publications y seront copiés, dossier « XchanGe ».",
-              "Connected to the 4tedybear@gmail.com Google Drive — originals of your next posts will be copied there, in the « XchanGe » folder.");
+            status.textContent = t("Connecté au Google Drive de 4tedybear@gmail.com — les versions réduites (compressées) de vos prochaines publications y seront copiées, dossier « XchanGe ».",
+              "Connected to the 4tedybear@gmail.com Google Drive — reduced (compressed) versions of your next posts will be copied there, in the « XchanGe » folder.");
             btn.textContent = t("Déconnecter Google Drive", "Disconnect Google Drive");
           } else {
             status.textContent = t("Non connecté — connectez-vous avec le compte 4tedybear@gmail.com.",
@@ -454,6 +483,8 @@
     isConnected: isConnected,
     uploadOriginal: uploadOriginal,
     backupOriginal: backupOriginal,
+    uploadCompressed: uploadCompressed,
+    backupCompressed: backupCompressed,
     prepareZipUpload: prepareZipUpload,
     uploadZip: uploadZip,
     backupOriginalsZip: backupOriginalsZip,

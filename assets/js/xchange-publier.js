@@ -515,28 +515,50 @@
   }
 
   /* Fichier -> média du post. Ordre (8 déc. 2026, Steve) :
-     1. COMPRESSION d'abord (xchange-compression.js) : la version réduite
-        est celle qui part vers R2 ou vers le stockage local.
+     0. ANALYSE d'abord (xchange-compression.js v2.0.0) : type, taille,
+        dimensions, durée, qualité — affichée avant l'envoi, avec le
+        gain estimé puis le gain réel avant/après.
+     1. COMPRESSION ensuite : la version réduite est celle qui part
+        vers R2 ou vers le stockage local.
      2. R2 ensuite (xchange-storage.js) si le Worker répond, sinon repli
         local (data URL de la version réduite).
-     3. L'ORIGINAL ne part nulle part sur XchanGe : il n'est copié que
-        dans le Google Drive de l'utilisateur, s'il l'a connecté
-        (xchange-drive.js, arrière-plan, jamais bloquant). */
+     3. L'ORIGINAL ne part nulle part : ni sur XchanGe, ni sur Google
+        Drive. Seule la VERSION RÉDUITE est copiée dans le Drive de
+        l'utilisateur, s'il l'a connecté (xchange-drive.js v1.3.0,
+        backupCompressed, arrière-plan, jamais bloquant). */
   function prepareFile(file) {
     var storage = (typeof window !== "undefined") ? window.XchanGeStorage : null;
     var drive = (typeof window !== "undefined") ? window.XchanGeDrive : null;
-    var backup = function () {
+    var comp = (typeof window !== "undefined") ? window.XchanGeCompression : null;
+    var showAnalysis = function (a) {
       try {
-        if (drive && drive.isConnected && drive.isConnected()) {
-          drive.backupOriginal(file, { kind: "post" }).catch(function () {});
+        if (!a || !comp || !comp.analysisLine) return;
+        var line = (typeof document !== "undefined") ?
+          document.querySelector("[data-publish-storage]") : null;
+        if (line) line.textContent = comp.analysisLine(a);
+      } catch (e) {}
+    };
+    var backup = function (compressedBlob, compressedName) {
+      try {
+        if (drive && drive.isConnected && drive.isConnected() &&
+            drive.backupCompressed) {
+          /* Seule la version réduite part vers Drive — jamais l'original. */
+          var up = compressedBlob;
+          try { up.name = compressedName || (up && up.name); } catch (e) {}
+          drive.backupCompressed(up, { kind: "post" }).catch(function () {});
         }
       } catch (e) {}
     };
-    var comp = (typeof window !== "undefined") ? window.XchanGeCompression : null;
+    var analysisStep = (comp && comp.analyzeFile)
+      ? comp.analyzeFile(file).catch(function () { return null; })
+      : Promise.resolve(null);
     var compressStep = (comp && comp.compress)
       ? comp.compress(file, "post").catch(function () { return null; })
       : Promise.resolve(null);
-    return compressStep.then(function (c) {
+    return analysisStep.then(function (a) {
+      if (a) showAnalysis(a);
+      return compressStep;
+    }).then(function (c) {
       if (!c) return fileToMedia(file); /* ancien chemin, sans compression */
       noteCompression(c);
       var payload = c.blob || file;
@@ -555,7 +577,11 @@
         }
         return storage.uploadBlob(payload, fname, "post").then(function (r) {
           if (!r.ok) return blobToMedia(payload, mtype, fname); /* repli local */
-          backup(); /* original -> Drive seulement */
+          /* Version réduite -> Drive seulement, et seulement quand la
+             compression a vraiment réduit le fichier (c.compressed) :
+             si le fichier était déjà optimal, il n'y a pas de version
+             réduite à copier — l'original n'est jamais envoyé. */
+          if (c.compressed) backup(payload, fname);
           return { type: mtype, src: r.url, storage: "r2", key: r.key, name: fname };
         });
       });

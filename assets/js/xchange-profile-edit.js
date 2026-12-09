@@ -1556,11 +1556,13 @@
       say(t("Profil effacé dans ce navigateur.", "Profile cleared in this browser."));
       if (scope === "mine") { var e = document.getElementById("my-profile-empty"); if (e) e.hidden = false; var f = document.getElementById("my-profile-filled"); if (f) f.hidden = true; }
     });
-    /* Photo / couverture : COMPRESSION D'ABORD (8 déc. 2026, Steve) —
-       l'image est réduite (WebP 512 px photo, 1600 px couverture) avant
-       tout envoi : les photos de téléphone de 5-10 Mo passent, et
-       l'original n'est jamais stocké sur XchanGe. Sans compression
-       (vieux navigateur), ancien chemin fileToPhoto (2 Mo max). */
+    /* Photo / couverture : ANALYSE puis COMPRESSION D'ABORD
+       (8 déc. 2026, Steve) — l'image est analysée (type, taille,
+       dimensions) puis réduite (WebP 512 px photo, 1600 px couverture)
+       avant tout envoi : les photos de téléphone de 5-10 Mo passent, et
+       l'original n'est jamais stocké sur XchanGe. Le gain s'affiche
+       dans la ligne de statut. Sans compression (vieux navigateur),
+       ancien chemin fileToPhoto (2 Mo max). */
     function blobToDataURL(blob, done) {
       if (!blob) { done(null); return; }
       var reader = new FileReader();
@@ -1571,7 +1573,18 @@
     function prepareProfilePhoto(file, maxPx, kind, done) {
       var comp = (typeof window !== "undefined") ? window.XchanGeCompression : null;
       if (comp && comp.compress) {
+        if (comp.analyzeFile) {
+          comp.analyzeFile(file, { preset: kind }).then(function (a) {
+            if (a && comp.analysisLine) say(comp.analysisLine(a));
+          }).catch(function () {});
+        }
         comp.compress(file, kind).then(function (c) {
+          if (c && c.compressed && comp.gainLine) {
+            say(t("Version réduite : " + comp.gainLine(c.originalBytes, c.compressedBytes) +
+              ". L'original n'est jamais stocké.",
+              "Reduced version: " + comp.gainLine(c.originalBytes, c.compressedBytes) +
+              ". The original is never stored."));
+          }
           blobToDataURL(c.blob || file, function (url) {
             if (url) { done(url, null); return; }
             fileToPhoto(file, done, maxPx);
