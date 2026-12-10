@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>XchanGe — Coffre Drive | The Fame Corporation</title>
+<meta name="description" content="XchanGe : coffre Drive — 3 espaces, une seule boîte : XchanGe 100 Go, XchanGe 400 Go, OMEGA AI 400 Go. R3R Production / The Fame Corporation.">
+<link rel="stylesheet" href="assets/css/fame.css">
+<link rel="stylesheet" href="assets/css/xchange-mobile.css">
+<link rel="stylesheet" href="assets/css/xchange-pages.css">
+<style>
+/* Suggestions (9 déc. 2026, Steve) : comptes et pages à suivre, fil d'accueil. */
+body[data-page="fil"] .xchange-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.xchange-suggestions{position:sticky;top:16px}
+.xg-suggestions h4{margin:18px 0 8px}
+.xg-suggestions h4:first-of-type{margin-top:12px}
+.xg-sugg-list{list-style:none;margin:0;padding:0}
+.xg-sugg-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.xg-sugg-item:first-child{border-top:0}
+.xg-sugg-avatar{position:relative;width:40px;height:40px;flex:0 0 40px;border-radius:50%;overflow:hidden;background:#1a1a1a;display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:800;font-size:.9rem}
+.xg-sugg-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.xg-sugg-meta{min-width:0;flex:1}
+.xg-sugg-meta a{color:var(--white);font-weight:700;text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xg-sugg-meta a:hover{color:var(--red)}
+.xg-sugg-handle{color:var(--muted);font-size:.85rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xg-sugg-follow{flex:0 0 auto}
+.xg-sugg-follow .btn{padding:6px 12px;margin:0;font-size:.85rem}
+.xg-sugg-more{margin:10px 0 0}
+@media (max-width:900px){
+  body[data-page="fil"] .xchange-layout{display:block}
+  .xchange-suggestions{position:static;margin:24px 20px 0}
+}
+</style>
+<style>
+/* Boîte Drive unifiée (9 déc. 2026, Steve) : 3 espaces, une seule boîte — noir / blanc / rouge #e10600, comme le reste du site. */
+#drive-unifie{text-align:left;max-width:1120px;margin:0 auto;padding:0 20px}
+#drive-unifie h1{font-size:1.5rem;text-transform:uppercase;letter-spacing:.08em}
+.drive-total{color:#b8c0d4}
+.drive-spaces{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.drive-spaces a{border:1px solid #e10600;color:#fff;font-weight:700;padding:8px 14px;text-decoration:none}
+.drive-spaces a:hover{background:#e10600}
+.drive-spaces a.active,.drive-spaces a[aria-current="true"]{background:#e10600;color:#fff}
+.drive-space{border-top:2px solid #e10600;padding-top:8px;margin-top:8px}
+.drive-space[hidden]{display:none}
+.drive-space-meta{color:#b8c0d4}
+.drive-xlinks{margin:10px 0}
+.drive-xlinks a{color:#fff;font-weight:700}
+.drive-xlinks a:hover{color:#e10600}
+.drive-quota{margin:12px 0}
+.drive-gauge{height:10px;background:#1a1a1a;border:1px solid #e10600}
+.drive-gauge i{display:block;height:100%;background:#e10600;width:0%}
+.drive-quota-text{color:#b8c0d4;font-size:.9rem;margin:6px 0 0}
+.drive-omega-pending{color:#ffd27d;border:1px solid #8a6d1b;background:#241d05;padding:10px 12px}
+.drive-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+.drive-toolbar input,.drive-toolbar select{background:#000;color:#fff;border:1px solid #e10600;padding:8px 10px;font:inherit}
+.drive-toolbar .drive-search{flex:1;min-width:180px}
+.drive-upload-progress{width:100%;accent-color:#e10600}
+.drive-breadcrumbs{margin:10px 0;color:#b8c0d4}
+.drive-breadcrumbs a{color:#fff}
+.drive-file-list{list-style:none;padding:0;margin:0}
+.drive-file{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #24304d}
+.drive-file-name{color:#fff;font-weight:700;flex:1;min-width:160px}
+.drive-file-kind,.drive-file-size,.drive-file-date{color:#b8c0d4;font-size:.9rem}
+.drive-file-actions{display:flex;gap:6px;flex-wrap:wrap}
+.drive-file-empty{color:#b8c0d4;padding:10px 0}
+.drive-status{color:#b8c0d4}
+</style>
+<script src="assets/js/handles-reserves.js" defer></script>
+<script src="assets/js/creator-account.js" defer></script>
+<script src="assets/js/badges.js" defer></script>
+<script src="assets/js/xchange-suggestions.js" defer></script>
+<script src="assets/js/xchange-profiles.js" defer></script>
+<script src="assets/js/xchange-feed-algorithm.js" defer></script>
+<script src="assets/js/xchange-ads.js" defer></script>
+<script src="assets/js/xchange-auto-translate.js" defer></script>
+<script src="assets/js/xchange-embeds.js" defer></script>
+<script src="assets/js/fame.js" defer></script>
+<script src="assets/js/fame-cache.js" defer></script><script src="assets/js/fame-pin.js" defer></script>
+<script src="assets/js/fame-trusted-device.js" defer></script>
+<script src="assets/js/xchange-access-gate.js" defer></script>
+<script src="assets/js/xchange-server.js" defer></script>
+<script src="assets/js/xchange-search.js" defer></script>
+<script src="assets/js/xchange-compression.js" defer></script>
+<script src="assets/js/xchange-storage.js" defer></script>
+<script src="assets/js/fame-hot-cold.js" defer></script>
+<script src="assets/js/xchange-drive.js" defer></script>
+<script src="assets/js/xchange-drive-unified.js" defer></script>
+<script src="assets/js/xchange-profile-edit.js" defer></script>
+<script src="assets/js/xchange-publier.js" defer></script>
+<script src="assets/js/xchange-stories.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
+
+</head>
+<body class="xchange" data-page="coffre">
+<div class="key-banner" role="note"><span data-fr="XchanGe est la Clé" data-en="XchanGe is the key">XchanGe est la Clé</span></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="fil.html" class="brand"><img src="assets/img/xchange-logo.webp" alt="XchanGe" class="brand-logo">XchanGe</a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false">☰</button>
+    <nav class="main-nav" data-main-nav>
+      <a href="fil.html" data-fr="Fil" data-en="Feed">Fil</a>
+      <a href="coffre.html" aria-current="page" data-fr="Coffre" data-en="Vault">Coffre</a>
+      <a href="profils.html" data-fr="Profils" data-en="Profiles">Profils</a>
+      <a href="tarifs.html" data-fr="Tarifs" data-en="Pricing">Tarifs</a>
+      <a href="publicites.html" data-fr="Publicités" data-en="Ads">Publicités</a>
+      <a href="pages.html" data-fr="Pages" data-en="Pages">Pages</a>
+      <a href="groupes.html" data-fr="Groupes" data-en="Groups">Groupes</a>
+      <a href="evenements.html" data-fr="Événements" data-en="Events">Événements</a>
+      <a href="stories.html" data-fr="Stories" data-en="Stories">Stories</a>
+      <a href="messagerie.html" data-fr="Messagerie" data-en="Messages">Messagerie</a>
+    </nav>
+<form class="site-search" role="search" data-site-search>
+      <label class="sr-only" for="site-search-input" data-fr="Rechercher sur XchanGe" data-en="Search XchanGe">Rechercher sur XchanGe</label>
+      <input id="site-search-input" type="search" autocomplete="off" data-fr-placeholder="Rechercher…" data-en-placeholder="Search…" placeholder="Rechercher…" aria-label="Rechercher sur XchanGe">
+      <button type="submit" aria-label="Rechercher">⌕</button>
+      <div class="site-search-results" data-search-results hidden></div>
+    </form>
+        <button class="lang-toggle" type="button" data-lang-toggle>EN</button>
+  </div>
+</header>
+
+<div class="exchange-strip" aria-hidden="true"><span>Welcome to everyone on XchanGe ...!!!! ⇄ Welcome to everyone on XchanGe ...!!!! ⇄ Welcome to everyone on XchanGe ...!!!! ⇄ Welcome to everyone on XchanGe ...!!!! ⇄ </span><span>Welcome to everyone on XchanGe ...!!!! ⇄ Welcome to everyone on XchanGe ...!!!! ⇄ Welcome to everyone on XchanGe ...!!!! ⇄ Welcome to everyone on XchanGe ...!!!! ⇄ </span></div>
+
+<main id="page-coffre">
+  <section id="drive-unifie" class="drive-box" aria-label="Boîte Drive unifiée">
+    <h1 data-fr="Drive — 3 espaces, une seule boîte" data-en="Drive — 3 spaces, one box">Drive — 3 espaces, une seule boîte</h1>
+    <p class="note" data-fr="Vos trois Drives connectés, réunis dans une seule boîte : chaque espace mène aux deux autres par hyperlien, et vers son dossier Google Drive. Total XchanGe : 500 Go. OMEGA AI : 400 Go partagés avec l'espace 2 (même compte sfame1979)." data-en="Your three connected Drives, together in one box: each space links to the other two, and to its Google Drive folder. XchanGe total: 500 GB. OMEGA AI: 400 GB shared with space 2 (same sfame1979 account).">Vos trois Drives connectés, réunis dans une seule boîte : chaque espace mène aux deux autres par hyperlien, et vers son dossier Google Drive. Total XchanGe : 500 Go. OMEGA AI : 400 Go partagés avec l'espace 2 (même compte sfame1979).</p>
+    <p class="drive-total" id="drive-unifie-total" data-fr="Total XchanGe : 500 Go — Espace 1 : 100 Go · Espace 2 : 400 Go." data-en="XchanGe total: 500 GB — Space 1: 100 GB · Space 2: 400 GB.">Total XchanGe : 500 Go — Espace 1 : 100 Go · Espace 2 : 400 Go.</p>
+    <nav class="drive-spaces" aria-label="Espaces Drive">
+      <a href="#espace-drive1" data-space-link="drive1" aria-current="true" data-fr="Espace 1 — XchanGe · 100 Go" data-en="Space 1 — XchanGe · 100 GB">Espace 1 — XchanGe · 100 Go</a>
+      <a href="#espace-drive2" data-space-link="drive2" data-fr="Espace 2 — XchanGe · 400 Go" data-en="Space 2 — XchanGe · 400 GB">Espace 2 — XchanGe · 400 Go</a>
+      <a href="#espace-omega" data-space-link="omega" data-fr="Espace 3 — OMEGA AI" data-en="Space 3 — OMEGA AI">Espace 3 — OMEGA AI</a>
+    </nav>
+
+    <div class="drive-space" id="espace-drive1" data-space="drive1">
+      <div class="drive-space-head">
+        <h2 data-fr="Espace 1 — XchanGe · 100 Go" data-en="Space 1 — XchanGe · 100 GB">Espace 1 — XchanGe · 100 Go</h2>
+        <p class="drive-space-meta" data-fr="Compte 4tedybear@gmail.com · dossier « XchanGe »" data-en="Account 4tedybear@gmail.com · folder “XchanGe”">Compte 4tedybear@gmail.com · dossier « XchanGe »</p>
+      </div>
+      <p class="drive-xlinks"><span data-fr="Aller à :" data-en="Go to:">Aller à :</span>
+        <a href="#espace-drive2" data-space-link="drive2" data-fr="Espace 2 — XchanGe · 400 Go" data-en="Space 2 — XchanGe · 400 GB">Espace 2 — XchanGe · 400 Go</a>
+        <span aria-hidden="true">·</span>
+        <a href="#espace-omega" data-space-link="omega" data-fr="Espace 3 — OMEGA AI" data-en="Space 3 — OMEGA AI">Espace 3 — OMEGA AI</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://drive.google.com/drive/folders/1kR1PmuVay-CG1pWAttDVGSNdVqQLV_o8" target="_blank" rel="noopener" data-fr="Ouvrir dans Google Drive ↗" data-en="Open in Google Drive ↗">Ouvrir dans Google Drive ↗</a>
+      </p>
+      <div class="drive-quota"><div class="drive-gauge" role="img" aria-label="Quota utilisé"><i style="width:0%"></i></div><p class="drive-quota-text" data-fr="Quota : vérification…" data-en="Quota: checking…">Quota : vérification…</p></div>
+      <div class="drive-toolbar">
+        <input class="drive-search" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher dans cet espace" data-fr-placeholder="Rechercher…" data-en-placeholder="Search…">
+        <select class="drive-type" aria-label="Type de fichier">
+          <option value="all" data-fr="Tous les types" data-en="All types">Tous les types</option>
+          <option value="image" data-fr="Images" data-en="Images">Images</option>
+          <option value="video" data-fr="Vidéos" data-en="Videos">Vidéos</option>
+          <option value="document" data-fr="Documents" data-en="Documents">Documents</option>
+          <option value="audio" data-fr="Audio" data-en="Audio">Audio</option>
+          <option value="archive" data-fr="Archives" data-en="Archives">Archives</option>
+          <option value="folder" data-fr="Dossiers" data-en="Folders">Dossiers</option>
+        </select>
+        <select class="drive-sort" aria-label="Trier">
+          <option value="name_asc" data-fr="Nom (A → Z)" data-en="Name (A → Z)">Nom (A → Z)</option>
+          <option value="name_desc" data-fr="Nom (Z → A)" data-en="Name (Z → A)">Nom (Z → A)</option>
+          <option value="date_desc" data-fr="Plus récents" data-en="Newest first">Plus récents</option>
+          <option value="size_desc" data-fr="Plus gros" data-en="Largest first">Plus gros</option>
+        </select>
+        <button type="button" class="btn drive-new-folder" data-fr="Nouveau dossier" data-en="New folder">Nouveau dossier</button>
+        <label class="btn drive-upload-label"><span data-fr="Téléverser" data-en="Upload">Téléverser</span><input class="drive-upload-input" type="file" hidden></label>
+        <progress class="drive-upload-progress" value="0" max="100" aria-label="Progression du téléversement"></progress>
+      </div>
+      <p class="drive-breadcrumbs" aria-label="Fil d'Ariane"></p>
+      <ul class="drive-file-list"></ul>
+      <p><button type="button" class="btn drive-more" hidden data-fr="Page suivante" data-en="Next page">Page suivante</button></p>
+      <p class="drive-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="drive-space" id="espace-drive2" data-space="drive2" hidden>
+      <div class="drive-space-head">
+        <h2 data-fr="Espace 2 — XchanGe · 400 Go" data-en="Space 2 — XchanGe · 400 GB">Espace 2 — XchanGe · 400 Go</h2>
+        <p class="drive-space-meta" data-fr="Compte sfame1979@gmail.com · dossier « XChange »" data-en="Account sfame1979@gmail.com · folder “XChange”">Compte sfame1979@gmail.com · dossier « XChange »</p>
+      </div>
+      <p class="drive-xlinks"><span data-fr="Aller à :" data-en="Go to:">Aller à :</span>
+        <a href="#espace-drive1" data-space-link="drive1" data-fr="Espace 1 — XchanGe · 100 Go" data-en="Space 1 — XchanGe · 100 GB">Espace 1 — XchanGe · 100 Go</a>
+        <span aria-hidden="true">·</span>
+        <a href="#espace-omega" data-space-link="omega" data-fr="Espace 3 — OMEGA AI" data-en="Space 3 — OMEGA AI">Espace 3 — OMEGA AI</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://drive.google.com/drive/folders/1qDUrq-7ALQdQugj8K__QG7obep7Iq4Zj" target="_blank" rel="noopener" data-fr="Ouvrir dans Google Drive ↗" data-en="Open in Google Drive ↗">Ouvrir dans Google Drive ↗</a>
+      </p>
+      <div class="drive-quota"><div class="drive-gauge" role="img" aria-label="Quota utilisé"><i style="width:0%"></i></div><p class="drive-quota-text" data-fr="Quota : vérification…" data-en="Quota: checking…">Quota : vérification…</p></div>
+      <div class="drive-toolbar">
+        <input class="drive-search" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher dans cet espace" data-fr-placeholder="Rechercher…" data-en-placeholder="Search…">
+        <select class="drive-type" aria-label="Type de fichier">
+          <option value="all" data-fr="Tous les types" data-en="All types">Tous les types</option>
+          <option value="image" data-fr="Images" data-en="Images">Images</option>
+          <option value="video" data-fr="Vidéos" data-en="Videos">Vidéos</option>
+          <option value="document" data-fr="Documents" data-en="Documents">Documents</option>
+          <option value="audio" data-fr="Audio" data-en="Audio">Audio</option>
+          <option value="archive" data-fr="Archives" data-en="Archives">Archives</option>
+          <option value="folder" data-fr="Dossiers" data-en="Folders">Dossiers</option>
+        </select>
+        <select class="drive-sort" aria-label="Trier">
+          <option value="name_asc" data-fr="Nom (A → Z)" data-en="Name (A → Z)">Nom (A → Z)</option>
+          <option value="name_desc" data-fr="Nom (Z → A)" data-en="Name (Z → A)">Nom (Z → A)</option>
+          <option value="date_desc" data-fr="Plus récents" data-en="Newest first">Plus récents</option>
+          <option value="size_desc" data-fr="Plus gros" data-en="Largest first">Plus gros</option>
+        </select>
+        <button type="button" class="btn drive-new-folder" data-fr="Nouveau dossier" data-en="New folder">Nouveau dossier</button>
+        <label class="btn drive-upload-label"><span data-fr="Téléverser" data-en="Upload">Téléverser</span><input class="drive-upload-input" type="file" hidden></label>
+        <progress class="drive-upload-progress" value="0" max="100" aria-label="Progression du téléversement"></progress>
+      </div>
+      <p class="drive-breadcrumbs" aria-label="Fil d'Ariane"></p>
+      <ul class="drive-file-list"></ul>
+      <p><button type="button" class="btn drive-more" hidden data-fr="Page suivante" data-en="Next page">Page suivante</button></p>
+      <p class="drive-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="drive-space" id="espace-omega" data-space="omega" hidden>
+      <div class="drive-space-head">
+        <h2 data-fr="Espace 3 — OMEGA AI · 400 Go" data-en="Space 3 — OMEGA AI · 400 GB">Espace 3 — OMEGA AI · 400 Go</h2>
+        <p class="drive-space-meta" data-fr="Compte sfame1979@gmail.com · dossier « OMEGA AI » · lecture seule" data-en="Account sfame1979@gmail.com · folder “OMEGA AI” · read-only">Compte sfame1979@gmail.com · dossier « OMEGA AI » · lecture seule</p>
+      </div>
+      <p class="drive-xlinks"><span data-fr="Aller à :" data-en="Go to:">Aller à :</span>
+        <a href="#espace-drive1" data-space-link="drive1" data-fr="Espace 1 — XchanGe · 100 Go" data-en="Space 1 — XchanGe · 100 GB">Espace 1 — XchanGe · 100 Go</a>
+        <span aria-hidden="true">·</span>
+        <a href="#espace-drive2" data-space-link="drive2" data-fr="Espace 2 — XchanGe · 400 Go" data-en="Space 2 — XchanGe · 400 GB">Espace 2 — XchanGe · 400 Go</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://drive.google.com/drive/folders/1JEUjkGVWsFdbrR2FkTUtlZopV_15Z7k8" target="_blank" rel="noopener" data-fr="Ouvrir dans Google Drive ↗" data-en="Open in Google Drive ↗">Ouvrir dans Google Drive ↗</a>
+      </p>
+      <p class="drive-omega-pending" data-fr="Dossier « OMEGA AI » partagé (lien reçu le 9 déc. 2026 à 23 h 24) — identifiant en cours de pose côté serveur, redéploiement en cours. La lecture du Drive sera disponible une fois le redéploiement terminé et après connexion." data-en="“OMEGA AI” folder shared (link received 9 Dec 2026, 11:24 PM) — folder ID being set on the server, redeployment in progress. Drive reading will be available once the redeployment is done and after sign-in.">Dossier « OMEGA AI » partagé (lien reçu le 9 déc. 2026 à 23 h 24) — identifiant en cours de pose côté serveur, redéploiement en cours. La lecture du Drive sera disponible une fois le redéploiement terminé et après connexion.</p>
+      <div class="drive-quota"><div class="drive-gauge" role="img" aria-label="Quota utilisé"><i style="width:0%"></i></div><p class="drive-quota-text" data-fr="Quota : vérification…" data-en="Quota: checking…">Quota : vérification…</p></div>
+      <div class="drive-toolbar">
+        <input class="drive-search" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher dans cet espace" data-fr-placeholder="Rechercher…" data-en-placeholder="Search…">
+      </div>
+      <p class="drive-breadcrumbs" aria-label="Fil d'Ariane"></p>
+      <ul class="drive-file-list"></ul>
+      <p><button type="button" class="btn drive-more" hidden data-fr="Page suivante" data-en="Next page">Page suivante</button></p>
+      <p class="drive-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+<section class="fame-pin" id="fame-pin" aria-label="Double vérification par PIN">
+<p class="fame-pin-lede">Connectez-vous avec votre courriel et votre mot de passe, puis vérifiez vos deux PIN de 4 chiffres (différents l’un de l’autre) — ou votre empreinte digitale enregistrée. Sans compte, créez-en un ci-dessous : aucun PIN ne peut exister sans compte.</p>
+<p class="fame-pin-product" data-fr="XchanGe, un produit de Fame Software." data-en="XchanGe, a Fame Software product.">XchanGe, un produit de Fame Software.</p>
+<div class="fame-pin-server-note" id="fame-pin-server-note" hidden><span>La double vérification par PIN n’est pas encore activée sur le serveur. Vos comptes et votre connexion actuelle restent disponibles.</span> <button class="fame-pin-btn fame-pin-btn-small" type="button" id="fame-pin-server-retry">Réessayer</button></div>
+<div id="fame-pin-account">
+<!-- Ordre Steve 2026-12-07, identique sur les 7 applications : connexion d'abord, inscription dessous. -->
+<div class="fame-pin-panel" id="fame-pin-login">
+<h3 class="fame-pin-subtitle">Se connecter</h3>
+<label class="fame-pin-label" for="fame-pin-email">Courriel</label>
+<input class="fame-pin-input" id="fame-pin-email" type="email" autocomplete="email" placeholder="vous@exemple.ca">
+<label class="fame-pin-label" for="fame-pin-password">Mot de passe</label>
+<div class="fame-pin-field">
+<input class="fame-pin-input" id="fame-pin-password" type="password" autocomplete="current-password" placeholder="Votre mot de passe">
+<button class="fame-pin-eye" type="button" id="fame-pin-password-eye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div>
+<label class="fame-pin-stay" title="Votre session reste active pendant l'utilisation et se ferme après 1 h sans utilisation."><input type="checkbox" id="fame-pin-stay-signed-in" checked> <span data-fr="Rester connecté" data-en="Stay signed in">Rester connecté</span></label>
+<div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-login-btn">Se connecter</button></div>
+</div>
+<div class="fame-login-sep" aria-hidden="true"></div>
+<button class="fame-pin-btn fame-pin-btn-ghost" type="button" id="fame-pin-create-toggle" aria-expanded="false" aria-controls="fame-pin-create-account"><span data-fr="Créer un compte" data-en="Create an account">Créer un compte</span></button>
+<div class="fame-pin-panel" id="fame-pin-create-account" hidden>
+<h3 class="fame-pin-subtitle">Créer mon compte</h3>
+<label class="fame-pin-label" for="fame-pin-email-new">Courriel</label>
+<input class="fame-pin-input" id="fame-pin-email-new" type="email" autocomplete="email" placeholder="vous@exemple.ca">
+<label class="fame-pin-label" for="fame-pin-password-new">Mot de passe (8 caractères minimum)</label>
+<input class="fame-pin-input" id="fame-pin-password-new" type="password" autocomplete="new-password" placeholder="Au moins 8 caractères">
+<label class="fame-pin-label" for="fame-pin-password-confirm">Confirmer le mot de passe</label>
+<input class="fame-pin-input" id="fame-pin-password-confirm" type="password" autocomplete="new-password" placeholder="Retapez votre mot de passe">
+<div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-create-account-btn">Créer mon compte</button></div>
+<p class="fame-pin-note">Compte client : inscription libre. Les comptes « owner » (Steve) et « VIP » sont créés par l’administrateur.</p>
+</div>
+</div>
+<div id="fame-pin-forms" hidden>
+<p id="fame-pin-logged-in" hidden><span>Connecté : </span><span id="fame-pin-current-email"></span> <button class="fame-pin-btn fame-pin-btn-small" type="button" id="fame-pin-logout-btn">Se déconnecter</button></p>
+<div class="fame-pin-panel" id="fame-pin-create" data-fame-pin-panel="create" hidden>
+<h3 class="fame-pin-subtitle">Créer mes deux PIN</h3>
+<p class="fame-pin-note">Chaque PIN : exactement 4 chiffres. PIN 1 et PIN 2 doivent être différents. Saisissez chaque PIN deux fois (confirmation).</p>
+<div id="fame-pin-current-pins" hidden>
+<p class="fame-pin-group-label">Vos PIN actuels (pour modifier la paire)</p>
+<p class="fame-pin-group-label">PIN 1 actuel</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 1 actuel" data-fame-pin-group="cur1"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1 actuel, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1 actuel, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1 actuel, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1 actuel, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">PIN 2 actuel</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 2 actuel" data-fame-pin-group="cur2"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2 actuel, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2 actuel, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2 actuel, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2 actuel, chiffre 4 sur 4"></div>
+</div>
+<p class="fame-pin-group-label">PIN 1 (nouveau)</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 1" data-fame-pin-group="new1"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">Confirmer le PIN 1</p>
+<div class="fame-pin-group" role="group" aria-label="Confirmer le PIN 1" data-fame-pin-group="new1c"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 1, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 1, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 1, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 1, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">PIN 2 (nouveau, différent du PIN 1)</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 2" data-fame-pin-group="new2"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">Confirmer le PIN 2</p>
+<div class="fame-pin-group" role="group" aria-label="Confirmer le PIN 2" data-fame-pin-group="new2c"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 2, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 2, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 2, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="Confirmer le PIN 2, chiffre 4 sur 4"></div>
+<div class="fame-pin-keypad" id="fame-pin-keypad-create" aria-label="Clavier numérique"></div>
+<div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-set-btn">Définir mes deux PIN</button></div>
+</div>
+<div class="fame-pin-panel" id="fame-pin-verify" data-fame-pin-panel="verify" hidden>
+<h3 class="fame-pin-subtitle">Vérifier mes deux PIN</h3>
+<p class="fame-pin-note">Saisissez votre PIN 1 puis votre PIN 2 (4 chiffres chacun). Après 5 échecs, le compte est verrouillé 5 minutes.</p>
+<p class="fame-pin-group-label">PIN 1</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 1" data-fame-pin-group="v1"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 1, chiffre 4 sur 4"></div>
+<p class="fame-pin-group-label">PIN 2</p>
+<div class="fame-pin-group" role="group" aria-label="PIN 2" data-fame-pin-group="v2"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 1 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 2 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 3 sur 4"><input class="fame-pin-box" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" maxlength="1" pattern="[0-9]*" aria-label="PIN 2, chiffre 4 sur 4"></div>
+<div class="fame-pin-keypad" id="fame-pin-keypad-verify" aria-label="Clavier numérique"></div>
+<div class="fame-pin-actions"><button class="fame-pin-btn fame-pin-btn-primary" type="button" id="fame-pin-verify-btn">Vérifier mes PIN</button><button class="fame-pin-btn" type="button" id="fame-pin-verify-cancel" hidden>Annuler</button><button class="fame-pin-btn" type="button" id="fame-pin-forgot-btn">PIN oubliés ?</button></div>
+</div>
+<div class="fame-pin-panel" id="fame-pin-locked" hidden>
+<h3 class="fame-pin-subtitle">Compte verrouillé</h3>
+<p>Trop de tentatives échouées. Réessayez dans <span id="fame-pin-countdown">…</span>. Votre connexion (courriel + mot de passe) continue de fonctionner en lecture seule.</p>
+</div>
+<div class="fame-pin-panel" id="fame-pin-reset" hidden>
+<h3 class="fame-pin-subtitle">PIN oubliés — réinitialisation</h3>
+<p class="fame-pin-note" id="fame-pin-reset-hint">Seul l’administrateur (Steve) peut réinitialiser les PIN. Contactez-le par votre canal habituel : il réinitialisera vos PIN, puis vous pourrez en définir de nouveaux après connexion.</p>
+<div id="fame-pin-reset-admin" hidden>
+<label class="fame-pin-label" for="fame-pin-reset-email">Courriel du compte</label>
+<input class="fame-pin-input" id="fame-pin-reset-email" type="email" autocomplete="email" placeholder="vous@exemple.ca">
+<div class="fame-pin-actions"><button class="fame-pin-btn" type="button" id="fame-pin-reset-btn">Réinitialiser les PIN</button></div>
+</div>
+</div>
+<div class="fame-pin-panel" id="fame-pin-elevate" hidden>
+<h3 class="fame-pin-subtitle">Action sensible</h3>
+<p class="fame-pin-note">Les actions sensibles (confirmer un dépôt, révoquer une clé, révéler un jeton) exigent une re-vérification de vos deux PIN.</p>
+<div class="fame-pin-actions"><button class="fame-pin-btn" type="button" id="fame-pin-elevate-btn">Vérifier mes PIN pour une action sensible</button></div>
+</div>
+</div>
+<p class="fame-pin-status" id="fame-pin-status" role="status" aria-live="polite"></p>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© <span data-year>2026</span> R3R Production / The Fame Corporation — XchanGe</p>
+    <p data-fr="XchanGe, un produit de Fame Software." data-en="XchanGe, a Fame Software product.">XchanGe, un produit de Fame Software.</p>
+    <p id="xchange-server-status" data-fr="Serveur de la corporation : vérification…" data-en="Corporation server: checking…">Serveur de la corporation : vérification…</p>
+    <p data-fr="Connexion, comptes et double PIN vérifiés par le serveur de la corporation. Publications : locales seulement, backend à venir." data-en="Sign-in, accounts and two-PIN verification run on the corporation server. Posts: local only, backend coming soon.">Connexion, comptes et double PIN vérifiés par le serveur de la corporation. Publications : locales seulement, backend à venir.</p>
+  </div>
+</footer>
+<script>window.OMEGA_ASSISTANT_CONFIG = {app:"xchange", appName:"XchanGe", color:"#e10600", topics:["publier un message","mon profil et mes badges","les groupes et les pages","la vérification de mon identifiant"], quick:["Comment publier un message ?","Comment obtenir un badge ?","Comment vérifier mon identifiant ?"]};</script>
+<script src="assets/js/omega-assistant.js" defer></script>
+<!-- Autogestion OMEGA AI v2.2 : assistants AI gratuits en background (8 dec. 2026) -->
+<script src="assets/js/fame-autogestion/routeur-v2.js" defer></script>
+<script src="assets/js/fame-autogestion/file-taches.js" defer></script>
+<script src="assets/js/fame-autogestion/omega-conducteur.js" defer></script>
+<script src="assets/js/fame-autogestion/calibration.js" defer></script>
+<script src="assets/js/fame-assistant-gratuit.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var file=FameTaskQueue.creerFile(localStorage);FameAssistantsGratuits.demarrer("xchange",file,FameAutogestion,{intervalleMs:60000});}catch(e){}});</script>
+<!-- Visiteurs des 16 sites — FameVisitors v1.0.0 (comptage local, aucune donnée personnelle) -->
+<script>window.FAME_VISITORS_SITE = "xchange";</script>
+<script src="assets/js/fame-ultra-nano-store.js" defer></script>
+<script src="assets/js/fame-visitors.js" defer></script>
+
+<!-- Navigation mobile v1.0.0 (8 déc. 2026) : barre d'onglets en bas + feuille menu. Simple, propre, ultra facile. -->
+<nav class="mobile-tabbar" aria-label="Navigation principale">
+  <a href="fil.html" data-tab="fil" class="active"><span data-fr="Fil" data-en="Feed">Fil</span></a>
+  <a href="profils.html" data-tab="profils"><span data-fr="Profil" data-en="Profile">Profil</span></a>
+  <a href="stories.html" data-tab="stories"><span data-fr="Stories" data-en="Stories">Stories</span></a>
+  <button type="button" data-tab-menu aria-expanded="false" aria-controls="mobile-sheet"><span data-fr="Menu" data-en="Menu">Menu</span></button>
+</nav>
+<div class="mobile-sheet-backdrop" data-sheet-backdrop hidden></div>
+<div class="mobile-sheet" id="mobile-sheet" data-mobile-sheet role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="mobile-sheet-handle" aria-hidden="true"></div>
+  <div class="mobile-sheet-head">
+    <h2 data-fr="Menu" data-en="Menu">Menu</h2>
+    <button type="button" class="mobile-sheet-close" data-sheet-close aria-label="Fermer le menu">&times;</button>
+  </div>
+  <nav aria-label="Toutes les sections">
+    <a href="fil.html" data-fr="Fil" data-en="Feed">Fil</a>
+    <a href="coffre.html" data-fr="Coffre" data-en="Vault">Coffre</a>
+    <a href="profils.html" data-fr="Profils" data-en="Profiles">Profils</a>
+    <a href="tarifs.html" data-fr="Tarifs" data-en="Pricing">Tarifs</a>
+    <a href="publicites.html" data-fr="Publicités" data-en="Ads">Publicités</a>
+    <a href="pages.html" data-fr="Pages" data-en="Pages">Pages</a>
+    <a href="groupes.html" data-fr="Groupes" data-en="Groups">Groupes</a>
+    <a href="evenements.html" data-fr="Événements" data-en="Events">Événements</a>
+    <a href="stories.html" data-fr="Stories" data-en="Stories">Stories</a>
+    <a href="messagerie.html" data-fr="Messagerie" data-en="Messages">Messagerie</a>
+    <a href="portails.html" data-fr="Nos portails et applications" data-en="Our portals and applications">Nos portails et applications</a>
+  </nav>
+</div>
+<script src="assets/js/xchange-mobile-nav.js" defer></script>
+<script src="assets/js/xchange-ticker.js" defer></script>
+</body>
+</html>
