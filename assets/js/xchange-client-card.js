@@ -1,5 +1,5 @@
 /* XchanGe — fiche client personnelle : la fiche du compte connecté
- * lui-même (serveur v1.3.58, staging).
+ * lui-même (serveur v1.3.64, staging).
  *
  * GET /api/account/me/card (en-tête X-Login-Session, jeton
  * sessionStorage 'fame-pin-login-token', session requise) renvoie la

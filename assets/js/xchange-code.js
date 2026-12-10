@@ -1,4 +1,4 @@
-/* XchanGe — code identifiant central (serveur v1.3.57, staging).
+/* XchanGe — code identifiant central (serveur v1.3.64, staging).
  *
  * Chaque compte possède un code à 10 chiffres (1000000000-9999999999),
  * unique et persistant, attribué par le serveur fame-server (table

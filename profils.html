@@ -83,7 +83,7 @@
             </div>
             <p class="profile-bio" id="my-profile-bio"></p>
           </div>
-          <!-- Code identifiant central (serveur v1.3.57) : attribué par le serveur
+          <!-- Code identifiant central (serveur v1.3.64) : attribué par le serveur
                seulement, jamais par le client ; masqué si déconnecté. -->
           <p class="xcode-line" id="my-account-code" hidden>
             <span data-fr="Mon code XchanGe" data-en="My XchanGe code">Mon code XchanGe</span> :
@@ -164,7 +164,7 @@
           <p class="note" id="my-profile-empty" data-fr="Aucun profil créé pour l'instant." data-en="No profile created yet.">Aucun profil créé pour l'instant.</p>
         </div>
 
-        <!-- Fiche client personnelle (serveur v1.3.58, GET /api/account/me/card) :
+        <!-- Fiche client personnelle (serveur v1.3.64, GET /api/account/me/card) :
              fiche du compte connecté lui-même — nom, @, code, courriel,
              badge, compte ouvert + forfait par appli — mêmes champs que
              la carte créateur, mais pour le visiteur ; pour Steve,
@@ -208,7 +208,7 @@
             </div>
             <p class="profile-bio" id="creator-bio"></p>
           </div>
-          <!-- Code identifiant du créateur (serveur v1.3.57/58, GET /api/account/creator) :
+          <!-- Code identifiant du créateur (serveur v1.3.64, GET /api/account/creator) :
                nom affiché + code + badge viennent du serveur seulement, jamais
                du client ; ligne masquée si déconnecté, « Indisponible pour le
                moment » si l'endpoint est injoignable ou renvoie une erreur. -->
@@ -218,7 +218,7 @@
             <button type="button" class="btn btn-ghost xcreator-copy" id="creator-account-code-copy" data-fr="Copier" data-en="Copy">Copier</button>
           </p>
           <p class="note xcreator-status" id="creator-account-code-status" role="status" aria-live="polite" hidden></p>
-          <!-- Courriel du créateur (serveur v1.3.57/58, GET /api/account/creator,
+          <!-- Courriel du créateur (serveur v1.3.64, GET /api/account/creator,
                champ « email ») : valeur serveur seulement, jamais en dur ;
                ligne masquée si déconnecté, « Indisponible pour le moment »
                si l'endpoint est injoignable, en erreur, ou renvoie email
@@ -227,7 +227,7 @@
             <span data-fr="Courriel" data-en="Email">Courriel</span> :
             <span class="xcreator-email-val" id="creator-account-email-val"></span>
           </p>
-          <!-- Compte créateur sur les 7 applications (serveur v1.3.57/58,
+          <!-- Compte créateur sur les 7 applications (serveur v1.3.64,
                GET /api/account/creator, champ « apps ») : les noms des 7
                applis sont des libellés fixes ; ouvert oui/non et forfait
                viennent du serveur seulement. Forfait null = « Aucun
@@ -254,12 +254,12 @@
             <div id="creator-profile-posts-list"></div>
             <p class="note" id="creator-profile-posts-empty" data-fr="Aucune publication pour l'instant." data-en="No posts yet.">Aucune publication pour l'instant.</p>
           </div>
-          <p class="creator-links"><a href="https://r3rproduction.github.io/stevefame/">Steve Fame</a> ⇄ <a href="https://thefamecorporation.github.io/r3rproduction/">R3R Production</a> ⇄ <a href="https://thefamecorporation.github.io/famesoftware/">Fame Software</a></p>
+          <p class="creator-links"><a href="https://r3rproduction.github.io/stevefame">Steve Fame</a> ⇄ <a href="https://thefamecorporation.github.io/r3rproduction">R3R Production</a> ⇄ <a href="https://thefamecorporation.github.io/famesoftware">Fame Software</a></p>
           <p><button type="button" class="btn" id="edit-creator-profile-btn" data-fr="Modifier le profil de Steve Fame" data-en="Edit Steve Fame's profile">Modifier le profil de Steve Fame</button></p>
           <p class="note" data-fr="Cet identifiant est déjà attribué à Steve. Aucun autre compte ne peut le prendre, le modifier, ni créer un identifiant qui s'en approche." data-en="This handle is already assigned to Steve. No other account can take it, change it, or create a handle close to it.">Cet identifiant est déjà attribué à Steve. Aucun autre compte ne peut le prendre, le modifier, ni créer un identifiant qui s'en approche.</p>
         </div>
 
-        <!-- Recherche par code identifiant central (serveur v1.3.57) : nom affiché
+        <!-- Recherche par code identifiant central (serveur v1.3.64) : nom affiché
              + code seulement dans le résultat, jamais le courriel. -->
         <section class="card xcode-search" id="recherche-code" aria-label="Retrouver quelqu'un par son code">
           <h3 data-fr="Retrouver quelqu'un par son code" data-en="Find someone by their code">Retrouver quelqu'un par son code</h3>
