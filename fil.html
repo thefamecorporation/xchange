@@ -8,9 +8,33 @@
 <link rel="stylesheet" href="assets/css/fame.css">
 <link rel="stylesheet" href="assets/css/xchange-mobile.css">
 <link rel="stylesheet" href="assets/css/xchange-pages.css">
+<style>
+/* Suggestions (9 déc. 2026, Steve) : comptes et pages à suivre, fil d'accueil. */
+body[data-page="fil"] .xchange-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.xchange-suggestions{position:sticky;top:16px}
+.xg-suggestions h4{margin:18px 0 8px}
+.xg-suggestions h4:first-of-type{margin-top:12px}
+.xg-sugg-list{list-style:none;margin:0;padding:0}
+.xg-sugg-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.xg-sugg-item:first-child{border-top:0}
+.xg-sugg-avatar{position:relative;width:40px;height:40px;flex:0 0 40px;border-radius:50%;overflow:hidden;background:#1a1a1a;display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:800;font-size:.9rem}
+.xg-sugg-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.xg-sugg-meta{min-width:0;flex:1}
+.xg-sugg-meta a{color:var(--white);font-weight:700;text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xg-sugg-meta a:hover{color:var(--red)}
+.xg-sugg-handle{color:var(--muted);font-size:.85rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xg-sugg-follow{flex:0 0 auto}
+.xg-sugg-follow .btn{padding:6px 12px;margin:0;font-size:.85rem}
+.xg-sugg-more{margin:10px 0 0}
+@media (max-width:900px){
+  body[data-page="fil"] .xchange-layout{display:block}
+  .xchange-suggestions{position:static;margin:24px 20px 0}
+}
+</style>
 <script src="assets/js/handles-reserves.js" defer></script>
 <script src="assets/js/creator-account.js" defer></script>
 <script src="assets/js/badges.js" defer></script>
+<script src="assets/js/xchange-suggestions.js" defer></script>
 <script src="assets/js/xchange-profiles.js" defer></script>
 <script src="assets/js/xchange-feed-algorithm.js" defer></script>
 <script src="assets/js/xchange-ads.js" defer></script>
@@ -71,6 +95,21 @@
         </div>
       </section>
     </div>
+    <!-- Suggestions de comptes et de pages à suivre (9 déc. 2026, Steve) :
+         comptes = 16 comptes diamant, pages = 15 personnes historiques ;
+         données réelles de badges.js, suivi conservé localement. -->
+    <aside class="xchange-suggestions" aria-label="Suggestions">
+      <section class="card xg-suggestions" id="suggestions">
+        <h3 data-fr="Suggestions" data-en="Suggestions">Suggestions</h3>
+        <h4 data-fr="Comptes à suivre" data-en="Accounts to follow">Comptes à suivre</h4>
+        <ul class="xg-sugg-list" id="suggestions-accounts"></ul>
+        <p class="xg-sugg-more"><button type="button" class="btn btn-ghost" id="suggestions-accounts-more" hidden></button></p>
+        <h4 data-fr="Pages à suivre" data-en="Pages to follow">Pages à suivre</h4>
+        <ul class="xg-sugg-list" id="suggestions-pages"></ul>
+        <p class="xg-sugg-more"><button type="button" class="btn btn-ghost" id="suggestions-pages-more" hidden></button></p>
+        <p class="note" id="suggestions-empty" hidden></p>
+      </section>
+    </aside>
   </div>
 
 <section class="fame-pin" id="fame-pin" aria-label="Double vérification par PIN">
