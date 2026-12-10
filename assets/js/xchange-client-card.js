@@ -3,7 +3,7 @@
  *
  * GET /api/account/me/card (en-tête X-Login-Session, jeton
  * sessionStorage 'fame-pin-login-token', session requise) renvoie la
- * fiche du compte connecté, même forme que GET /api/account/creator :
+ * fiche du compte connecté, même forme que la fiche créateur :
  *   { "display_name": "..." | null, "code": "10 chiffres",
  *     "badge": "diamant" | "blanc" | ..., "handle": "identifiant" | null,
  *     "email": "courriel" | null,
@@ -173,6 +173,25 @@
   var codeLine = null, codeVal = null, copyBtn = null, codeStatus = null;
   var emailLine = null, emailVal = null;
   var appsBox = null, appsList = null, appsStatus = null;
+  /* Pied daté + barre bleue de la carte de référence (2026-12-09) :
+   * créés une fois dans init(), juste après la section des 7 applis ;
+   * visibles seulement quand la fiche serveur est affichée. */
+  var footEl = null, barEl = null, barLine1 = null, barLine2 = null;
+
+  function renderFootBar() {
+    if (footEl) {
+      footEl.textContent = t('Forfait : Illimité gratuit — Activé — 9 décembre 2026', 'Plan: Unlimited Free — Activated — December 9, 2026');
+      footEl.hidden = false;
+    }
+    if (barLine1) barLine1.textContent = t('The Fame Corporation • 9 décembre 2026', 'The Fame Corporation • December 9, 2026');
+    if (barLine2) barLine2.textContent = t('Un compte • Un @ • Un code', 'One account • One @ • One code');
+    if (barEl) barEl.hidden = false;
+  }
+
+  function hideFootBar() {
+    if (footEl) footEl.hidden = true;
+    if (barEl) barEl.hidden = true;
+  }
 
   function setCodeStatus(msg) {
     if (!codeStatus) return;
@@ -268,6 +287,7 @@
     if (appsBox) appsBox.hidden = false;
     setAppsStatus('');
     renderApps(d.apps);
+    renderFootBar();
   }
 
   function showClientUnavailable() {
@@ -290,6 +310,7 @@
     if (appsBox) appsBox.hidden = false;
     if (appsList) appsList.replaceChildren();
     setAppsStatus(t('Indisponible pour le moment', 'Unavailable right now'));
+    hideFootBar();
   }
 
   function hideClient() {
@@ -299,6 +320,7 @@
     if (cardBox) cardBox.hidden = true;
     setCodeStatus('');
     setAppsStatus('');
+    hideFootBar();
   }
 
   /* Relecture serveur, avec comparaison : si la fiche renvoyée est
@@ -351,6 +373,30 @@
     appsBox = document.getElementById('client-card-apps');
     appsList = document.getElementById('client-card-apps-list');
     appsStatus = document.getElementById('client-card-apps-status');
+    /* Pied daté + barre bleue (carte de référence 2026-12-09), insérés
+     * juste après la section des 7 applis, masqués tant que la fiche
+     * serveur n'est pas affichée. */
+    if (appsBox && appsBox.parentNode) {
+      footEl = document.createElement('p');
+      footEl.className = 'xcreator-foot';
+      footEl.id = 'client-card-foot';
+      footEl.style.textAlign = 'center';
+      footEl.hidden = true;
+      barEl = document.createElement('div');
+      barEl.className = 'xcreator-bar';
+      barEl.id = 'client-card-bar';
+      barEl.style.background = '#1d4ed8';
+      barEl.style.color = '#fff';
+      barEl.style.textAlign = 'center';
+      barEl.style.padding = '8px 10px';
+      barEl.hidden = true;
+      barLine1 = document.createElement('div');
+      barLine2 = document.createElement('div');
+      barEl.appendChild(barLine1);
+      barEl.appendChild(barLine2);
+      appsBox.parentNode.insertBefore(footEl, appsBox.nextSibling);
+      appsBox.parentNode.insertBefore(barEl, footEl.nextSibling);
+    }
     if (copyBtn) copyBtn.addEventListener('click', copyClientCode);
     // Changement de langue FR/EN : réafficher les textes générés.
     document.addEventListener('fame-lang-changed', function () {
