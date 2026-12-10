@@ -1,0 +1,54 @@
+# XchanGe ads-365 — diffusion automatique, 15 comptes, 365 jours
+name: xchange-ads-365
+on:
+  # Toutes les heures, à HH:15 heure de Toronto (HH:00 @thefamecorporation,
+  # HH:05 @thastevefame, HH:15 XchanGe — voir docs/SYNC-ROTATIONS.md).
+  # GitHub Actions utilise UTC : Toronto = UTC-5 (hiver) / UTC-4 (été).
+  # 07:00-21:00 Toronto = 12:00-02:00 UTC. Le script vérifie la fenêtre
+  # Toronto lui-même et ne publie rien hors 07:00-21:00.
+  schedule:
+    - cron: "15 12-23,0-2 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date AAAA-MM-JJ (défaut : aujourd'hui, Toronto)"
+        required: false
+      hour:
+        description: "Heure Toronto 7-21 (défaut : heure courante)"
+        required: false
+      dry_run:
+        description: "Plan seul, sans publier (true/false)"
+        required: false
+        default: "true"
+
+jobs:
+  publish-hour:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Vérifier le calendrier du jour
+        run: node ads-365/scripts/generate-calendar.js ${{ inputs.date || '' }}
+      - name: Diffuser l'heure (plan ou publication)
+        env:
+          FAME_SERVER_URL: https://fame-server.thastevefame.workers.dev
+          # Jeton serveur multi-comptes : secret GitHub, jamais commité.
+          # Tant que la route /api/xchange/ads/publish n'existe pas (Kit1),
+          # le runner reste en dry-run et ne publie rien.
+          XCHANGE_PUBLISH_TOKEN: ${{ secrets.XCHANGE_PUBLISH_TOKEN }}
+          # B2 corrigé 2026-12-09 : dry_run est une entrée CHAÎNE (pas de
+          # type: boolean déclaré), défaut "true". '0' seulement si dispatch
+          # explicite dry_run=false ; sinon '1' (planifié, défaut, true).
+          # run-hour.js : DRY = ADS_DRY_RUN === "1" || !jeton.
+          ADS_DRY_RUN: ${{ inputs.dry_run == 'false' && '0' || '1' }}
+        run: |
+          node ads-365/scripts/run-hour.js \
+            ${{ inputs.date && format('--date {0}', inputs.date) || '' }} \
+            ${{ inputs.hour && format('--hour {0}', inputs.hour) || '' }}
+      - name: Journaliser le run
+        if: always()
+        run: |
+          echo "Run du $(date -u +%FT%TZ) — voir ads-365/data/last-run.json"
+          cat ads-365/data/last-run.json 2>/dev/null || echo "aucun last-run.json"
