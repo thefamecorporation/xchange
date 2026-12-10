@@ -57,6 +57,8 @@ rotation ultra synchronisée, 365 jours par an.
 
 ## ⚠️ État réel au 9 déc. 2026 — PRÊT sauf le déblocage multi-comptes
 
+**Passation 10 déc. 2026 à 11:13 EST (ordre de Steve) : Kit1 s'occupe des pubs 365/365 sur XchanGe, Kit2 ne publie plus sur XchanGe.** Voir `HANDOVER-KIT1.md`. Rotation Kit2 désactivée définitivement.
+
 | Élément | État |
 |---|---|
 | Calendrier 365 jours, textes, algorithme, runner, workflow | ✅ Prêt, dans ce dépôt |

@@ -1,1 +1,15 @@
-{"lang":"FR","last_run":null,"next_index":0,"pause_reason":"Comptes produits inaccessibles : XchanGe ne permet pas de basculer de compte — seul @SteveFame est connecte et la publication sur @SteveFame est interdite. Aucune connexion distincte pour les 15 comptes produits ; section Pages vide. Verifie le 9 dec. 2026 a 21:04 EST. Deblocage : identifiants propres a chaque compte produit, ou mecanisme de bascule de compte sur XchanGe (Kit1) + route serveur POST /api/xchange/ads/publish (voir docs/SPEC-serveur-multi-comptes.md). Steve seul leve la pause.","paused":true,"paused_at":"2026-12-09T21:04:00-05:00","published":[],"top_products":[]}
+{
+  "lang": "FR",
+  "last_run": null,
+  "next_index": 0,
+  "pause_reason": "Kit1 s'occupe des pubs 365/365 sur XchanGe depuis le 10 déc. 2026, Kit2 ne publie plus sur XchanGe. Comptes produits inaccessibles : XchanGe ne permet pas de basculer de compte — seul @SteveFame est connecte et la publication sur @SteveFame est interdite. Aucune connexion distincte pour les 15 comptes produits ; section Pages vide. Verifie le 9 dec. 2026 a 21:04 EST. Deblocage : identifiants propres a chaque compte produit, ou mecanisme de bascule de compte sur XchanGe (Kit1) + route serveur POST /api/xchange/ads/publish (voir docs/SPEC-serveur-multi-comptes.md). Steve seul leve la pause.",
+  "paused": true,
+  "paused_at": "2026-12-10T11:13:00-05:00",
+  "published": [],
+  "top_products": [],
+  "handover_kit1": {
+    "date": "2026-12-10T11:13:00-05:00",
+    "responsable": "Kit1",
+    "kit2": "ne publie plus sur XchanGe"
+  }
+}
