@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="assets/css/xchange-code.css">
 <link rel="stylesheet" href="assets/css/xchange-creator.css">
 <script src="assets/js/handles-reserves.js" defer></script>
-<script src="assets/js/creator-account.js" defer></script>
 <script src="assets/js/badges.js" defer></script>
 <script src="assets/js/xchange-profiles.js" defer></script>
 <script src="assets/js/xchange-code.js" defer></script>
@@ -208,7 +207,7 @@
             </div>
             <p class="profile-bio" id="creator-bio"></p>
           </div>
-          <!-- Code identifiant du créateur (serveur v1.3.64, GET /api/account/creator) :
+          <!-- Code identifiant du créateur (serveur v1.3.64, GET /api/account/me/card) :
                nom affiché + code + badge viennent du serveur seulement, jamais
                du client ; ligne masquée si déconnecté, « Indisponible pour le
                moment » si l'endpoint est injoignable ou renvoie une erreur. -->
@@ -218,7 +217,7 @@
             <button type="button" class="btn btn-ghost xcreator-copy" id="creator-account-code-copy" data-fr="Copier" data-en="Copy">Copier</button>
           </p>
           <p class="note xcreator-status" id="creator-account-code-status" role="status" aria-live="polite" hidden></p>
-          <!-- Courriel du créateur (serveur v1.3.64, GET /api/account/creator,
+          <!-- Courriel du créateur (serveur v1.3.64, GET /api/account/me/card,
                champ « email ») : valeur serveur seulement, jamais en dur ;
                ligne masquée si déconnecté, « Indisponible pour le moment »
                si l'endpoint est injoignable, en erreur, ou renvoie email
@@ -228,7 +227,7 @@
             <span class="xcreator-email-val" id="creator-account-email-val"></span>
           </p>
           <!-- Compte créateur sur les 7 applications (serveur v1.3.64,
-               GET /api/account/creator, champ « apps ») : les noms des 7
+               GET /api/account/me/card, champ « apps ») : les noms des 7
                applis sont des libellés fixes ; ouvert oui/non et forfait
                viennent du serveur seulement. Forfait null = « Aucun
                forfait ». Section masquée si déconnecté, « Indisponible
