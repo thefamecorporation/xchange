@@ -1,0 +1,100 @@
+{
+  "existing_xchange_9x16": [
+    "video-30s-xchange-cran00-tfc-fr-9x16.mp4",
+    "video-30s-xchange-cran01-famesoftware-fr-9x16.mp4",
+    "video-30s-xchange-cran02-relay-fr-9x16.mp4"
+  ],
+  "note": "Videos 30 s = 3 clips de 10 s, 9:16, sous-titres a l'ecran, appel a partager. Seules les videos FR de The Fame Corporation, Fame Software, Relay existent (+ Fame Style creee le 9 dec. au soir, a verifier). Les 26 autres (11 FR + 15 EN) sont a creer avant leur creneau, 6 clips max par session. Les fichiers binaires ne sont PAS dans ce depot GitHub (push UTF-8 seulement) : ils vivent dans le dossier videos local et sur Drive/R2 ; ce fichier en tient l'inventaire.",
+  "per_product": {
+    "The Fame Corporation": {
+      "fr": "video-30s-xchange-the-fame-corporation-fr-9x16.mp4",
+      "en": "video-30s-xchange-the-fame-corporation-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "Fame Software": {
+      "fr": "video-30s-xchange-fame-software-fr-9x16.mp4",
+      "en": "video-30s-xchange-fame-software-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "Relay": {
+      "fr": "video-30s-xchange-relay-fr-9x16.mp4",
+      "en": "video-30s-xchange-relay-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "OMEGA AI": {
+      "fr": "video-30s-xchange-omega-ai-fr-9x16.mp4",
+      "en": "video-30s-xchange-omega-ai-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "MarketPulse": {
+      "fr": "video-30s-xchange-marketpulse-fr-9x16.mp4",
+      "en": "video-30s-xchange-marketpulse-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "Business Ultimum": {
+      "fr": "video-30s-xchange-business-ultimum-fr-9x16.mp4",
+      "en": "video-30s-xchange-business-ultimum-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "Bunkers OS Zeta": {
+      "fr": "video-30s-xchange-bunkers-os-zeta-fr-9x16.mp4",
+      "en": "video-30s-xchange-bunkers-os-zeta-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "WB1": {
+      "fr": "video-30s-xchange-wb1-fr-9x16.mp4",
+      "en": "video-30s-xchange-wb1-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "XchanGe": {
+      "fr": "video-30s-xchange-xchange-fr-9x16.mp4",
+      "en": "video-30s-xchange-xchange-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "R3R Production": {
+      "fr": "video-30s-xchange-r3r-production-fr-9x16.mp4",
+      "en": "video-30s-xchange-r3r-production-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "Fame Style": {
+      "fr": "video-30s-xchange-fame-style-fr-9x16.mp4",
+      "en": "video-30s-xchange-fame-style-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "Chikas": {
+      "fr": "video-30s-xchange-chikas-fr-9x16.mp4",
+      "en": "video-30s-xchange-chikas-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "El-Padré de la Cornus": {
+      "fr": "video-30s-xchange-el-padr-de-la-cornus-fr-9x16.mp4",
+      "en": "video-30s-xchange-el-padr-de-la-cornus-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "King Cognac Bear": {
+      "fr": "video-30s-xchange-king-cognac-bear-fr-9x16.mp4",
+      "en": "video-30s-xchange-king-cognac-bear-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    },
+    "F.T.N.": {
+      "fr": "video-30s-xchange-f-t-n-fr-9x16.mp4",
+      "en": "video-30s-xchange-f-t-n-en-9x16.mp4",
+      "fr_ready": false,
+      "en_ready": false
+    }
+  }
+}

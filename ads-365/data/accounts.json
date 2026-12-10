@@ -1,0 +1,158 @@
+{
+  "accounts": [
+    {
+      "index": 0,
+      "account": "@TheFameCorporation",
+      "product": "The Fame Corporation",
+      "link": "https://thefamecorporation.github.io/thefamecorporation/",
+      "video_slug": "the-fame-corporation",
+      "video_fr": "video-30s-xchange-the-fame-corporation-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-the-fame-corporation-en-9x16.mp4",
+      "stagger_minute": 15
+    },
+    {
+      "index": 1,
+      "account": "@FameSoftware",
+      "product": "Fame Software",
+      "link": "https://thefamecorporation.github.io/famesoftware/",
+      "video_slug": "fame-software",
+      "video_fr": "video-30s-xchange-fame-software-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-fame-software-en-9x16.mp4",
+      "stagger_minute": 17
+    },
+    {
+      "index": 2,
+      "account": "@Relay",
+      "product": "Relay",
+      "link": "https://thefamecorporation.github.io/relay/",
+      "video_slug": "relay",
+      "video_fr": "video-30s-xchange-relay-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-relay-en-9x16.mp4",
+      "stagger_minute": 19
+    },
+    {
+      "index": 3,
+      "account": "@OmegaAI",
+      "product": "OMEGA AI",
+      "link": "https://thefamecorporation.github.io/omega-ai/",
+      "video_slug": "omega-ai",
+      "video_fr": "video-30s-xchange-omega-ai-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-omega-ai-en-9x16.mp4",
+      "stagger_minute": 21
+    },
+    {
+      "index": 4,
+      "account": "@MarketPulse",
+      "product": "MarketPulse",
+      "link": "https://thefamecorporation.github.io/marketpulse/",
+      "video_slug": "marketpulse",
+      "video_fr": "video-30s-xchange-marketpulse-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-marketpulse-en-9x16.mp4",
+      "stagger_minute": 23
+    },
+    {
+      "index": 5,
+      "account": "@BusinessUltimum",
+      "product": "Business Ultimum",
+      "link": "https://thefamecorporation.github.io/business-ultimum/",
+      "video_slug": "business-ultimum",
+      "video_fr": "video-30s-xchange-business-ultimum-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-business-ultimum-en-9x16.mp4",
+      "stagger_minute": 25
+    },
+    {
+      "index": 6,
+      "account": "@BunkersOSZeta",
+      "product": "Bunkers OS Zeta",
+      "link": "https://thefamecorporation.github.io/bunkers-os-zeta/",
+      "video_slug": "bunkers-os-zeta",
+      "video_fr": "video-30s-xchange-bunkers-os-zeta-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-bunkers-os-zeta-en-9x16.mp4",
+      "stagger_minute": 27
+    },
+    {
+      "index": 7,
+      "account": "@WB1",
+      "product": "WB1",
+      "link": "https://thefamecorporation.github.io/wb1/",
+      "video_slug": "wb1",
+      "video_fr": "video-30s-xchange-wb1-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-wb1-en-9x16.mp4",
+      "stagger_minute": 29
+    },
+    {
+      "index": 8,
+      "account": "@XchanGe",
+      "product": "XchanGe",
+      "link": "https://thefamecorporation.github.io/xchange/",
+      "video_slug": "xchange",
+      "video_fr": "video-30s-xchange-xchange-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-xchange-en-9x16.mp4",
+      "stagger_minute": 31
+    },
+    {
+      "index": 9,
+      "account": "@R3RProduction",
+      "product": "R3R Production",
+      "link": "https://thefamecorporation.github.io/r3rproduction/",
+      "video_slug": "r3r-production",
+      "video_fr": "video-30s-xchange-r3r-production-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-r3r-production-en-9x16.mp4",
+      "stagger_minute": 33
+    },
+    {
+      "index": 10,
+      "account": "@FameStyle",
+      "product": "Fame Style",
+      "link": "https://r3rproduction.github.io/famestyle/",
+      "video_slug": "fame-style",
+      "video_fr": "video-30s-xchange-fame-style-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-fame-style-en-9x16.mp4",
+      "stagger_minute": 35
+    },
+    {
+      "index": 11,
+      "account": "@Chikas",
+      "product": "Chikas",
+      "link": "https://r3rproduction.github.io/chikas/",
+      "video_slug": "chikas",
+      "video_fr": "video-30s-xchange-chikas-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-chikas-en-9x16.mp4",
+      "stagger_minute": 37
+    },
+    {
+      "index": 12,
+      "account": "@ElPadreDeLaCornus",
+      "product": "El-Padré de la Cornus",
+      "link": "https://r3rproduction.github.io/elpadredelacornus/",
+      "video_slug": "el-padr-de-la-cornus",
+      "video_fr": "video-30s-xchange-el-padr-de-la-cornus-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-el-padr-de-la-cornus-en-9x16.mp4",
+      "stagger_minute": 39
+    },
+    {
+      "index": 13,
+      "account": "@KingCognacBear",
+      "product": "King Cognac Bear",
+      "link": "https://r3rproduction.github.io/kingcognacbear/",
+      "video_slug": "king-cognac-bear",
+      "video_fr": "video-30s-xchange-king-cognac-bear-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-king-cognac-bear-en-9x16.mp4",
+      "stagger_minute": 41
+    },
+    {
+      "index": 14,
+      "account": "@FTN",
+      "product": "F.T.N.",
+      "link": "https://r3rproduction.github.io/ftn/",
+      "video_slug": "f-t-n",
+      "video_fr": "video-30s-xchange-f-t-n-fr-9x16.mp4",
+      "video_en": "video-30s-xchange-f-t-n-en-9x16.mp4",
+      "stagger_minute": 43
+    }
+  ],
+  "note": "15 comptes produits XchanGe. @SteveFame EXCLU : Steve publie lui-meme sur @SteveFame. Organique seulement, 0 $.",
+  "window_toronto": "07:00-21:00",
+  "start_minute_each_hour": 15,
+  "stagger_minutes_between_accounts": 2
+}
