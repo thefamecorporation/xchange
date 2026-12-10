@@ -1,17 +1,20 @@
 /* XchanGe — fiche créateur : identifiant @ + code + badge + compte sur
- * les 7 applications (serveur v1.3.57/58, staging).
+ * les 7 applications (serveur v1.3.64, staging).
  *
- * GET /api/account/creator (en-tête X-Login-Session, jeton
+ * GET /api/account/me/card (en-tête X-Login-Session, jeton
  * sessionStorage 'fame-pin-login-token') renvoie la fiche du compte
- * créateur, pour toute session connectée :
+ * connecté lui-même — pour Steve, sa fiche créateur — derrière sa
+ * session seulement (Steve 2026-12-09 22:23 : la user card n'est
+ * reconnue QUE par me/card ; aucun autre moyen d'identification,
+ * jamais l'ancien endpoint d'identification créateur, jamais
+ * d'identité en dur) :
  *   { "display_name": "..." | null, "code": "10 chiffres",
  *     "badge": "diamant", "handle": "identifiant" | null,
  *     "email": "courriel" | null,
  *     "apps": [ { "app": "relay", "open": true,
  *     "plan": "creator_unlimited_free" | "nom du forfait" | null },
  *     ... 7 entrées ] }
- * Erreurs : 401 unauthorized, 404 creator_not_found,
- * 503 creator_unavailable.
+ * Erreurs : 401 unauthorized, 404 not_found, 503 unavailable.
  *
  * Résout le point ouvert de la carte créateur (#creator-profile, profil
  * local sans session serveur) : le code, le nom affiché, le badge et
@@ -203,6 +206,25 @@
   var codeLine = null, codeVal = null, copyBtn = null, codeStatus = null;
   var emailLine = null, emailVal = null;
   var appsBox = null, appsList = null, appsStatus = null;
+  /* Pied daté + barre bleue de la carte de référence (2026-12-09) :
+   * créés une fois dans init(), juste après la section des 7 applis ;
+   * visibles seulement quand la fiche serveur est affichée. */
+  var footEl = null, barEl = null, barLine1 = null, barLine2 = null;
+
+  function renderFootBar() {
+    if (footEl) {
+      footEl.textContent = t('Forfait : Illimité gratuit — Activé — 9 décembre 2026', 'Plan: Unlimited Free — Activated — December 9, 2026');
+      footEl.hidden = false;
+    }
+    if (barLine1) barLine1.textContent = t('The Fame Corporation • 9 décembre 2026', 'The Fame Corporation • December 9, 2026');
+    if (barLine2) barLine2.textContent = t('Un compte • Un @ • Un code', 'One account • One @ • One code');
+    if (barEl) barEl.hidden = false;
+  }
+
+  function hideFootBar() {
+    if (footEl) footEl.hidden = true;
+    if (barEl) barEl.hidden = true;
+  }
 
   function setCodeStatus(msg) {
     if (!codeStatus) return;
@@ -297,6 +319,7 @@
     if (appsBox) appsBox.hidden = false;
     setAppsStatus('');
     renderApps(d.apps);
+    renderFootBar();
   }
 
   function showCreatorUnavailable() {
@@ -317,6 +340,7 @@
     if (appsBox) appsBox.hidden = false;
     if (appsList) appsList.replaceChildren();
     setAppsStatus(t('Indisponible pour le moment', 'Unavailable right now'));
+    hideFootBar();
   }
 
   function hideCreator() {
@@ -328,6 +352,7 @@
     if (emailLine) emailLine.hidden = true;
     if (appsBox) appsBox.hidden = true;
     setAppsStatus('');
+    hideFootBar();
   }
 
   /* Relecture serveur, avec comparaison : si la fiche renvoyée est
@@ -340,7 +365,7 @@
     if (!loggedIn()) { hideCreator(); return; }
     var token = loginToken();
     if (!token) { hideCreator(); return; }
-    fetch(serverBase() + '/api/account/creator', { headers: { 'X-Login-Session': token } })
+    fetch(serverBase() + '/api/account/me/card', { headers: { 'X-Login-Session': token } })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (d) {
         if (d && typeof d.code === 'string' && CODE_RE.test(d.code)) {
@@ -379,6 +404,30 @@
     appsBox = document.getElementById('creator-apps');
     appsList = document.getElementById('creator-apps-list');
     appsStatus = document.getElementById('creator-apps-status');
+    /* Pied daté + barre bleue (carte de référence 2026-12-09), insérés
+     * juste après la section des 7 applis, masqués tant que la fiche
+     * serveur n'est pas affichée. */
+    if (appsBox && appsBox.parentNode) {
+      footEl = document.createElement('p');
+      footEl.className = 'xcreator-foot';
+      footEl.id = 'creator-card-foot';
+      footEl.style.textAlign = 'center';
+      footEl.hidden = true;
+      barEl = document.createElement('div');
+      barEl.className = 'xcreator-bar';
+      barEl.id = 'creator-card-bar';
+      barEl.style.background = '#1d4ed8';
+      barEl.style.color = '#fff';
+      barEl.style.textAlign = 'center';
+      barEl.style.padding = '8px 10px';
+      barEl.hidden = true;
+      barLine1 = document.createElement('div');
+      barLine2 = document.createElement('div');
+      barEl.appendChild(barLine1);
+      barEl.appendChild(barLine2);
+      appsBox.parentNode.insertBefore(footEl, appsBox.nextSibling);
+      appsBox.parentNode.insertBefore(barEl, footEl.nextSibling);
+    }
     if (copyBtn) copyBtn.addEventListener('click', copyCreatorCode);
     // Changement de langue FR/EN : réafficher les textes générés.
     document.addEventListener('fame-lang-changed', function () {
