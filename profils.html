@@ -9,11 +9,14 @@
 <link rel="stylesheet" href="assets/css/xchange-mobile.css">
 <link rel="stylesheet" href="assets/css/xchange-pages.css">
 <link rel="stylesheet" href="assets/css/xchange-code.css">
+<link rel="stylesheet" href="assets/css/xchange-creator.css">
 <script src="assets/js/handles-reserves.js" defer></script>
 <script src="assets/js/creator-account.js" defer></script>
 <script src="assets/js/badges.js" defer></script>
 <script src="assets/js/xchange-profiles.js" defer></script>
 <script src="assets/js/xchange-code.js" defer></script>
+<script src="assets/js/xchange-creator.js" defer></script>
+<script src="assets/js/xchange-client-card.js" defer></script>
 <script src="assets/js/xchange-feed-algorithm.js" defer></script>
 <script src="assets/js/xchange-ads.js" defer></script>
 <script src="assets/js/xchange-auto-translate.js" defer></script>
@@ -160,6 +163,37 @@
           <p class="note" id="my-profile-empty" data-fr="Aucun profil créé pour l'instant." data-en="No profile created yet.">Aucun profil créé pour l'instant.</p>
         </div>
 
+        <!-- Fiche client personnelle (serveur v1.3.58, GET /api/account/me/card) :
+             fiche du compte connecté lui-même — nom, @, code, courriel,
+             badge, compte ouvert + forfait par appli — mêmes champs que
+             la carte créateur, mais pour le visiteur ; pour Steve,
+             identique à la carte créateur. Section masquée si déconnecté,
+             « Indisponible pour le moment » si l'endpoint est injoignable
+             ou en erreur. Toutes les valeurs viennent du serveur, jamais
+             en dur. Ne déplace rien : « Votre profil » reste au-dessus,
+             la carte créateur et ses publications restent en dessous. -->
+        <section class="profile-card card xclient-card" id="client-card" hidden>
+          <h3 data-fr="Fiche client" data-en="Client Card">Fiche client</h3>
+          <p class="profile-name"><span id="client-card-name"></span></p>
+          <p class="profile-handle" id="client-card-handle"></p>
+          <div class="profile-badge-slot" id="client-card-badge"></div>
+          <p class="xcreator-line" id="client-card-code" hidden>
+            <span data-fr="Mon code XchanGe" data-en="My XchanGe code">Mon code XchanGe</span> :
+            <code id="client-card-code-val"></code>
+            <button type="button" class="btn btn-ghost xcreator-copy" id="client-card-code-copy" data-fr="Copier" data-en="Copy">Copier</button>
+          </p>
+          <p class="note xcreator-status" id="client-card-code-status" role="status" aria-live="polite" hidden></p>
+          <p class="xcreator-line" id="client-card-email" hidden>
+            <span data-fr="Courriel" data-en="Email">Courriel</span> :
+            <span class="xcreator-email-val" id="client-card-email-val"></span>
+          </p>
+          <div class="xcreator-apps" id="client-card-apps" hidden>
+            <h4 data-fr="Mon compte sur les 7 applications" data-en="My account across the 7 apps">Mon compte sur les 7 applications</h4>
+            <ul class="xcreator-apps-list" id="client-card-apps-list"></ul>
+            <p class="note xcreator-status" id="client-card-apps-status" role="status" aria-live="polite" hidden></p>
+          </div>
+        </section>
+
         <div class="profile-card card profile-hero-card profile-card--steve" id="creator-profile">
           <div class="profile-cover"><img class="profile-cover-img" id="creator-cover" src="" alt="" hidden loading="lazy" decoding="async"></div>
           <div class="profile-identity">
@@ -173,12 +207,42 @@
             </div>
             <p class="profile-bio" id="creator-bio"></p>
           </div>
+          <!-- Code identifiant du créateur (serveur v1.3.57/58, GET /api/account/creator) :
+               nom affiché + code + badge viennent du serveur seulement, jamais
+               du client ; ligne masquée si déconnecté, « Indisponible pour le
+               moment » si l'endpoint est injoignable ou renvoie une erreur. -->
+          <p class="xcreator-line" id="creator-account-code" hidden>
+            <span data-fr="Code XchanGe du créateur" data-en="Creator's XchanGe code">Code XchanGe du créateur</span> :
+            <code id="creator-account-code-val"></code>
+            <button type="button" class="btn btn-ghost xcreator-copy" id="creator-account-code-copy" data-fr="Copier" data-en="Copy">Copier</button>
+          </p>
+          <p class="note xcreator-status" id="creator-account-code-status" role="status" aria-live="polite" hidden></p>
+          <!-- Courriel du créateur (serveur v1.3.57/58, GET /api/account/creator,
+               champ « email ») : valeur serveur seulement, jamais en dur ;
+               ligne masquée si déconnecté, « Indisponible pour le moment »
+               si l'endpoint est injoignable, en erreur, ou renvoie email
+               null. Aucun bouton de copie (contrairement à la ligne code). -->
+          <p class="xcreator-line" id="creator-account-email" hidden>
+            <span data-fr="Courriel" data-en="Email">Courriel</span> :
+            <span class="xcreator-email-val" id="creator-account-email-val"></span>
+          </p>
+          <!-- Compte créateur sur les 7 applications (serveur v1.3.57/58,
+               GET /api/account/creator, champ « apps ») : les noms des 7
+               applis sont des libellés fixes ; ouvert oui/non et forfait
+               viennent du serveur seulement. Forfait null = « Aucun
+               forfait ». Section masquée si déconnecté, « Indisponible
+               pour le moment » si l'endpoint est injoignable ou en erreur. -->
+          <div class="xcreator-apps" id="creator-apps" hidden>
+            <h4 data-fr="Compte créateur sur les 7 applications" data-en="Creator account across the 7 apps">Compte créateur sur les 7 applications</h4>
+            <ul class="xcreator-apps-list" id="creator-apps-list"></ul>
+            <p class="note xcreator-status" id="creator-apps-status" role="status" aria-live="polite" hidden></p>
+          </div>
           <dl class="profile-fields profile-infos">
             <dt data-fr="Statut" data-en="Status">Statut</dt><dd data-fr="Réservé à Steve — compte créateur" data-en="Reserved for Steve — creator account">Réservé à Steve — compte créateur</dd>
             <dt data-fr="Rôle" data-en="Role">Rôle</dt><dd data-fr="Créateur — Diamant ◆" data-en="Creator — Diamond ◆">Créateur — Diamant ◆</dd>
             <dt data-fr="Fondateur de" data-en="Founder of">Fondateur de</dt><dd>The Fame Corporation, Fame Software, R3R Production</dd>
             <dt data-fr="Membre depuis" data-en="Member since">Membre depuis</dt><dd data-fr="7 décembre 2026" data-en="December 7, 2026">7 décembre 2026</dd>
-            <dt data-fr="Compte" data-en="Account">Compte</dt><dd data-fr="Compte créateur local (démo) — vérification serveur à venir" data-en="Local creator account (demo) — server verification coming soon">Compte créateur local (démo) — vérification serveur à venir</dd>
+            <dt data-fr="Compte" data-en="Account">Compte</dt><dd data-fr="Compte créateur — vérifié par le serveur" data-en="Creator account — verified by the server">Compte créateur — vérifié par le serveur</dd>
             <dt data-fr="Ville actuelle" data-en="Current city">Ville actuelle</dt><dd id="creator-city"></dd>
             <dt data-fr="Téléphone" data-en="Phone">Téléphone</dt><dd id="creator-phone"></dd>
             <dt data-fr="Site Web" data-en="Website">Site Web</dt><dd><a id="creator-website" href="" rel="noopener"></a></dd>

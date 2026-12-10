@@ -1,0 +1,62 @@
+/* ==========================================================================
+   XchanGe — fiche créateur v1.3.57/58 (staging, 9 déc. 2026)
+   Ligne de code + ligne courriel + section « compte sur les 7
+   applications » dans la carte créateur #creator-profile (profils.html).
+   Fond noir seulement, rouge Fame #e10600, blanc. Ne touche ni aux
+   badges, ni au fil, ni à la boîte de connexion (#fame-pin).
+   Fichier séparé de xchange-code.css : ce dernier est en cours de
+   déploiement v1.3.57 par un autre agent — on ne le modifie pas, et
+   la ligne créateur reste autonome (mêmes règles, classes propres
+   .xcreator-*).
+   ========================================================================== */
+
+/* Ligne « Code XchanGe du créateur » + ligne « Courriel » dans la carte créateur. */
+.xcreator-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  background: #0a0a0a;
+  border: 1px solid #e10600;
+}
+/* display:flex écrase [hidden] : le rétablir explicitement. */
+.xcreator-line[hidden] { display: none; }
+.xcreator-email-val { overflow-wrap: anywhere; }
+
+/* Section « Fiche client » personnelle (#client-card) : même carte que
+ * les profils ; [hidden] rétabli explicitement au cas où la classe
+ * .profile-card imposerait un display. */
+.xclient-card[hidden] { display: none; }
+.xcreator-line code {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  color: #fff;
+}
+.xcreator-copy {
+  min-height: 36px;
+  padding: 6px 14px;
+  margin: 0;
+}
+.xcreator-status { margin: 4px 0 0; }
+
+/* Section « Compte créateur sur les 7 applications ». */
+.xcreator-apps {
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  background: #0a0a0a;
+  border: 1px solid #e10600;
+}
+.xcreator-apps[hidden] { display: none; }
+.xcreator-apps h4 { margin: 0 0 8px; }
+.xcreator-apps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.xcreator-apps-list li b { color: #fff; }
