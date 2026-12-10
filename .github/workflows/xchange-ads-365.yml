@@ -1,4 +1,16 @@
 # XchanGe ads-365 — diffusion automatique, 15 comptes, 365 jours
+# ÉTAPE 5 (staging, 2026-12-10) : persistance de l'état entre runs (B3).
+# Base : workflow live, commit c41bc09 (racine, correctif B2 inclus).
+# Changements ÉTAPE 5, marqués « ÉTAPE 5 » ci-dessous :
+#   1. permissions: contents: write (le GITHUB_TOKEN doit pouvoir pousser).
+#   2. concurrency: un seul run à la fois (pas de chevauchement).
+#   3. checkout fetch-depth: 0 (rebase possible avant push).
+#   4. Étape « Persister l'état » : commit + push de
+#      ads-365/data/state.json et ads-365/data/last-run.json quand ils
+#      ont changé, avec retry (pull --rebase, max 3 tentatives).
+#   5. L'étape de persistance tourne if: always() : même un run en
+#      échec (pause posée par le runner) doit persister son état.
+# NE PAS POUSSER sans feu vert de Steve (voir NOTES.md).
 name: xchange-ads-365
 on:
   # Toutes les heures, à HH:15 heure de Toronto (HH:00 @thefamecorporation,
@@ -21,11 +33,27 @@ on:
         required: false
         default: "true"
 
+# ÉTAPE 5 : le workflow doit pouvoir écrire dans le dépôt (commit d'état).
+permissions:
+  contents: write
+
+# ÉTAPE 5 : un seul run à la fois. Sans ça, deux runs qui se chevauchent
+# (dispatch manuel pendant un run planifié, run long) liraient le même
+# state.json et publieraient les mêmes créneaux. cancel-in-progress: false
+# = le second run attend la fin du premier au lieu de le tuer.
+concurrency:
+  group: xchange-ads-365
+  cancel-in-progress: false
+
 jobs:
   publish-hour:
     runs-on: ubuntu-latest
     steps:
+      # ÉTAPE 5 : fetch-depth 0 = historique complet, nécessaire pour
+      # le `git pull --rebase` de l'étape de persistance.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -52,3 +80,42 @@ jobs:
         run: |
           echo "Run du $(date -u +%FT%TZ) — voir ads-365/data/last-run.json"
           cat ads-365/data/last-run.json 2>/dev/null || echo "aucun last-run.json"
+      # ÉTAPE 5 : persistance de l'état (B3).
+      # Le runner écrit state.json + last-run.json dans le checkout
+      # (éphémère) ; sans cette étape, tout est jeté à la fin du run et
+      # le run suivant repart de state.json committé (published: [],
+      # paused: <ancienne valeur>). Cette étape committe les deux
+      # fichiers quand ils ont changé, puis pousse sur main.
+      # - if: always() : un run en échec a posé paused=true dans
+      #   state.json ; cette pause DOIT survivre au run, sinon le run
+      #   suivant republierait.
+      # - Le push par GITHUB_TOKEN ne déclenche pas d'autre workflow
+      #   (comportement GitHub documenté) : pas de boucle.
+      # - Retry : si main a avancé entre le checkout et le push
+      #   (ex. Steve a poussé une levée de pause entre-temps),
+      #   pull --rebase puis re-push, max 3 tentatives. Après 3
+      #   échecs, l'étape échoue visiblement (le run suivant relira
+      #   l'ancien état ; les garde-fous serveur 409/429 restent
+      #   le filet de sécurité — voir NOTES.md, risque R2).
+      - name: Persister l'état (state.json + last-run.json)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- ads-365/data/state.json ads-365/data/last-run.json)" ]; then
+            echo "État inchangé — rien à committer."
+            exit 0
+          fi
+          git add ads-365/data/state.json ads-365/data/last-run.json
+          git commit -m "ads-365 : état du run ${{ github.run_id }} ($(date -u +%FT%TZ)) [skip ci]"
+          for i in 1 2 3; do
+            if git push origin main; then
+              echo "État persisté (tentative $i)."
+              exit 0
+            fi
+            echo "Push refusé (tentative $i/3) — rebase sur main et nouvel essai."
+            git pull --rebase origin main || git rebase --abort
+            sleep 5
+          done
+          echo "::error::Persistance de l'état ÉCHOUÉE après 3 tentatives — state.json/last-run.json non poussés. Le run suivant repartira de l'ancien état."
+          exit 1
