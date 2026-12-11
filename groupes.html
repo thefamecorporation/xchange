@@ -30,6 +30,51 @@
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 
 <link rel="stylesheet" href="assets/bunker-protocol.css">
+<style>
+/* XCHANGe LOOK POLISH INTÉRIEUR 2026-12-11 — additif, aucune fonction touchée */
+  body.xchange{background:radial-gradient(1100px 620px at 50% -8%,rgba(225,6,0,.14),transparent 62%),radial-gradient(820px 520px at 88% 108%,rgba(225,6,0,.07),transparent 60%),linear-gradient(180deg,#070707 0%,#000 46%,#050505 100%);background-attachment:fixed;scrollbar-color:#e10600 #0a0a0a}
+  ::selection{background:#e10600;color:#fff}
+  body.xchange .site-header{background:rgba(0,0,0,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+  body.xchange .brand-logo{border-radius:10px;box-shadow:0 6px 18px rgba(225,6,0,.30)}
+  body.xchange .key-banner{background:linear-gradient(90deg,#b00500,#e10600 45%,#ff2a20 55%,#b00500);text-shadow:0 1px 8px rgba(0,0,0,.45)}
+  body.xchange .exchange-strip{background:rgba(5,5,5,.88)}
+  body.xchange .main-nav a{border-radius:999px;transition:background .18s ease,color .18s ease,transform .18s ease}
+  body.xchange .main-nav a:hover{background:rgba(225,6,0,.16);color:#fff;transform:translateY(-1px)}
+  body.xchange .lang-toggle{border-radius:999px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);border-color:rgba(225,6,0,.65);transition:background .18s ease,border-color .18s ease}
+  body.xchange .lang-toggle:hover{background:rgba(225,6,0,.16);border-color:#e10600}
+  body.xchange .nav-toggle{background:linear-gradient(180deg,#f51a12,#c90500);box-shadow:0 8px 22px rgba(225,6,0,.35)}
+  body.xchange .site-search input{background:rgba(12,12,12,.85);border:1px solid rgba(225,6,0,.40);border-radius:999px;color:#fff;transition:border-color .18s ease,box-shadow .18s ease}
+  body.xchange .site-search input:focus{border-color:#e10600;box-shadow:0 0 0 3px rgba(225,6,0,.22);outline:none}
+  body.xchange .page-head{background:linear-gradient(180deg,rgba(225,6,0,.10),rgba(0,0,0,0));border-bottom-color:rgba(225,6,0,.45)}
+  body.xchange .page-head-current{text-shadow:0 0 18px rgba(225,6,0,.45)}
+  body.xchange h2:not(.fame-pin-title){text-shadow:0 0 16px rgba(225,6,0,.22)}
+  body.xchange .card,body.xchange .badge-pricing,body.xchange .borne{background:linear-gradient(180deg,#0d0d0d,#050505);border-color:rgba(225,6,0,.30)}
+  body.xchange .post{background:linear-gradient(180deg,#0c0c0c,#050505);border-color:rgba(225,6,0,.28)}
+  body.xchange .composer{background:linear-gradient(180deg,rgba(225,6,0,.06),#050505)}
+  body.xchange .profile-card{background:linear-gradient(180deg,#0c0c0c,#050505)}
+  body.xchange .profile-avatar{box-shadow:0 0 0 2px #000,0 0 0 4px rgba(225,6,0,.75),0 10px 24px rgba(0,0,0,.6)}
+  body.xchange .btn{background:linear-gradient(180deg,#f51a12,#c90500);border-color:rgba(255,255,255,.14);transition:filter .18s ease,transform .18s ease}
+  body.xchange .btn:hover{filter:brightness(1.10);transform:translateY(-1px)}
+  body.xchange .btn:active{transform:translateY(0)}
+  body.xchange .btn-ghost{background:rgba(225,6,0,.05);border-color:rgba(225,6,0,.55);transition:background .18s ease,border-color .18s ease,transform .18s ease}
+  body.xchange .btn-ghost:hover{background:rgba(225,6,0,.16);border-color:#e10600;transform:translateY(-1px)}
+  body.xchange .feed-tab{transition:background .18s ease,color .18s ease}
+  body.xchange .feed-tab:hover{background:rgba(225,6,0,.14);color:#fff}
+  body.xchange .story-item{border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 1px rgba(225,6,0,.25);transition:transform .18s ease,box-shadow .18s ease}
+  body.xchange .story-item:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(225,6,0,.28)}
+  body.xchange .e2ee-banner{border-radius:14px;background:linear-gradient(180deg,rgba(225,6,0,.12),#0a0a0a);box-shadow:0 12px 28px rgba(0,0,0,.5)}
+  body.xchange .e2ee-bubble{border-radius:16px}
+  body.xchange .e2ee-bubble-me{background:linear-gradient(180deg,#3a0705,#220403)}
+  body.xchange .empty-state{border:1px dashed rgba(225,6,0,.45);border-radius:16px;padding:18px;background:rgba(225,6,0,.04)}
+  body.xchange input:not(.fame-pin-input):focus-visible,body.xchange textarea:focus-visible,body.xchange select:focus-visible{outline:2px solid rgba(225,6,0,.85);outline-offset:2px}
+  body.xchange a:focus-visible,body.xchange button:not([class*="fame-pin"]):focus-visible{outline:2px solid #fff;outline-offset:3px}
+  body.xchange .mobile-tabbar{background:rgba(0,0,0,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -12px 32px rgba(0,0,0,.6)}
+  body.xchange .mobile-sheet{border-radius:22px 22px 0 0;box-shadow:0 -18px 44px rgba(0,0,0,.65)}
+  body.xchange .mobile-sheet nav a{transition:background .18s ease,color .18s ease}
+  body.xchange .mobile-sheet nav a:hover{background:rgba(225,6,0,.14);color:#fff}
+  body.xchange .site-footer{background:linear-gradient(180deg,transparent,rgba(225,6,0,.05))}
+  @media (prefers-reduced-motion:reduce){body.xchange .main-nav a,body.xchange .btn,body.xchange .btn-ghost,body.xchange .feed-tab,body.xchange .story-item,body.xchange .lang-toggle,body.xchange .mobile-sheet nav a{transition:none}}
+</style>
 </head>
 <body class="xchange" data-page="groupes">
 <div class="key-banner" role="note"><span data-fr="XchanGe est la Clé" data-en="XchanGe is the key">XchanGe est la Clé</span></div>
