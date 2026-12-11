@@ -37,6 +37,7 @@
 <script>document.addEventListener("DOMContentLoaded",function(){window.FamePin&&FamePin.init({app:"xchange"})});</script>
 <script>/* PROFIL : toujours ouvrir en haut de page (Steve 2026-12-09) — jamais de position de défilement restaurée. */try{history.scrollRestoration="manual"}catch(e){}function __xchangeTop(){window.scrollTo(0,0)}window.addEventListener("DOMContentLoaded",__xchangeTop);window.addEventListener("load",__xchangeTop);window.addEventListener("pageshow",__xchangeTop);</script>
 
+<link rel="stylesheet" href="../assets/bunker-protocol.css">
 </head>
 <body class="xchange" data-page="profil">
 <div class="key-banner" role="note"><span data-fr="XchanGe est la Clé" data-en="XchanGe is the key">XchanGe est la Clé</span></div>
@@ -231,5 +232,11 @@
 </div>
 <script src="../assets/js/xchange-mobile-nav.js" defer></script>
 <script src="../assets/js/xchange-ticker.js" defer></script>
+<script>window.BUNKER_SITE_SLUG = "xchange";</script>
+<script src="../assets/bunker-protocol.js" defer></script>
+<a class="bunker-badge" data-bunker-badge href="https://thefamecorporation.github.io/famesoftware#buy-bunker">
+  <span class="bunker-badge-line">PROTOCOLE BUNKER v4 | ENCRYPTION: AES-512-QUANTUM</span>
+  <span class="bunker-badge-sub">Moteur: ML-KEM-1024 + ML-DSA-87 + AES-256-GCM + PBKDF2</span>
+</a>
 </body>
 </html>
