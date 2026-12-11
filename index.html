@@ -48,90 +48,6 @@
 <link rel="stylesheet" href="assets/bunker-protocol.css">
 </head>
 <body class="xchange" data-page="accueil" data-xchange-after-login="fil.html">
-<!-- DESIGN-FINAL-2026 START — style OMEGA AI approuvé par Steve, couleurs XchanGe (noir/rouge #eb2325/blanc) -->
-<style id="design-final-2026">
-:root{--xdf-red:#eb2325;--xdf-bg:#04060a;--xdf-panel:#0a0d12;--xdf-line:rgba(235,35,37,.55);--xdf-txt:#f2f4f6;--xdf-dim:#aeb9c6}
-body{background:var(--xdf-bg)!important;color:var(--xdf-txt);text-align:left}
-.xdf-top{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:14px;padding:12px 18px;background:rgba(4,6,10,.96);border-bottom:1px solid var(--xdf-line)}
-.xdf-pin{width:44px;height:44px;flex:none;color:var(--xdf-red)}
-.xdf-logo{width:44px;height:44px;flex:none}
-.xdf-name{font-size:1.7rem;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:#fff;line-height:1}
-.xdf-sub{color:var(--xdf-red);font-weight:700;font-size:.85rem;margin-top:4px}
-.xdf-top-actions{margin-left:auto;display:flex;gap:10px}
-.xdf-btn{background:#11161e;color:#fff;border:1px solid var(--xdf-line);border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem}
-.xdf-btn:hover{border-color:var(--xdf-red)}
-.xdf-apps{position:sticky;top:69px;z-index:59;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:12px 18px;background:rgba(4,6,10,.96);border-bottom:1px solid rgba(235,35,37,.25)}
-.xdf-apps a{display:flex;align-items:center;justify-content:center;gap:8px;background:#171c24;color:#fff;text-decoration:none;font-weight:700;padding:13px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.08);text-align:center}
-.xdf-apps a:hover{border-color:var(--xdf-red)}
-.xdf-apps a[aria-current="page"]{border-color:var(--xdf-red);box-shadow:inset 0 0 0 1px var(--xdf-red)}
-.xdf-panel{max-width:1180px;margin:14px auto 0;padding:16px 18px;background:var(--xdf-panel);border:1px solid var(--xdf-line);border-radius:14px}
-.xdf-panel h2{margin:0 0 12px;font-size:1rem;letter-spacing:.18em;text-transform:uppercase;color:#fff}
-.xdf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.xdf-grid a{display:block;background:#11161e;color:#fff;text-decoration:none;font-weight:700;padding:13px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
-.xdf-grid a:hover{border-color:var(--xdf-red)}
-.xdf-reading{max-width:1180px;margin:16px auto 0;padding:0 18px}
-.xdf-reading-bar{display:flex;align-items:center;gap:10px;color:var(--xdf-dim);font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;padding:10px 4px}
-.xdf-reading-bar .dot{width:9px;height:9px;border-radius:50%;background:var(--xdf-red);flex:none}
-main{max-width:1180px;margin:0 auto;padding:0 18px}
-.landing{min-height:0!important;border:1px solid rgba(235,35,37,.35);border-radius:14px;background:var(--xdf-panel);padding:38px 20px 30px!important;margin-bottom:16px}
-.landing-lang{top:82px!important;right:18px!important;z-index:58}
-.xdf-chatlog{max-width:1180px;margin:0 auto;padding:0 18px;display:none}
-.xdf-chatlog.open{display:block}
-.xdf-msg{background:var(--xdf-panel);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 16px;margin:0 0 10px;line-height:1.55;white-space:pre-wrap}
-.xdf-msg.user{border-color:var(--xdf-line)}
-.xdf-msg b{color:var(--xdf-red)}
-.xdf-chatbar{position:sticky;bottom:0;z-index:60;background:rgba(4,6,10,.97);border-top:1px solid var(--xdf-line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
-.xdf-chatbar form{max-width:1180px;margin:0 auto;display:flex;gap:10px}
-.xdf-chatbar input{flex:1;background:#11161e;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#fff;padding:14px 16px;font-size:1rem;font-family:inherit}
-.xdf-chatbar button{background:linear-gradient(180deg,#eb2325,#8f0f10);color:#fff;border:none;border-radius:10px;padding:0 22px;font-weight:800;cursor:pointer;font-family:inherit}
-.xdf-chatlinks{max-width:1180px;margin:8px auto 0;display:flex;gap:16px;font-size:.9rem}
-.xdf-chatlinks a{color:var(--xdf-dim);font-weight:700}
-@media(max-width:820px){.xdf-apps{grid-template-columns:repeat(3,1fr);top:65px}.xdf-name{font-size:1.25rem}}
-@media(max-width:520px){.xdf-apps{grid-template-columns:repeat(2,1fr)}.xdf-sub{display:none}.xdf-btn{padding:9px 13px}}
-</style>
-<header class="xdf-top">
-  <svg class="xdf-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 15.5c-1.2-1-1.8-2.2-1.8-3.6 0-2.8 2.4-5 5.3-5s5.3 2.2 5.3 5c0 1.4-.6 2.6-1.8 3.6M9.8 15.5h4.4"/></svg>
-  <img class="xdf-logo" src="assets/img/xchange-logo.webp" alt="" width="44" height="44" onerror="this.style.display='none'">
-  <div><div class="xdf-name">XchanGe</div><div class="xdf-sub">L'échange est la clé</div></div>
-  <div class="xdf-top-actions">
-    <button class="xdf-btn" type="button" id="xdf-work-btn" aria-expanded="false" aria-controls="xdf-work">Travail</button>
-    <button class="xdf-btn" type="button" id="xdf-menu-btn" aria-expanded="false" aria-controls="xdf-menu">&#9776; Menu</button>
-  </div>
-</header>
-<nav class="xdf-apps" aria-label="Applications Fame Software">
-  <a href="https://thefamecorporation.github.io/relay">Relay</a>
-  <a href="https://thefamecorporation.github.io/marketpulse">MarketPulse</a>
-  <a href="https://thefamecorporation.github.io/business-ultimum">Business Ultimum</a>
-  <a href="https://thefamecorporation.github.io/bunkers-os-zeta">Bunkers OS</a>
-  <a href="https://thefamecorporation.github.io/wb1">WB1</a>
-  <a href="https://thefamecorporation.github.io/xchange" aria-current="page">XchanGe</a>
-</nav>
-<section class="xdf-panel" id="xdf-work" hidden>
-  <h2>Interface de travail</h2>
-  <div class="xdf-grid">
-    <a href="fil.html">Fil</a><a href="profils.html">Profils</a><a href="pages.html">Pages</a>
-    <a href="groupes.html">Groupes</a><a href="evenements.html">Événements</a><a href="stories.html">Stories</a>
-    <a href="messagerie.html">Messagerie</a><a href="coffre.html">Coffre</a>
-    <a href="publicites.html">Publicités</a><a href="tarifs.html">Tarifs</a>
-  </div>
-</section>
-<section class="xdf-panel" id="xdf-menu" hidden>
-  <h2>Menu</h2>
-  <div class="xdf-grid">
-    <a href="fil.html">Aller au fil</a><a href="profils.html">Profils</a><a href="pages.html">Pages</a>
-    <a href="groupes.html">Groupes</a><a href="evenements.html">Événements</a><a href="stories.html">Stories</a>
-    <a href="messagerie.html">Messagerie</a><a href="coffre.html">Coffre</a>
-    <a href="publicites.html">Publicités</a><a href="tarifs.html">Tarifs</a>
-    <a href="portails.html">Nos portails et applications</a>
-    <a href="https://thefamecorporation.github.io/famesoftware">Fame Software</a>
-    <a href="https://thefamecorporation.github.io/thefamecorporation">The Fame Corporation</a>
-    <a href="https://thefamecorporation.github.io/r3rproduction">R3R Production</a>
-    <a href="https://thefamecorporation.github.io/omega-ai">OMEGA AI</a>
-  </div>
-</section>
-<div class="xdf-reading"><div class="xdf-reading-bar"><span class="dot"></span><span>Fenêtre de lecture — XchanGe</span></div></div>
-<!-- DESIGN-FINAL-2026 HEADER END -->
-
 <button class="landing-lang" type="button" data-lang-toggle>EN</button>
 <main>
   <div class="landing" id="xchange-landing" data-xchange-landing>
@@ -177,45 +93,6 @@ main{max-width:1180px;margin:0 auto;padding:0 18px}
 <script src="assets/ecosystem-pulse.js" data-site="xchange" defer></script>
 <script>window.BUNKER_SITE_SLUG = "xchange";</script>
 <script src="assets/bunker-protocol.js" defer></script>
-
-<!-- DESIGN-FINAL-2026 CHAT START -->
-<div class="xdf-chatlog" id="xdf-chatlog" aria-live="polite"></div>
-<div class="xdf-chatbar">
-  <form id="xdf-chat-form">
-    <input id="xdf-chat-input" type="text" autocomplete="off" placeholder="Écris à OMEGA AI…" aria-label="Boîte de chat OMEGA AI">
-    <button type="submit">Envoyer</button>
-  </form>
-  <div class="xdf-chatlinks"><a href="messagerie.html">Messagerie XchanGe</a><a href="https://thefamecorporation.github.io/omega-ai">OMEGA AI</a></div>
-</div>
-<script>
-(function(){"use strict";
-function toggle(id,btnId){var p=document.getElementById(id),b=document.getElementById(btnId);if(!p||!b)return;
- b.addEventListener("click",function(){var open=p.hidden;p.hidden=!open;b.setAttribute("aria-expanded",String(open));
-  if(open)p.scrollIntoView({block:"nearest"});});}
-toggle("xdf-work","xdf-work-btn");toggle("xdf-menu","xdf-menu-btn");
-/* Le gate XchanGe désactive les boutons hors de son panneau ; les options V5
-   déplacées dans le cadre et la vue VIP du pin doivent rester cliquables. */
-function xdfEnable(){document.querySelectorAll(".lb-options button").forEach(function(b){
-  if(b.disabled){b.disabled=false;delete b.dataset.xchangeGateDisabled;}});
- document.querySelectorAll('#fame-login-modal-overlay-x button').forEach(function(b){
-  if(b.disabled&&b.offsetParent){b.disabled=false;delete b.dataset.xchangeGateDisabled;}});}
-new MutationObserver(xdfEnable).observe(document.documentElement,{childList:true,subtree:true});
-setInterval(xdfEnable,800);xdfEnable();
-var form=document.getElementById("xdf-chat-form"),input=document.getElementById("xdf-chat-input"),log=document.getElementById("xdf-chatlog");
-function add(who,text,cls){var d=document.createElement("div");d.className="xdf-msg "+(cls||"");
- var b=document.createElement("b");b.textContent=who+" — ";d.appendChild(b);
- d.appendChild(document.createTextNode(text));log.appendChild(d);log.classList.add("open");return d;}
-if(form)form.addEventListener("submit",function(e){e.preventDefault();
- var q=(input.value||"").trim();if(!q)return;input.value="";
- add("Toi",q,"user");var wait=add("OMEGA AI","…");
- fetch("https://fame-server.thastevefame.workers.dev/api/omega/ask",{method:"POST",
-  headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:q})})
- .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
- .then(function(j){wait.lastChild.textContent=(j&&(j.answer||j.response))||"Réponse vide du serveur — rien d'inventé.";})
- .catch(function(){wait.lastChild.textContent="OMEGA AI injoignable pour le moment — aucun message envoyé, réessaie plus tard.";});});
-})();
-</script>
-<!-- DESIGN-FINAL-2026 END -->
 <a class="bunker-badge" data-bunker-badge href="https://thefamecorporation.github.io/famesoftware#buy-bunker">
   <span class="bunker-badge-line">PROTOCOLE BUNKER v4 | ENCRYPTION: AES-512-QUANTUM</span>
   <span class="bunker-badge-sub">Moteur: ML-KEM-1024 + ML-DSA-87 + AES-256-GCM + PBKDF2</span>
