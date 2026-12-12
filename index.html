@@ -9,8 +9,8 @@
 <meta property="og:site_name" content="XchanGe">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://thefamecorporation.github.io/xchange">
-<meta property="og:title" content="XchanGe — The Fame Corporation">
-<meta property="og:description" content="XchanGe : fil, profils, pages, groupes, événements, stories et messagerie. XchanGe, un produit de Fame Software.">
+<meta property="og:title" content="XchanGe">
+<meta property="og:description" content="Découvrez XchanGe : profils, pages, groupes, événements et messagerie. Discover XchanGe: profiles, pages, groups, events and messaging.">
 <meta property="og:image" content="https://thefamecorporation.github.io/xchange/assets/img/og-partage-bilingue.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -85,6 +85,9 @@
 }
 @media (min-width:1400px){ body{font-size:17px} }
 </style>
+<meta name="twitter:title" content="XchanGe">
+<meta name="twitter:description" content="Découvrez XchanGe : profils, pages, groupes, événements et messagerie. Discover XchanGe: profiles, pages, groups, events and messaging.">
+<link rel="canonical" href="https://thefamecorporation.github.io/xchange">
 </head>
 <body class="xchange" data-page="accueil" data-xchange-after-login="fil.html">
 <button class="landing-lang" type="button" data-lang-toggle>EN</button>
@@ -150,6 +153,69 @@
 <p class="fpb-note" data-fr="Badges XchanGe conservés : Blanc gratuit, Bleu, Argent, Or, Diamant, plus Vert en mémoire. Entrée payante de lancement : 1,99 $ US/mois." data-en="XchanGe badges kept: White free, Blue, Silver, Gold, Diamond, plus Green memorial. Paid launch entry: US$1.99/month.">Badges XchanGe conservés : Blanc gratuit, Bleu, Argent, Or, Diamant, plus Vert en mémoire. Entrée payante de lancement : 1,99 $ US/mois.</p>
 <p class="fpb-note" data-fr="Paiement des abonnements : bientôt disponible. Aucun montant n’est débité depuis cette section." data-en="Subscription payment: coming soon. No amount is charged from this section.">Paiement des abonnements : bientôt disponible. Aucun montant n’est débité depuis cette section.</p>
 </section><!-- PRIX-BADGES-2026 END -->
+<!-- BOUTON-PARTAGER-2026 START -->
+<section id="fame-share-site" aria-label="Partager" style="max-width:900px;margin:28px auto;padding:20px;text-align:center;background:#000;color:#fff;border:2px solid #d40000;border-radius:18px;font-family:inherit">
+<button id="fame-share-button" type="button" style="min-height:56px;padding:14px 34px;font-size:20px;font-weight:800;background:#fff;color:#000;border:3px solid #d40000;border-radius:999px;cursor:pointer">Partager</button>
+<div id="fame-share-fallback" hidden style="margin-top:16px;line-height:2.2">
+<a id="fame-share-facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fthefamecorporation.github.io%2Fxchange" style="color:#fff;font-weight:700;margin:0 8px">Facebook</a>
+<a id="fame-share-x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=D%C3%A9couvrez%20XchanGe%20%3A%20profils%2C%20pages%2C%20groupes%2C%20%C3%A9v%C3%A9nements%20et%20messagerie.&amp;url=https%3A%2F%2Fthefamecorporation.github.io%2Fxchange" style="color:#fff;font-weight:700;margin:0 8px">X</a>
+<a id="fame-share-whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=D%C3%A9couvrez%20XchanGe%20%3A%20profils%2C%20pages%2C%20groupes%2C%20%C3%A9v%C3%A9nements%20et%20messagerie.%20https%3A%2F%2Fthefamecorporation.github.io%2Fxchange" style="color:#fff;font-weight:700;margin:0 8px">WhatsApp</a>
+<a id="fame-share-telegram" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A%2F%2Fthefamecorporation.github.io%2Fxchange&amp;text=D%C3%A9couvrez%20XchanGe%20%3A%20profils%2C%20pages%2C%20groupes%2C%20%C3%A9v%C3%A9nements%20et%20messagerie." style="color:#fff;font-weight:700;margin:0 8px">Telegram</a>
+<a id="fame-share-email" href="mailto:?subject=XchanGe&amp;body=D%C3%A9couvrez%20XchanGe%20%3A%20profils%2C%20pages%2C%20groupes%2C%20%C3%A9v%C3%A9nements%20et%20messagerie.%20https%3A%2F%2Fthefamecorporation.github.io%2Fxchange" style="color:#fff;font-weight:700;margin:0 8px">Courriel</a>
+<button id="fame-share-copy" type="button" style="min-height:44px;padding:8px 18px;font-weight:800;background:#d40000;color:#fff;border:0;border-radius:999px;cursor:pointer">Copier le lien</button>
+<span id="fame-share-status" role="status" style="display:block"></span></div></section>
+<script>(function(){
+var title="XchanGe",fr="D\u00e9couvrez XchanGe : profils, pages, groupes, \u00e9v\u00e9nements et messagerie.",en="Discover XchanGe: profiles, pages, groups, events and messaging.",url="https://thefamecorporation.github.io/xchange",storageKey="";
+var section=document.getElementById('fame-share-site'),btn=document.getElementById('fame-share-button'),box=document.getElementById('fame-share-fallback'),status=document.getElementById('fame-share-status');
+var links={facebook:document.getElementById('fame-share-facebook'),x:document.getElementById('fame-share-x'),whatsapp:document.getElementById('fame-share-whatsapp'),telegram:document.getElementById('fame-share-telegram'),email:document.getElementById('fame-share-email'),copy:document.getElementById('fame-share-copy')};
+function norm(v){v=(''+(v||'')).toLowerCase();if(v.indexOf('en')===0)return'en';if(v.indexOf('fr')===0)return'fr';return null;}
+function detect(){
+ var be=document.getElementById('btn-en'),bf=document.getElementById('btn-fr');
+ function on(b){return !!(b&&(b.classList.contains('active')||b.getAttribute('aria-pressed')==='true'));}
+ if(on(be)&&!on(bf))return'en';if(on(bf)&&!on(be))return'fr';
+ try{var els=document.querySelectorAll('[data-fr][data-en]'),f=0,e=0,i,t;
+  for(i=0;i<els.length&&i<40;i++){var a=els[i].getAttribute('data-fr'),b=els[i].getAttribute('data-en');if(!a||!b||a===b)continue;t=(els[i].textContent||'').trim();if(t===b.trim())e++;else if(t===a.trim())f++;}
+  if(e>f)return'en';if(f>e)return'fr';}catch(err){}
+ if(storageKey){try{var s=norm(localStorage.getItem(storageKey));if(s)return s;}catch(err){}}
+ return norm(document.documentElement.lang)||'fr';
+}
+function refresh(){
+ var lang=detect(),text=lang==='en'?en:fr,q=encodeURIComponent;
+ btn.textContent=lang==='en'?'Share':'Partager';
+ section.setAttribute('aria-label',btn.textContent);
+ links.facebook.href='https://www.facebook.com/sharer/sharer.php?u='+q(url);
+ links.x.href='https://twitter.com/intent/tweet?text='+q(text)+'&url='+q(url);
+ links.whatsapp.href='https://wa.me/?text='+q(text+' '+url);
+ links.telegram.href='https://t.me/share/url?url='+q(url)+'&text='+q(text);
+ links.email.href='mailto:?subject='+q(title)+'&body='+q(text+' '+url);
+ links.email.textContent=lang==='en'?'Email':'Courriel';
+ links.copy.textContent=lang==='en'?'Copy link':'Copier le lien';
+ return {lang:lang,text:text};
+}
+btn.addEventListener('click',function(){
+ var cur=refresh();
+ if(navigator.share){navigator.share({title:title,text:cur.text,url:url}).catch(function(e){if(e&&e.name!=='AbortError')box.hidden=false;});}
+ else{box.hidden=!box.hidden;}
+});
+links.copy.addEventListener('click',function(){
+ var lang=detect(),done=function(){status.textContent=lang==='en'?'Link copied':'Lien copié';};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){status.textContent=url;});}
+ else{status.textContent=url;}
+});
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(t&&t.closest&&t.closest('#btn-fr,#btn-en,[data-lang],.lang button,.lang-switch button,.landing-lang button,.bu-landing-lang button,.zeta-lang-toggle,.lang-group button')){setTimeout(refresh,0);setTimeout(refresh,80);}
+},true);
+if(window.MutationObserver){
+ var obs=new MutationObserver(function(){refresh();});
+ obs.observe(document.documentElement,{attributes:true,attributeFilter:['lang','class']});
+ if(document.body)obs.observe(document.body,{attributes:true,attributeFilter:['class']});
+ ['btn-fr','btn-en'].forEach(function(id){var b=document.getElementById(id);if(b)obs.observe(b,{attributes:true,attributeFilter:['class','aria-pressed']});});
+}
+window.addEventListener('storage',refresh);
+refresh();
+})();</script>
+<!-- BOUTON-PARTAGER-2026 END -->
 <a class="bunker-badge" data-bunker-badge href="https://thefamecorporation.github.io/famesoftware#buy-bunker">
   <span class="bunker-badge-line">PROTOCOLE BUNKER v4 | ENCRYPTION: AES-512-QUANTUM</span>
 </a>
