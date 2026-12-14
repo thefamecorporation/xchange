@@ -9,6 +9,17 @@ var bottom=app==='xchange'
  ?[['⌂','Feed',1],['◎','Profiles',0],['💬','Messages',0],['👥','Groups',0],['📅','Events',0]]
  :[['⌂','Accueil',1],['▦','Apps',0],['Ω','OMEGA',0],['🛡','Sécurité',0],['☰','Menu',0]];
 var nav=bottom.map(function(b){var href=b[1]==='OMEGA'||b[1]==='Menu'?'https://omegaai-fame.com/':'#fm26-top';return '<a class="'+(b[2]?'on':'')+'" href="'+href+'"><span>'+b[0]+'</span>'+b[1]+'</a>'}).join('');
+if(app==='xchange'){
+el.classList.add('xc');
+var xcStories=[['+','Your Story'],['','Session'],['','Session'],['','Session'],['','Session']].map(function(st,i){return '<div class="xc-story"><div class="xc-ring"><span>'+(st[0]||'👤')+'</span>'+(i===0?'<em>+</em>':'')+'</div><small>'+st[1]+'</small></div>'}).join('');
+function xcPost(title,meta,text,media){return '<article class="xc-post"><div class="xc-post-head"><div class="xc-avatar">👤</div><div><strong>'+title+'</strong><small>'+meta+'</small></div></div><p>'+text+'</p><div class="xc-media">'+media+'</div><div class="xc-actions"><button disabled>♥ Like</button><button disabled>💬 Comment</button><button disabled>↗ Share</button></div></article>'}
+el.innerHTML='<div class="xc-head" id="fm26-top"><div class="xc-logo"><span class="xc-x">✕</span>XchanGe</div><div class="xc-secure">🛡<small>Secure</small></div><a class="xc-bell" aria-label="Notifications, session requise" href="#fm26-full">🔔</a></div>'
++'<section class="xc-stories-card"><div class="xc-stories-top"><strong>Stories</strong><span>🛡 Your Security Score — session requise</span></div><div class="xc-stories">'+xcStories+'</div></section>'
++xcPost('Fil public','Session requise • Public • Protected','Aucune publication réelle à afficher pour le moment. Connecte-toi dans l’application complète pour voir le fil, publier, aimer, commenter ou partager.','<strong>État vide honnête</strong><span>Aucune personne, transaction ou chiffre de maquette</span>')
++xcPost('Groupes et événements','Session requise • Secure','Les publications de groupes et les événements réels apparaîtront ici après connexion. Aucun contenu fictif n’est affiché.','<strong>Session requise</strong><span>Profiles • Messages • Groups • Events</span>')
++'<a class="fm26-full xc-full" href="#fm26-full">Application complète ci-dessous ↓</a>'
++'<nav class="fm26-bottom xc-bottom" aria-label="Navigation">'+nav+'</nav>';
+}else{
 el.innerHTML='<div class="fm26-head" id="fm26-top"><div class="fm26-logo">'+cfg[0]+'</div><div class="fm26-secure">🛡<br>Secure</div><a class="fm26-bell" aria-label="Notifications, session requise" href="#fm26-panel">🔔</a></div>'
 +'<nav class="fm26-grid" aria-label="Applications">'+tiles+'</nav>'
 +'<div class="fm26-panel" id="fm26-panel"><h2>'+cfg[3]+'</h2><div id="fm26-body" class="fm26-muted">Chargement des données réelles…</div></div>'
@@ -17,6 +28,7 @@ el.innerHTML='<div class="fm26-head" id="fm26-top"><div class="fm26-logo">'+cfg[
 +'<a class="fm26-full" href="#fm26-full">Application complète ci-dessous ↓</a>'
 +'<div class="fm26-note">Données réelles seulement • session requise pour les données privées • OMEGA inchangée</div>'
 +'<nav class="fm26-bottom" aria-label="Navigation">'+nav+'</nav>';
+}
 document.body.insertBefore(el,document.body.firstChild);var anchor=document.createElement('div');anchor.id='fm26-full';el.after(anchor);
 var body=el.querySelector('#fm26-body');
 function rows(a){body.innerHTML=a.map(function(r){return '<div class="fm26-row"><span>'+r[0]+'</span><strong>'+r[1]+'</strong></div>'}).join('')}
@@ -25,7 +37,7 @@ var api='https://fame-server.thastevefame.workers.dev';
 function get(p){return fetch(api+p).then(function(r){if(!r.ok)throw 0;return r.json()})}
 if(app==='relay')rows([['Conversations','Session requise'],['Canaux prêts','6 locaux'],['Connecteurs','Voir registre OMEGA'],['Messages fictifs','Aucun']]);
 else if(app==='business-ultimum')cards([['Clients','—','Session requise'],['Factures','—','Session requise'],['Projets','—','Session requise'],['Revenu prouvé','0 $','Commerce live']]);
-else if(app==='xchange'){
+else if(app==='xchange'&&body){
  var stories='<div class="fm26-row"><span><strong>Stories</strong></span><strong style="color:var(--fm)">🛡 Score sécurité : session requise</strong></div>'
  +'<div class="fm26-stories"><div class="fm26-story"><i>+</i>Your Story<br><span class="fm26-muted">session</span></div>'
  +apps.map(function(a){return '<a class="fm26-story" href="https://thefamecorporation.github.io/'+a[0]+'/"><i>'+a[1][0]+'</i>'+a[1]+'</a>'}).join('')+'</div>';
@@ -36,5 +48,5 @@ else if(app==='wb1'||app==='famesoftware')get('/api/omega/commerce').then(functi
  ?[['Solde','— session PayPal requise'],['Commandes PayPal',d.counts.paypal_orders],['Abonnements',d.counts.subscriptions],['Revenu prouvé',d.first_revenue_proven_usd+' $'],['Facturation',d.billing_connected?'Connectée':'Non connectée']]
  :[['Applications','7 + OMEGA'],['Prix Bunker','Approuvés, vente autorisée'],['Commandes PayPal',d.counts.paypal_orders],['Revenu prouvé',d.first_revenue_proven_usd+' $'],['Facturation',d.billing_connected?'Connectée':'Non connectée']])}).catch(function(){rows([['Données','Indisponibles']])});
 else if(app==='zeta')Promise.all([get('/api/health'),get('/api/omega/infra/status')]).then(function(d){rows([['Connexion HTTPS','Active'],['Serveur','v'+d[0].version+' • '+d[0].status],['Infra écosystème',d[1].pct+' % • '+d[1].total+'/1600'],['Contrôles',d[1].snapshot.checks_ok+'/'+d[1].snapshot.checks_run],['VPN','Non revendiqué']])}).catch(function(){rows([['Zeta','État indisponible']])});
-el.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var q=el.querySelector('input').value.trim();el.querySelector('#fm26-answer').textContent=q?'Demande préparée localement : « '+q+' ». Ouvre OMEGA AI via le bas pour l’envoyer toi-même.':'Écris une demande.'});
+var _f=el.querySelector('form');if(_f)_f.addEventListener('submit',function(e){e.preventDefault();var q=el.querySelector('input').value.trim();el.querySelector('#fm26-answer').textContent=q?'Demande préparée localement : « '+q+' ». Ouvre OMEGA AI via le bas pour l’envoyer toi-même.':'Écris une demande.'});
 })();
