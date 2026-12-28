@@ -2,6 +2,7 @@
   "service": "XchanGe",
   "account_number": "00000 00001",
   "ordered_by": "Steve",
+  "royal_title_policy": "Dukes, Duchesses, Prince and Princess included; King and Queen only at the top.",
   "reserved_handles": [
     {
       "handle": "@KingCharlesIII",
@@ -147,6 +148,132 @@
       ],
       "access": "free",
       "status": "reserved_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@King",
+      "username": "King",
+      "holder": "King — reserved title, King/Queen only at the top",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_title_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@Queen",
+      "username": "Queen",
+      "holder": "Queen — reserved title, King/Queen only at the top",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_title_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@Prince",
+      "username": "Prince",
+      "holder": "Prince — reserved title",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_title_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@Princess",
+      "username": "Princess",
+      "holder": "Princess — reserved title",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_title_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@Duke",
+      "username": "Duke",
+      "holder": "Duke — reserved title",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_title_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@Duchess",
+      "username": "Duchess",
+      "holder": "Duchess — reserved title",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_title_linked_pending_owner_credentials",
       "credentials_created": false,
       "contact_made": false
     }
