@@ -1,0 +1,157 @@
+{
+  "service": "XchanGe",
+  "account_number": "00000 00001",
+  "ordered_by": "Steve",
+  "reserved_handles": [
+    {
+      "handle": "@KingCharlesIII",
+      "username": "KingCharlesIII",
+      "holder": "King Charles III",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@PrinceWilliam",
+      "username": "PrinceWilliam",
+      "holder": "Prince William",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@PrinceGeorge",
+      "username": "PrinceGeorge",
+      "holder": "Prince George",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@PrinceHarry",
+      "username": "PrinceHarry",
+      "holder": "Prince Harry",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@KingWilliam",
+      "username": "KingWilliam",
+      "holder": "King William (future title, reserved by Steve)",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@KingGeorgeVII",
+      "username": "KingGeorgeVII",
+      "holder": "King George VII (future title, reserved by Steve)",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    },
+    {
+      "handle": "@RoyalFamily",
+      "username": "RoyalFamily",
+      "holder": "British Royal Family",
+      "account_number": "00000 00001",
+      "applications_9": [
+        "OMEGA AI",
+        "Relay",
+        "MarketPulse",
+        "Business Ultimum",
+        "Zeta",
+        "WB1",
+        "XchanGe",
+        "Fame Poker",
+        "Omega Radio"
+      ],
+      "access": "free",
+      "status": "reserved_linked_pending_owner_credentials",
+      "credentials_created": false,
+      "contact_made": false
+    }
+  ],
+  "credentials_created": false,
+  "contact_made": false,
+  "activation": "Each owner creates their own credentials; handles reserved and linked to the free 9-application entitlement."
+}
